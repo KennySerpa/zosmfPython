@@ -1,0 +1,250 @@
+# OpenAPI 3.0 view of one service tag from the z/OSMF REST document
+# captured at GET /zosmf/api/docs on 2026-11-28.
+# The server URL is a template. See README.md and spec/CHANGES.md.
+openapi: 3.0.3
+info:
+  title: 'z/OSMF REST APIs: Notifications APIs'
+  version: 1.0.0
+  description: |-
+    Notifications APIs operations from the z/OSMF REST document captured at GET /zosmf/api/docs on 2026-11-28.
+
+    The captured document's info.version is "1.0.0". That field is not a z/OSMF product version. The product release was not in the captured document. GET /zosmf/info can return zosmf_version, zosmf_full_version, and zos_version when the server sends them.
+
+    Which operations a system actually serves depends on the z/OSMF version, the PTF level, and which optional services the site has enabled.
+
+    The server URL is a template. Paths already include /zosmf, which is how the captured swagger published them. The captured swagger has no basePath.
+
+    Calls use HTTP Basic authentication. Send header X-CSRF-ZOSMF-HEADER on each request. IBM documents that header as required for browser and non-browser applications when CSRF checking is enabled. IZUPRMxx CSRF_SWITCH defaults to ON.
+    https://www.ibm.com/docs/en/zos/3.1.0?topic=guide-using-zosmf-rest-services
+    https://www.ibm.com/docs/en/zos/3.1.0?topic=system-izuprmxx-reference-information
+servers:
+- url: https://{host}:{port}
+  description: z/OSMF origin. Paths in this file already start with /zosmf, matching the captured swagger, which has no basePath. Substitute your host and HTTPS port. A gateway that inserts its own prefix is not encoded here; see AGENTS.md.
+  variables:
+    host:
+      default: zosmf.example.com
+      description: Your z/OSMF hostname or IP address. The default is a placeholder, not a live system.
+    port:
+      default: '443'
+      description: Your site's z/OSMF HTTPS port. The z/OS 3.1.0 IZUPRMxx documentation says HTTP_SSL_PORT defaults to 443 and that a site can override it. That statement is about the product documentation, not a version or port claim for the system that served the captured spec. https://www.ibm.com/docs/en/zos/3.1.0?topic=system-izuprmxx-reference-information
+tags:
+- name: Notifications APIs
+  description: The captured tags array lists this tag and gives it no description. Operation summaries are copied onto each operation and listed in spec/INDEX.md. Which operations a system actually serves depends on the z/OSMF version, the PTF level, and which optional services the site has enabled.
+  externalDocs:
+    url: https://www.ibm.com/support/knowledgecenter/SSLTBW_2.3.0/com.ibm.zos.v2r3.izua700/IZUHPINFO_API_NOTIFICATIONS.htm
+    description: Notification services
+security:
+- basicAuth: []
+paths:
+  /zosmf/notifications/inbox:
+    parameters:
+    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
+    get:
+      tags:
+      - Notifications APIs
+      summary: Get all of the notifications received by the current user
+      description: You can use this operation to get all of the notifications that were received by the current user. This operation supports only the user to get notification items in the z/OSMF Notifications task. This does not apply to the get mail operation in a user's email account.
+      operationId: Getallofthenotificationsreceivedbythecurrentuser
+      responses:
+        '200':
+          description: On successful completion, the service returns a response body, which contains details about the notifications.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Response_content_for_get_all_of_the_notifications_received_by_the_current_user'
+              example:
+                items:
+                - appLinkHandlers: true
+                  taskID: Workflows
+                  pluginID: workflow
+                  descriptionBundle: WorkflowMessages
+                  appLinkEventID: IBM.ZOSMF.WORKFLOWS.CREATE_WORKFLOW
+                  userRead: false
+                  assignees: zosmfad
+                  descriptionParms:
+                  - testing -service
+                  defaultDescription: One or more steps in workflow "testing -service" have been assigned to you.
+                  descriptionID: IZUWF0040I
+                  timestamp: '1429860854757'
+                  notificationID: '1429860854756'
+                  bundleUrl: /zosmf/workflow/js/zosmf
+                  descriptionBundleURL: /zosmf/workflow/js/zosmf/
+                  defaultTaskName: Workflows
+                  appLinkParms:
+                    workflow_name: testing -service
+                  bundleName: taskBundle
+                numUnreadNotification: 1
+        '400':
+          description: Request could not be processed because it contains a syntax error or an incorrect parameter.
+        '401':
+          description: 'Request could not be processed because the client is not authorized. '
+        '404':
+          description: Requested resource does not exist.
+        '500':
+          description: Server encountered an error that prevented it from completing the request.
+  /zosmf/notifications/new:
+    parameters:
+    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
+    post:
+      tags:
+      - Notifications APIs
+      summary: Send a notification and mail from a z/OSMF task or z/OSMF user
+      description: This operation is used to send a notification from a z/OSMF task or a z/OSMF user.
+      operationId: Send a notification and mail from a z/OSMF task or z/OSMF user
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - assignees
+              - content
+              - sendTo
+              - subject
+              properties:
+                subject:
+                  type: string
+                  description: Subject of the notification. The allowable length is 1-500.
+                content:
+                  type: string
+                  description: Notification body. The allowable length is 0-5000.
+                assignees:
+                  type: array
+                  description: The user IDs, group names, or email addresses of all the recipients.
+                  items:
+                    type: string
+                sendTo:
+                  type: string
+                  description: The assignees will receive the notification in the form of email to their configured email address. Mail is the only supported value of this parameter.
+                attachment:
+                  type: string
+                  description: Array of the file paths, up to 5 attachments are allowed.
+                taskId:
+                  type: string
+                  description: ID of the task where the notification is initiated. Required, only if the notification is from a z/OSMF task.
+                pluginId:
+                  type: string
+                  description: ID of the plug-in where the notification is initiated. Required, only if the notification is from a z/OSMF task.
+                product:
+                  type: string
+                  description: Product of Mapping. Required, only if the notification is from a third party product.
+                alert:
+                  type: string
+                  description: Displayed on APP in the systems that support the alert function.
+              example:
+                subject: Test Notification Framework
+                content: This is a test.
+                assignees: zosmfad@cn.ibm.com
+                sendTo: mail
+        description: 'The content of the notification as well as the mail contains the user input data. This operation does not support application linking. A notification with the same subject and content will be sent to all recipients. If the attachment parameter is specified, the attachment will only appear in the recipients'' mail. '
+        required: false
+      responses:
+        '200':
+          description: On completion, the request returns a JSON object with details about the notification.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Response_content_for_the_send_notification'
+              example:
+                apiVersion: '1.0'
+                result:
+                  mail:
+                    rc: Ok
+                    messages: {}
+components:
+  securitySchemes:
+    basicAuth:
+      type: http
+      scheme: basic
+      description: |-
+        HTTP Basic authentication. IBM documents this as one way a client passes a z/OS user ID and password to z/OSMF. The captured swagger has no securityDefinitions. It models Basic authentication as a header parameter named Authorization only on POST /zosmf/services/authenticate. OpenAPI 3.0 says a header parameter named Authorization is ignored, so that parameter is not copied and this scheme is used instead. IBM also documents client certificates and, after a login, an LtpaToken2 cookie and a jwtToken cookie. Those alternatives are not separate schemes in this file. The captured DELETE /zosmf/services/authenticate description names the cookies.
+        https://www.ibm.com/docs/en/zos/3.1.0?topic=guide-using-zosmf-rest-services
+  parameters:
+    X-CSRF-ZOSMF-HEADER:
+      name: X-CSRF-ZOSMF-HEADER
+      in: header
+      description: |-
+        This header is required for both browser and non-browser applications. Set the header to any value or an empty string. For more information, see Allowing cross-site access to REST services.
+
+        Conversion note: the captured parameter is marked required: false, while its description says the header is required. These service files set required: true and place the header on every path. IBM documents X-CSRF-ZOSMF-HEADER as required for browser and non-browser applications when CSRF checking is enabled. IZUPRMxx CSRF_SWITCH defaults to ON; a site can set it to OFF.
+        https://www.ibm.com/docs/en/zos/3.1.0?topic=guide-using-zosmf-rest-services
+        https://www.ibm.com/docs/en/zos/3.1.0?topic=system-izuprmxx-reference-information
+      required: true
+      schema:
+        type: string
+  schemas:
+    Json_object_of_a_notification_received_by_the_current_user:
+      type: object
+      properties:
+        appLinkHandlers:
+          type: boolean
+        taskID:
+          type: string
+          description: ID of the task where the notification is initiated.
+        pluginId:
+          type: string
+          description: ID of the plug-in where the notification is initiated.
+        descriptionBundle:
+          type: string
+          description: Description of the bundle file
+        appLinkEventID:
+          type: string
+          description: Event ID for an application event.
+        userRead:
+          type: boolean
+        assignees:
+          type: string
+          description: The user IDs, group names, or email addresses of all the recipients. These values are represented as a string, and are separated by a comma.
+        descriptionParms:
+          type: string
+          description: The parameters which substitute the description.
+        defaultDescription:
+          type: string
+          description: Default description of the notification.
+        descriptionID:
+          type: string
+          description: Message ID of the description.
+        timestamp:
+          type: string
+        notificationID:
+          type: string
+        bundleUrl:
+          type: string
+          description: Bundle file of the notification can be found.
+        descriptionBundleURL:
+          type: string
+          description: Bundle file where the description of the notification can be found.
+        defaultTaskName:
+          type: string
+        appLinkParms:
+          $ref: '#/components/schemas/appLinkParms'
+        bundleName:
+          type: string
+      x-ibm-original-name: Json object of a notification received by the current user
+    Response_content_for_get_all_of_the_notifications_received_by_the_current_user:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Json_object_of_a_notification_received_by_the_current_user'
+        numUnreadNotification:
+          type: integer
+      x-ibm-original-name: Response content for get all of the notifications received by the current user
+    Response_content_for_the_send_notification:
+      type: object
+      properties:
+        apiVersion:
+          type: string
+          description: The version of the Notification Services API.
+        result:
+          type: object
+          description: Contains all of the output for each notification destination. It includes 1-3 keys depending on how many destinations the notification is sent to. Each key represents one destination, and its value is a JSONObject which might have messages and return codes.
+          properties: {}
+      x-ibm-original-name: Response content for the send notification
+    appLinkParms:
+      type: object
+      properties:
+        workflow_name:
+          type: string
+      description: Map of the parameters, which are sent with an event.

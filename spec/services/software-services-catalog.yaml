@@ -1,0 +1,3037 @@
+# OpenAPI 3.0 view of one service tag from the z/OSMF REST document
+# captured at GET /zosmf/api/docs on 2026-11-28.
+# The server URL is a template. See README.md and spec/CHANGES.md.
+openapi: 3.0.3
+info:
+  title: 'z/OSMF REST APIs: Software Services Catalog'
+  version: 1.0.0
+  description: |-
+    Software Services Catalog operations from the z/OSMF REST document captured at GET /zosmf/api/docs on 2026-11-28.
+
+    The captured document's info.version is "1.0.0". That field is not a z/OSMF product version. The product release was not in the captured document. GET /zosmf/info can return zosmf_version, zosmf_full_version, and zos_version when the server sends them.
+
+    Which operations a system actually serves depends on the z/OSMF version, the PTF level, and which optional services the site has enabled.
+
+    The server URL is a template. Paths already include /zosmf, which is how the captured swagger published them. The captured swagger has no basePath.
+
+    Calls use HTTP Basic authentication. Send header X-CSRF-ZOSMF-HEADER on each request. IBM documents that header as required for browser and non-browser applications when CSRF checking is enabled. IZUPRMxx CSRF_SWITCH defaults to ON.
+    https://www.ibm.com/docs/en/zos/3.1.0?topic=guide-using-zosmf-rest-services
+    https://www.ibm.com/docs/en/zos/3.1.0?topic=system-izuprmxx-reference-information
+servers:
+- url: https://{host}:{port}
+  description: z/OSMF origin. Paths in this file already start with /zosmf, matching the captured swagger, which has no basePath. Substitute your host and HTTPS port. A gateway that inserts its own prefix is not encoded here; see AGENTS.md.
+  variables:
+    host:
+      default: zosmf.example.com
+      description: Your z/OSMF hostname or IP address. The default is a placeholder, not a live system.
+    port:
+      default: '443'
+      description: Your site's z/OSMF HTTPS port. The z/OS 3.1.0 IZUPRMxx documentation says HTTP_SSL_PORT defaults to 443 and that a site can override it. That statement is about the product documentation, not a version or port claim for the system that served the captured spec. https://www.ibm.com/docs/en/zos/3.1.0?topic=system-izuprmxx-reference-information
+tags:
+- name: Software Services Catalog
+  description: The captured tags array lists this tag and gives it no description. Operation summaries are copied onto each operation and listed in spec/INDEX.md. Which operations a system actually serves depends on the z/OSMF version, the PTF level, and which optional services the site has enabled.
+security:
+- basicAuth: []
+paths:
+  /zosmf/provisioning/rest/1.0/scc:
+    parameters:
+    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
+    get:
+      tags:
+      - Software Services Catalog
+      summary: List the software services templates
+      description: Lists the software services templates that are defined in the catalog.
+      operationId: sccGetDraftEntries
+      parameters:
+      - name: name
+        in: query
+        description: Specifies the external name of the software services template.
+        required: false
+        schema:
+          type: string
+      - name: software-type
+        in: query
+        description: Specifies the type of software being provisioned.
+        required: false
+        schema:
+          type: string
+      - name: owner
+        in: query
+        description: Specifies the user ID or group ID that identifies the owner of the software services template.
+        required: false
+        schema:
+          type: string
+      - name: state
+        in: query
+        description: Specifies the state.
+        required: false
+        schema:
+          type: string
+      - name: domain-name
+        in: query
+        description: Specifies the domain name.
+        required: false
+        schema:
+          type: string
+      - name: template-type
+        in: query
+        description: Specifies the type of the template.
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: The request succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Response_from_a_list_software_services_templates_request'
+        '400':
+          description: The request contained incorrect parameters.
+        '401':
+          description: The request cannot be processed because the client is not authorized.
+        '404':
+          description: The requested resource does not exist.
+        '409':
+          description: The request cannot be processed because of conflict in the request, such as an edit conflict between multiple updates.
+        '500':
+          description: The server encountered an error that prevented it from completing the request.
+    post:
+      tags:
+      - Software Services Catalog
+      summary: Create a software services template
+      description: Creates a software services template in the catalog, based on the properties that are specified in the request body (a JSON object).
+      operationId: sccCreateEntry
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Request_content_for_the_create_software_services_template_request'
+        description: Request body.
+        required: true
+      responses:
+        '201':
+          description: The request succeeded and resulted in the creation of an object.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Response_from_a_create_software_services_template_request'
+        '400':
+          description: The request contained incorrect parameters.
+        '401':
+          description: The request cannot be processed because the client is not authorized.
+        '404':
+          description: The requested resource does not exist.
+        '409':
+          description: The request cannot be processed because of conflict in the request, such as an edit conflict between multiple updates.
+        '500':
+          description: The server encountered an error that prevented it from completing the request.
+  /zosmf/provisioning/rest/1.0/scc/{object_id}:
+    parameters:
+    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
+    get:
+      tags:
+      - Software Services Catalog
+      summary: Get a software services template
+      description: Retrieves a software services template from the catalog.
+      operationId: sccGetEntry
+      parameters:
+      - name: object_id
+        in: path
+        description: Identifies the software services template to retrieve.
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: The request succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Response_from_a_get_software_services_template_request'
+        '400':
+          description: The request contained incorrect parameters.
+        '401':
+          description: The request cannot be processed because the client is not authorized.
+        '404':
+          description: The requested resource does not exist.
+        '409':
+          description: The request cannot be processed because of conflict in the request, such as an edit conflict between multiple updates.
+        '500':
+          description: The server encountered an error that prevented it from completing the request.
+    post:
+      tags:
+      - Software Services Catalog
+      summary: Modify a software services template
+      description: Modifies fields in a software services template in the catalog, based on the properties that are specified in the request body (a JSON object).
+      operationId: sccUpdateEntry
+      parameters:
+      - name: object_id
+        in: path
+        description: Identifies the software services template to be modified.
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Request_content_for_the_update_software_services_template_request'
+        description: Request body.
+        required: false
+      responses:
+        '204':
+          description: The request was processed successfully; however, no content was returned.
+        '400':
+          description: The request contained incorrect parameters.
+        '401':
+          description: The request cannot be processed because the client is not authorized.
+        '404':
+          description: The requested resource does not exist.
+        '409':
+          description: The request cannot be processed because of conflict in the request, such as an edit conflict between multiple updates.
+        '500':
+          description: The server encountered an error that prevented it from completing the request.
+    delete:
+      tags:
+      - Software Services Catalog
+      summary: Delete a software services template
+      description: Deletes a software services template from the catalog.
+      operationId: sccDeleteEntry
+      parameters:
+      - name: object_id
+        in: path
+        description: Identifies the software services template to be deleted.
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: The request succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Response_from_the_delete_software_services_template_request'
+        '400':
+          description: The request contained incorrect parameters.
+        '401':
+          description: The request cannot be processed because the client is not authorized.
+        '404':
+          description: The requested resource does not exist.
+        '409':
+          description: The request cannot be processed because of conflict in the request, such as an edit conflict between multiple updates.
+        '500':
+          description: The server encountered an error that prevented it from completing the request.
+  /zosmf/provisioning/rest/1.0/scc/{object_id}/actions/archive:
+    parameters:
+    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
+    post:
+      tags:
+      - Software Services Catalog
+      summary: Archive a software services template
+      description: Archives a published software services template.
+      operationId: sccArchiveEntry
+      parameters:
+      - name: object_id
+        in: path
+        description: Identifies the software services template to be archived.
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: The request succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Response_from_the_archive_template_request'
+        '400':
+          description: The request contained incorrect parameters.
+        '401':
+          description: The request cannot be processed because the client is not authorized.
+        '404':
+          description: The requested resource does not exist.
+        '409':
+          description: The request cannot be processed because of conflict in the request, such as an edit conflict between multiple updates.
+        '500':
+          description: The server encountered an error that prevented it from completing the request.
+  /zosmf/provisioning/rest/1.0/scc/{object_id}/actions/create_based_on:
+    parameters:
+    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
+    post:
+      tags:
+      - Software Services Catalog
+      summary: Create a new software services template based on an existing one
+      description: Creates a new software services template in the catalog, based on the existing software services template identified by the object ID, with the same source files.
+      operationId: sccCreateEntryBasedOn
+      parameters:
+      - name: object_id
+        in: path
+        description: Identifies the existing software services template.
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Request_content_for_the_create-based-on_request'
+        description: Request body.
+        required: true
+      responses:
+        '201':
+          description: The request succeeded and resulted in the creation of an object.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Response_from_a_successful_create-based-on_request'
+        '400':
+          description: The request contained incorrect parameters.
+        '401':
+          description: The request cannot be processed because the client is not authorized.
+        '404':
+          description: The requested resource does not exist.
+        '409':
+          description: The request cannot be processed because of conflict in the request, such as an edit conflict between multiple updates.
+        '500':
+          description: The server encountered an error that prevented it from completing the request.
+  /zosmf/provisioning/rest/1.0/scc/{object_id}/actions/create_new_version:
+    parameters:
+    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
+    post:
+      tags:
+      - Software Services Catalog
+      summary: Create a new version of a software services template
+      description: Creates new version of an existing software services template in the catalog, with the same name as the original, associated with the same domain and tenants, but with new source files.
+      operationId: sccCreateNewVersion
+      parameters:
+      - name: object_id
+        in: path
+        description: Identifies the existing software services template to create a new version of.
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Request_content_for_the_create-new-version_request'
+        description: Request body.
+        required: true
+      responses:
+        '201':
+          description: The request succeeded and resulted in the creation of an object.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Response_from_a_create-new-version_request'
+        '400':
+          description: The request contained incorrect parameters.
+        '401':
+          description: The request cannot be processed because the client is not authorized.
+        '404':
+          description: The requested resource does not exist.
+        '409':
+          description: The request cannot be processed because of conflict in the request, such as an edit conflict between multiple updates.
+        '500':
+          description: The server encountered an error that prevented it from completing the request.
+  /zosmf/provisioning/rest/1.0/scc/{object_id}/actions/publish:
+    parameters:
+    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
+    post:
+      tags:
+      - Software Services Catalog
+      summary: Publish a software services template
+      description: Publishes a software services template. The publish operation locks the template, preventing any further modification, and creates a public copy of it.
+      operationId: sccPublishEntry
+      parameters:
+      - name: object_id
+        in: path
+        description: Identifies the software services template to be published.
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Request_content_for_the_publish_software_services_template_request'
+        description: Request body.
+        required: false
+      responses:
+        '200':
+          description: The request succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Response_from_the_publish_software_services_template_request'
+        '400':
+          description: The request contained incorrect parameters.
+        '401':
+          description: The request cannot be processed because the client is not authorized.
+        '404':
+          description: The requested resource does not exist.
+        '409':
+          description: The request cannot be processed because of conflict in the request, such as an edit conflict between multiple updates.
+        '500':
+          description: The server encountered an error that prevented it from completing the request.
+  /zosmf/provisioning/rest/1.0/scc/{object_id}/actions/refresh:
+    parameters:
+    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
+    post:
+      tags:
+      - Software Services Catalog
+      summary: Refresh a software services template
+      description: Obtains the latest contents of the files that are associated with a software services template.
+      operationId: sccRefreshEntry
+      parameters:
+      - name: object_id
+        in: path
+        description: Identifies the software services template that the approval is associated with.
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: The request was processed successfully; however, no content was returned.
+        '400':
+          description: The request contained incorrect parameters.
+        '401':
+          description: The request cannot be processed because the client is not authorized.
+        '404':
+          description: The requested resource does not exist.
+        '409':
+          description: The request cannot be processed because of conflict in the request, such as an edit conflict between multiple updates.
+        '500':
+          description: The server encountered an error that prevented it from completing the request.
+  /zosmf/provisioning/rest/1.0/scc/{object_id}/actions/security_complete:
+    parameters:
+    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
+    post:
+      tags:
+      - Software Services Catalog
+      summary: Set security complete for a software services template
+      description: Indicates that the required security setup has been completed for a software services template.
+      operationId: sccSecurityComplete
+      parameters:
+      - name: object_id
+        in: path
+        description: Identifies which entry that a security profile was created/updated for.
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: The request was processed successfully; however, no content was returned.
+        '400':
+          description: The request contained incorrect parameters.
+        '401':
+          description: The request cannot be processed because the client is not authorized.
+        '404':
+          description: The requested resource does not exist.
+        '409':
+          description: The request cannot be processed because of conflict in the request, such as an edit conflict between multiple updates.
+        '500':
+          description: The server encountered an error that prevented it from completing the request.
+  /zosmf/provisioning/rest/1.0/scc/{object_id}/actions/test:
+    parameters:
+    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
+    post:
+      tags:
+      - Software Services Catalog
+      summary: Test a software services template
+      description: Creates a workflow entry, starts the workflow entry, and creates a software services registry entry in being-provisioned state.
+      operationId: sccTestEntry
+      parameters:
+      - name: object_id
+        in: path
+        description: Identifies the software services template to be published.
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Request_content_for_the_test_software_services_template_request'
+        description: Request body.
+        required: false
+      responses:
+        '200':
+          description: The request succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Response_from_a_test_software_services_template_request'
+        '400':
+          description: The request contained incorrect parameters.
+        '401':
+          description: The request cannot be processed because the client is not authorized.
+        '404':
+          description: The requested resource does not exist.
+        '409':
+          description: The request cannot be processed because of conflict in the request, such as an edit conflict between multiple updates.
+        '500':
+          description: The server encountered an error that prevented it from completing the request.
+  /zosmf/provisioning/rest/1.0/scc/{object_id}/approvals:
+    parameters:
+    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
+    get:
+      tags:
+      - Software Services Catalog
+      summary: List the approvals for a software services template
+      description: Retrieves all of the approval for a software services template.
+      operationId: sccGetApprovalList
+      parameters:
+      - name: object_id
+        in: path
+        description: Identifies the software services template that the approval is associated with.
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: The request succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Response_from_a_list_approvals_request'
+        '400':
+          description: The request contained incorrect parameters.
+        '401':
+          description: The request cannot be processed because the client is not authorized.
+        '404':
+          description: The requested resource does not exist.
+        '409':
+          description: The request cannot be processed because of conflict in the request, such as an edit conflict between multiple updates.
+        '500':
+          description: The server encountered an error that prevented it from completing the request.
+    post:
+      tags:
+      - Software Services Catalog
+      summary: Add an approval for a software services template
+      description: Create a new general approval record for a software services template.
+      operationId: sccAddApprover
+      parameters:
+      - name: object_id
+        in: path
+        description: Identifies the software services template that the approval is associated with.
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Request_content_for_the_add_approval_request'
+        description: Request body.
+        required: true
+      responses:
+        '201':
+          description: The request succeeded and resulted in the creation of an object.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Response_from_an_add_approval_request'
+        '400':
+          description: The request contained incorrect parameters.
+        '401':
+          description: The request cannot be processed because the client is not authorized.
+        '404':
+          description: The requested resource does not exist.
+        '409':
+          description: The request cannot be processed because of conflict in the request, such as an edit conflict between multiple updates.
+        '500':
+          description: The server encountered an error that prevented it from completing the request.
+  /zosmf/provisioning/rest/1.0/scc/{object_id}/approvals/actions/update:
+    parameters:
+    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
+    post:
+      tags:
+      - Software Services Catalog
+      summary: Update approval records and approval status for a software services template
+      description: Update approval records for each of the approvals in the request and approval status for the software services template
+      operationId: sccUpdateApproval
+      parameters:
+      - name: object_id
+        in: path
+        description: Identifies the software services template that the update (approval or rejection) is associated with.
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Request_content_for_the_update_approval_request'
+        description: Request body.
+        required: true
+      responses:
+        '204':
+          description: The request was processed successfully; however, no content was returned.
+        '400':
+          description: The request contained incorrect parameters.
+        '401':
+          description: The request cannot be processed because the client is not authorized.
+        '404':
+          description: The requested resource does not exist.
+        '409':
+          description: The request cannot be processed because of conflict in the request, such as an edit conflict between multiple updates.
+        '500':
+          description: The server encountered an error that prevented it from completing the request.
+  /zosmf/provisioning/rest/1.0/scc/{object_id}/approvals/{approval_id}:
+    parameters:
+    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
+    get:
+      tags:
+      - Software Services Catalog
+      summary: Get an approval for a software services template
+      description: Retrieves an approval for a software services template.
+      operationId: sccGetApproval
+      parameters:
+      - name: object_id
+        in: path
+        description: Identifies the software services template that the approval is associated with.
+        required: true
+        schema:
+          type: string
+      - name: approval_id
+        in: path
+        description: Identifies the approval to retrieve.
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: The request succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Response_from_a_get_approval_request'
+        '400':
+          description: The request contained incorrect parameters.
+        '401':
+          description: The request cannot be processed because the client is not authorized.
+        '404':
+          description: The requested resource does not exist.
+        '409':
+          description: The request cannot be processed because of conflict in the request, such as an edit conflict between multiple updates.
+        '500':
+          description: The server encountered an error that prevented it from completing the request.
+    delete:
+      tags:
+      - Software Services Catalog
+      summary: Delete an approval for a software services template
+      description: Deletes an approval that is associated with a software services template.
+      operationId: sccDeleteApproval
+      parameters:
+      - name: object_id
+        in: path
+        description: Identifies the software services template that the approval is associated with.
+        required: true
+        schema:
+          type: string
+      - name: approval_id
+        in: path
+        description: Identifies the approval object to delete.
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: The request was processed successfully; however, no content was returned.
+        '400':
+          description: The request contained incorrect parameters.
+        '401':
+          description: The request cannot be processed because the client is not authorized.
+        '404':
+          description: The requested resource does not exist.
+        '409':
+          description: The request cannot be processed because of conflict in the request, such as an edit conflict between multiple updates.
+        '500':
+          description: The server encountered an error that prevented it from completing the request.
+  /zosmf/provisioning/rest/1.0/scc/{object_id}/approvals/{approval_id}/actions/approve:
+    parameters:
+    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
+    post:
+      tags:
+      - Software Services Catalog
+      summary: Approve an approval record for a software services template
+      description: Approves the contents of an approval record for the software services template.
+      operationId: sccApproveApproval
+      parameters:
+      - name: object_id
+        in: path
+        description: Identifies the software services template that the approval is associated with.
+        required: true
+        schema:
+          type: string
+      - name: approval_id
+        in: path
+        description: Identifies the approval to retrieve.
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Request_content_for_the_approve_template_request'
+        description: Request body.
+        required: false
+      responses:
+        '204':
+          description: The request was processed successfully; however, no content was returned.
+        '400':
+          description: The request contained incorrect parameters.
+        '401':
+          description: The request cannot be processed because the client is not authorized.
+        '404':
+          description: The requested resource does not exist.
+        '409':
+          description: The request cannot be processed because of conflict in the request, such as an edit conflict between multiple updates.
+        '500':
+          description: The server encountered an error that prevented it from completing the request.
+  /zosmf/provisioning/rest/1.0/scc/{object_id}/approvals/{approval_id}/actions/reject:
+    parameters:
+    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
+    post:
+      tags:
+      - Software Services Catalog
+      summary: Reject the use of your user ID with a software services template
+      description: Rejects an approval that is associated with a software services template.
+      operationId: sccRejectApproval
+      parameters:
+      - name: object_id
+        in: path
+        description: Identifies the software services template that the approval is associated with.
+        required: true
+        schema:
+          type: string
+      - name: approval_id
+        in: path
+        description: Identifies the approval object to reject.
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Request_content_for_the_reject_software_services_template_request'
+        description: Request body.
+        required: false
+      responses:
+        '204':
+          description: The request was processed successfully; however, no content was returned.
+        '400':
+          description: The request contained incorrect parameters.
+        '401':
+          description: The request cannot be processed because the client is not authorized.
+        '404':
+          description: The requested resource does not exist.
+        '409':
+          description: The request cannot be processed because of conflict in the request, such as an edit conflict between multiple updates.
+        '500':
+          description: The server encountered an error that prevented it from completing the request.
+  /zosmf/provisioning/rest/1.0/scc/{object_id}/documentation/admin:
+    parameters:
+    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
+    get:
+      tags:
+      - Software Services Catalog
+      summary: Get software services template administrator documentation
+      description: Retrieves software services template administrator documentation from the catalog. <b>Only valid for 'text' file type in the Swagger UI.</b>
+      operationId: sccGetAdminDocumentationFile
+      parameters:
+      - name: object_id
+        in: path
+        description: Identifies the software services template to retrieve.
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: The request succeeded.
+        '400':
+          description: The request contained incorrect parameters.
+        '401':
+          description: The request cannot be processed because the client is not authorized.
+        '404':
+          description: The requested resource does not exist.
+        '409':
+          description: The request cannot be processed because of conflict in the request, such as an edit conflict between multiple updates.
+        '500':
+          description: The server encountered an error that prevented it from completing the request.
+  /zosmf/provisioning/rest/1.0/scc/{object_id}/documentation/consumer:
+    parameters:
+    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
+    get:
+      tags:
+      - Software Services Catalog
+      summary: Get software services template consumer documentation
+      description: Retrieves software services template consumer documentation from the catalog. <b>Only valid for 'text' file type in the Swagger UI.</b>
+      operationId: sccGetConsumerDocumentationFile
+      parameters:
+      - name: object_id
+        in: path
+        description: Identifies the software services template to retrieve.
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: The request succeeded.
+        '400':
+          description: The request contained incorrect parameters.
+        '401':
+          description: The request cannot be processed because the client is not authorized.
+        '404':
+          description: The requested resource does not exist.
+        '409':
+          description: The request cannot be processed because of conflict in the request, such as an edit conflict between multiple updates.
+        '500':
+          description: The server encountered an error that prevented it from completing the request.
+  /zosmf/provisioning/rest/1.0/scc/{object_id}/history:
+    parameters:
+    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
+    get:
+      tags:
+      - Software Services Catalog
+      summary: Get history for a software services template
+      description: Retrieves history for a software services template from the catalog.
+      operationId: sccGetEntryHistory
+      parameters:
+      - name: object_id
+        in: path
+        description: Identifies the software services template to retrieve history for.
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: The request succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListHistoryResponseDTO'
+        '400':
+          description: The request contained incorrect parameters.
+        '401':
+          description: The request cannot be processed because the client is not authorized.
+        '404':
+          description: The requested resource does not exist.
+        '409':
+          description: The request cannot be processed because of conflict in the request, such as an edit conflict between multiple updates.
+        '500':
+          description: The server encountered an error that prevented it from completing the request.
+  /zosmf/provisioning/rest/1.0/scc/{object_id}/prompt-variables:
+    parameters:
+    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
+    get:
+      tags:
+      - Software Services Catalog
+      summary: Get prompt variables for a software services template
+      description: Retrieves the variables for which a prompt can obtain the value.
+      operationId: sccGetPromptVariables
+      parameters:
+      - name: object_id
+        in: path
+        description: Identifies the software services template to be retrieved.
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: The request succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Response_from_a_get_prompt_variables_request'
+        '400':
+          description: The request contained incorrect parameters.
+        '401':
+          description: The request cannot be processed because the client is not authorized.
+        '404':
+          description: The requested resource does not exist.
+        '409':
+          description: The request cannot be processed because of conflict in the request, such as an edit conflict between multiple updates.
+        '500':
+          description: The server encountered an error that prevented it from completing the request.
+  /zosmf/provisioning/rest/1.0/scc/{object_id}/sources:
+    parameters:
+    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
+    get:
+      tags:
+      - Software Services Catalog
+      summary: Get source information for a software services template
+      description: Retrieves source information for a template, which includes details of the original source paths that were provided, and whether the files have been changed since the last time the template was updated with the source paths.
+      operationId: sccGetEntrySources
+      parameters:
+      - name: object_id
+        in: path
+        description: Identifies the software services template for which information is to be retrieved.
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: The request succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Response_from_a_get_source_request'
+        '400':
+          description: The request contained incorrect parameters.
+        '401':
+          description: The request cannot be processed because the client is not authorized.
+        '404':
+          description: The requested resource does not exist.
+        '409':
+          description: The request cannot be processed because of conflict in the request, such as an edit conflict between multiple updates.
+        '500':
+          description: The server encountered an error that prevented it from completing the request.
+components:
+  securitySchemes:
+    basicAuth:
+      type: http
+      scheme: basic
+      description: |-
+        HTTP Basic authentication. IBM documents this as one way a client passes a z/OS user ID and password to z/OSMF. The captured swagger has no securityDefinitions. It models Basic authentication as a header parameter named Authorization only on POST /zosmf/services/authenticate. OpenAPI 3.0 says a header parameter named Authorization is ignored, so that parameter is not copied and this scheme is used instead. IBM also documents client certificates and, after a login, an LtpaToken2 cookie and a jwtToken cookie. Those alternatives are not separate schemes in this file. The captured DELETE /zosmf/services/authenticate description names the cookies.
+        https://www.ibm.com/docs/en/zos/3.1.0?topic=guide-using-zosmf-rest-services
+  parameters:
+    X-CSRF-ZOSMF-HEADER:
+      name: X-CSRF-ZOSMF-HEADER
+      in: header
+      description: |-
+        This header is required for both browser and non-browser applications. Set the header to any value or an empty string. For more information, see Allowing cross-site access to REST services.
+
+        Conversion note: the captured parameter is marked required: false, while its description says the header is required. These service files set required: true and place the header on every path. IBM documents X-CSRF-ZOSMF-HEADER as required for browser and non-browser applications when CSRF checking is enabled. IZUPRMxx CSRF_SWITCH defaults to ON; a site can set it to OFF.
+        https://www.ibm.com/docs/en/zos/3.1.0?topic=guide-using-zosmf-rest-services
+        https://www.ibm.com/docs/en/zos/3.1.0?topic=system-izuprmxx-reference-information
+      required: true
+      schema:
+        type: string
+  schemas:
+    Action_response_object:
+      type: object
+      required:
+      - at-create-variables
+      - command
+      - command-detect-time
+      - command-run-as-user
+      - command-run-as-user-dynamic
+      - command-sol-key
+      - command-unsol-key
+      - description
+      - email
+      - instructions
+      - is-deprovision
+      - name
+      - prompt-variables
+      - type
+      - variables
+      - workflow-clean-after-complete
+      - workflow-definition-file
+      - workflow-variable-input-file
+      properties:
+        name:
+          type: string
+          description: The name of the action. If the name of the action is deprovision, the action is for deprovisioning the software
+        description:
+          type: string
+          description: The description of the action.
+        type:
+          type: string
+          description: The type of the action
+        is-deprovision:
+          type: string
+          description: If 'true', indicates if the action deprovisions the software, if 'false', the action deprovisions the software if the action name is 'deprovision'
+        command:
+          type: string
+          description: For command type actions, the command
+        command-run-as-user:
+          type: string
+          description: For command type actions, if provided, the user ID used when the command is run. This is not valid when the registry-type is general
+        command-run-as-user-dynamic:
+          type: boolean
+          description: Indicates if the command-run-as-user ID value can change
+        command-sol-key:
+          type: string
+          description: For command type actions, if provided, the key to search for in the solicited messages command response
+        command-unsol-key:
+          type: string
+          description: For command type actions, if provided, the key to search for in the unsolicited messages
+        command-detect-time:
+          type: string
+          description: For command type actions, if provided, the time in seconds to detect for the command-unsol-key in the unsolicited messages
+        workflow-definition-file:
+          type: string
+          description: For workflow type actions, the workflow definition file
+        workflow-variable-input-file:
+          type: string
+          description: For workflow type actions, if provided, the workflow variable input file
+        variables:
+          type: array
+          description: For workflow type actions, if provided, the workflow variables
+          items:
+            $ref: '#/components/schemas/Variable_response_object'
+        workflow-clean-after-complete:
+          type: string
+          description: For workflow type actions, if provided, specifies whether the instance of the workflow is deleted after it completes. The values are true, false, or inherit. If no value is provided, the value is inherit, which specifies that the value is inherited from the value of the workflow-clean-after-provisioned field for the instance
+          enum:
+          - 'true'
+          - 'false'
+          - inherit
+        instructions:
+          type: string
+          description: For instruction type actions, the instructions
+        prompt-variables:
+          type: array
+          description: For workflow type actions, if provided, the prompt variables, which are the variables that will have their values prompted for at create time
+          items:
+            $ref: '#/components/schemas/Prompt-variable_response_object'
+        at-create-variables:
+          type: array
+          description: For workflow type actions, if provided, the names of the at create variables, which are the only variables allowed on input-variables for the do action operation
+          items:
+            type: string
+        email:
+          type: string
+          description: Email
+      x-ibm-original-name: Action response object
+    Approval_response_object:
+      type: object
+      required:
+      - action-name
+      - actions-file
+      - called-by-step-name
+      - called-by-workflow-file
+      - comment
+      - description
+      - object-id
+      - run-as-user
+      - run-as-user-dynamic
+      - status
+      - status-update-by
+      - step-name
+      - time-of-update
+      - type
+      - user-ids
+      - variable-input-file
+      - workflow-file
+      properties:
+        object-id:
+          type: string
+          description: Unique object ID representing this approval object
+        user-ids:
+          type: array
+          description: Each string in the array is a user ID or group ID that can approve the template, workflow step, or action. Any one of the user IDs, or any user in any of the group IDs, in the array can approve or reject. The last action takes precedence
+          uniqueItems: true
+          items:
+            type: string
+        status:
+          type: string
+          description: 'Status of the approval for this object: pending, approved, or rejected'
+          enum:
+          - pending
+          - approved
+          - rejected
+          - missing_approver
+        status-update-by:
+          type: string
+          description: User ID that performed the last approve or reject action for this approval object
+        time-of-update:
+          type: string
+          description: The last time this object was updated, in ISO 8601 format
+        run-as-user:
+          type: string
+          description: The runAsUser user ID that the approval object is for. This applies only to action_definition and step_definition types
+        workflow-file:
+          type: string
+          description: Workflow file definition that is associated with this runAsUser user ID
+        variable-input-file:
+          type: string
+          description: Specifies the variable input file that is associated with this runAsUser user ID
+        step-name:
+          type: string
+          description: Workflow file definition step that is associated with this runAsUser user ID
+        called-by-step-name:
+          type: string
+          description: Step in the parent workflow definition that called the workflow definition file that generated the approval object. Used if the definition file that generated the approval object is a callable workflow
+        called-by-workflow-file:
+          type: string
+          description: Workflow definition file that called the workflow definition file that generated the approval object. Used if the definition file that generated the approval object is a callable workflow
+        actions-file:
+          type: string
+          description: Actions definition file that is associated with this runAsUser user ID
+        action-name:
+          type: string
+          description: Action defined in the actions definition file that is associated with this runAsUser user ID
+        comment:
+          type: string
+          description: Comment that is associated with the change in status from pending to either approved or rejected
+        description:
+          type: string
+          description: Additional detail that is provided if the approval is for a workflow definition that is associated with the action definition
+        type:
+          type: string
+          description: 'Type of approval object: general, domain, action_definition, or step_definition'
+          enum:
+          - general
+          - domain
+          - action_definition
+          - step_definition
+          - security
+        run-as-user-dynamic:
+          type: boolean
+          description: Indicates if the run-as-user ID value can change
+      x-ibm-original-name: Approval response object
+    Composite-affected_response_object:
+      type: object
+      required:
+      - name
+      - state
+      properties:
+        name:
+          type: string
+          description: Name of the composite template that was affected by an update to a standard template
+        state:
+          type: string
+          description: State of the composite template
+          enum:
+          - archived
+          - missing_required_member
+      x-ibm-original-name: Composite-affected response object
+    Composite-definition_request_object:
+      type: object
+      required:
+      - published-template-name
+      - sequence
+      properties:
+        sequence:
+          type: integer
+          format: int32
+          description: The order in which to provision the templates, starting with 1. The deprovisioning order is reversed
+        published-template-name:
+          type: string
+          description: The name of an existing published template in the domain that is associated with the composite template
+        connectors:
+          type: array
+          description: An array of connector object
+          items:
+            $ref: '#/components/schemas/Connector_request_object'
+        number-of-instances:
+          type: integer
+          format: int32
+          description: Indicates the number of child instances to be created using the template in a composite cluster
+        publishedTemplateNameWithSequence:
+          type: string
+      x-ibm-original-name: Composite-definition request object
+    Composite-definition_response_object:
+      type: object
+      required:
+      - connectors
+      - description
+      - missing
+      - prompt-variables
+      - published-template-name
+      - sequence
+      - software-type
+      properties:
+        sequence:
+          type: integer
+          format: int32
+          description: The order in which to provision the templates, starting with 1. The deprovisioning order is the reverse
+        published-template-name:
+          type: string
+          description: The name of an existing published template in the domain that is associated with the composite template
+        connectors:
+          type: array
+          description: An array of connector object
+          items:
+            $ref: '#/components/schemas/Connector_response_object'
+        missing:
+          type: boolean
+          description: true if no published template is available that is related to the original version used when the template was defined, false if a published template exists that satisfies the published template requirement
+        prompt-variables:
+          type: array
+          description: Array of prompt variable objects containing information about the variables that are expected to be prompted for in preparation for running the software services template
+          items:
+            $ref: '#/components/schemas/Prompt-variables_response_object'
+        description:
+          type: string
+          description: Description of the software services template
+        software-type:
+          type: string
+          description: Type of software that is being provisioned
+        number-of-instances:
+          type: integer
+          format: int32
+          description: Indicates the number of child instances to be created using the template in a composite cluster.
+      description: Get templates
+      x-ibm-original-name: Composite-definition response object
+    Composite-prompt-variable_response_object:
+      type: object
+      required:
+      - prompt-variables
+      - published-template-name
+      properties:
+        published-template-name:
+          type: string
+          description: The name of the published template in the composite template that the prompt-variables field is associated with
+        prompt-variables:
+          type: array
+          description: Array of prompt variable objects containing information about the variables that are expected to be prompted for in preparation for running the published-template-name software services template as part of the composite software services template
+          items:
+            $ref: '#/components/schemas/Standard-prompt-variable_response_object'
+      x-ibm-original-name: Composite-prompt-variable response object
+    Composite_child_registry_information_object:
+      type: object
+      required:
+      - external-name
+      - object-id
+      - object-name
+      - object-uri
+      properties:
+        sequence:
+          type: integer
+          format: int32
+          description: The order in which to provision the templates, starting with 1. The deprovisioning order is the reverse
+        object-name:
+          type: string
+          description: The name of the newly created object
+        object-id:
+          type: string
+          description: The object ID of the newly created object. The object ID is to be used on further requests to the object
+        object-uri:
+          type: string
+          description: The URI of the newly created object
+        external-name:
+          type: string
+          description: The external name of the newly created object
+      x-ibm-original-name: Composite child registry information object
+    Composite_template_response_object:
+      type: object
+      required:
+      - description
+      - missing
+      - published-template-name
+      - sequence
+      - software-type
+      properties:
+        sequence:
+          type: integer
+          format: int32
+          description: The order in which to provision the templates, starting with 1. The deprovisioning order is the reverse
+        published-template-name:
+          type: string
+          description: The name of an existing published template in the domain that is associated with the composite template
+        description:
+          type: string
+          description: Description of the software services template
+        software-type:
+          type: string
+          description: Type of software that is being provisioned
+        missing:
+          type: boolean
+          description: Indicates if a published template exists that satisfies the published template requirement
+        number-of-instances:
+          type: integer
+          format: int32
+          description: Indicates the number of child instances to be created using the template in a composite cluster
+      description: List templates
+      x-ibm-original-name: Composite template response object
+    Connector_request_object:
+      type: object
+      required:
+      - source-template
+      - source-variable-name
+      - variable-name
+      properties:
+        variable-name:
+          type: string
+          description: The name of an atCreate variable that is associated with this published template name, the value of which will be overridden with the value of the source-variable-name field. If the connector variable-name is also a prompt variable, then the connector takes precedence and the variable is no longer promptable
+        source-template:
+          type: string
+          description: The name of a standard template from which the overriding source variable name is obtained. The sequence number of the composite object that is associated with the source template must be lower than the sequence number of this composite object
+        source-variable-name:
+          type: string
+          description: The name of the variable that is associated with the source template or constant registry-instance-Name. The value of registry-instance-Name resolves to the name of the registry instances created for the source template
+      x-ibm-original-name: Connector request object
+    Connector_response_object:
+      type: object
+      required:
+      - not-valid
+      - source-template
+      - source-variable-name
+      - variable-name
+      properties:
+        variable-name:
+          type: string
+          description: The name of an atCreate variable that is associated with this published template name, the value of which will be overridden with the value of the source-variable-name field. If the connector variable-name is also a prompt variable, then the connector takes precedence and the variable is no longer promptable
+        source-template:
+          type: string
+          description: The name of a standard template from which the overriding source variable name is obtained. The sequence number of the composite object that is associated with the source template must be lower than the sequence number of this composite object
+        source-variable-name:
+          type: string
+          description: The name of the variable that is associated with the source template or constant registry-instance-Name. The value of registry-instance-Name resolves to the name of the registry instances created for the source template
+        not-valid:
+          type: boolean
+          description: Indicates if the information (variable-name, source-template, and source-variable-name values) in this connector is valid
+      x-ibm-original-name: Connector response object
+    HistoryEntryDTO:
+      type: object
+      properties:
+        actionType:
+          type: string
+        user:
+          type: string
+        actionTime:
+          type: string
+        actionDetails:
+          type: string
+    ListHistoryResponseDTO:
+      type: object
+      properties:
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/HistoryEntryDTO'
+    List_approvals_response_object:
+      type: object
+      required:
+      - action-name
+      - actions-file
+      - called-by-step-name
+      - called-by-workflow-file
+      - comment
+      - description
+      - object-id
+      - run-as-user
+      - run-as-user-dynamic
+      - status
+      - status-update-by
+      - step-name
+      - time-of-update
+      - type
+      - user-ids
+      - variable-input-file
+      - workflow-file
+      properties:
+        object-id:
+          type: string
+          description: Unique object ID representing this approval object
+        user-ids:
+          type: array
+          description: Each string in the array is a user ID that can approve the template, workflow step, or action. Any one of the user IDs in the array can approve or reject. The last action takes precedence
+          uniqueItems: true
+          items:
+            type: string
+        status:
+          type: string
+          description: 'Status of the approval for this object: pending, approved, or rejected'
+          enum:
+          - pending
+          - approved
+          - rejected
+          - missing_approver
+        status-update-by:
+          type: string
+          description: User ID that performed the last approve or reject action for this approval object
+        time-of-update:
+          type: string
+          description: The last time this object was updated, in ISO 8601 format
+        run-as-user:
+          type: string
+          description: The runAsUser user ID that the approval object is for. This applies only to action_definition and step_definition types
+        workflow-file:
+          type: string
+          description: Workflow file definition that is associated with this runAsUser user ID
+        variable-input-file:
+          type: string
+          description: Specifies the variable input file that is associated with this runAsUser user ID
+        step-name:
+          type: string
+          description: Workflow file definition step that is associated with this runAsUser user ID
+        called-by-step-name:
+          type: string
+          description: Step in the parent workflow definition that called the workflow definition file that generated the approval object. Used if the definition file that generated the approval object is a callable workflow
+        called-by-workflow-file:
+          type: string
+          description: Workflow definition file that called the workflow definition file that generated the approval object. Used if the definition file that generated the approval object is a callable workflow
+        actions-file:
+          type: string
+          description: Actions definition file that is associated with this runAsUser user ID
+        action-name:
+          type: string
+          description: Action defined in the actions definition file that is associated with this runAsUser user ID
+        comment:
+          type: string
+          description: Comment that is associated with the change in status from pending to either approved or rejected
+        description:
+          type: string
+          description: Additional detail that is provided if the approval is for a workflow definition that is associated with the action definition
+        type:
+          type: string
+          description: 'Type of approval object: general, domain, action_definition, or step_definition'
+          enum:
+          - general
+          - domain
+          - action_definition
+          - step_definition
+          - security
+        run-as-user-dynamic:
+          type: boolean
+          description: Indicates if the run as user ID value can change during the processing of the workflow step or action it's associated with
+      x-ibm-original-name: List approvals response object
+    List_of_ObjectIds_to_Approve_or_Reject:
+      type: object
+      properties:
+        comment:
+          type: string
+          description: Comment for why the approvals were approved or rejected
+        approval-object-ids:
+          type: array
+          description: List of Approval Object Ids to approve or reject
+          uniqueItems: true
+          items:
+            type: string
+      x-ibm-original-name: List of ObjectIds to Approve or Reject
+    Prompt-variable_response_object:
+      type: object
+      required:
+      - abstract
+      - choices
+      - description
+      - error-message
+      - label
+      - max
+      - min
+      - multi-line
+      - must-be-choice
+      - name
+      - places
+      - regex
+      - required
+      - type
+      - value
+      properties:
+        name:
+          type: string
+          description: Name of the property
+        label:
+          type: string
+          description: Short label for the UI widget
+        abstract:
+          type: string
+          description: Brief description of the variable for the UI widget
+        description:
+          type: string
+          description: Explanation of what the variable is used for and perhaps what the syntactic requirements are
+        type:
+          type: string
+          description: Type of the variable element
+          enum:
+          - boolean
+          - string
+          - integer
+          - decimal
+          - time
+          - date.
+        value:
+          type: string
+          description: Current value for the property
+        required:
+          type: boolean
+          description: Indicates whether the variable value is required during the workflow create process
+        multi-line:
+          type: boolean
+          description: Indicates whether the value must come from the provided choices
+        must-be-choice:
+          type: boolean
+          description: Indicates whether the value requires a multi-line text box
+        choices:
+          type: array
+          description: Contains allowable choices for the value of the variable
+          items:
+            type: string
+        regex:
+          type: string
+          description: Standard regular expression that constrains the variable value
+        error-message:
+          type: string
+          description: Default error message associated with an incorrect value
+        min:
+          type: string
+          description: For a string type, indicates the minimum string length of the value. For all other types, indicates the minimum value required
+        max:
+          type: string
+          description: For a string type, indicates the maximum string length of the value. For all other types, indicates the maximum value required
+        places:
+          type: string
+          description: Maximum number of decimal places that can be specified for a variable of type decimal
+      x-ibm-original-name: Prompt-variable response object
+    Prompt-variables_response_object:
+      type: object
+      required:
+      - abstract
+      - choices
+      - description
+      - error-message
+      - label
+      - max
+      - min
+      - multi-line
+      - must-be-choice
+      - name
+      - places
+      - regex
+      - required
+      - type
+      - value
+      properties:
+        name:
+          type: string
+          description: Name of the property
+        label:
+          type: string
+          description: Short label for the UI widget
+        abstract:
+          type: string
+          description: Brief description of the variable for the UI widget
+        description:
+          type: string
+          description: Explanation of what the variable is used for and perhaps what the syntactic requirements are
+        type:
+          type: string
+          description: Type of the variable element
+          enum:
+          - boolean
+          - string
+          - integer
+          - decimal
+          - time
+          - date.
+        value:
+          type: string
+          description: Current value for the property
+        required:
+          type: boolean
+          description: Indicates whether the variable value is required during the workflow create process
+        multi-line:
+          type: boolean
+          description: Indicates whether the value must come from the provided choices
+        must-be-choice:
+          type: boolean
+          description: Indicates whether the value must come from the provided choices
+        choices:
+          type: array
+          description: Contains allowable choices for the value of the variable
+          items:
+            type: string
+        regex:
+          type: string
+          description: Standard regular expression that constrains the variable value
+        error-message:
+          type: string
+          description: Default error message associated with an incorrect value
+        min:
+          type: string
+          description: For a string type, indicates the minimum string length of the value. For all other types, indicates the minimum value required
+        max:
+          type: string
+          description: For a string type, indicates the maximum string length of the value. For all other types, indicates the maximum value required
+        places:
+          type: string
+          description: Maximum number of decimal places that can be specified for a variable of type decimal
+      x-ibm-original-name: Prompt-variables response object
+    Registry_information_object:
+      type: object
+      required:
+      - object-id
+      - object-name
+      - object-uri
+      - system-nickname
+      properties:
+        object-name:
+          type: string
+          description: The object name of the newly created object
+        object-id:
+          type: string
+          description: The object ID of the newly created object. The object ID is to be used on further requests to the object
+        object-uri:
+          type: string
+          description: The object URI of the newly created object
+        system-nickname:
+          type: string
+          description: Nickname of the system that the service is provisioned on
+      x-ibm-original-name: Registry information object
+    Registry_instance_managed_by_request_object:
+      type: object
+      required:
+      - instance-id
+      - system
+      - zosmf-url
+      properties:
+        system:
+          allOf:
+          - $ref: '#/components/schemas/System_request_object'
+          description: The information describing the managing system
+        instance-id:
+          type: string
+          description: The generated ID for the managing instance
+        zosmf-url:
+          type: string
+          description: The URL used to access the managing z/OSMF instance
+      x-ibm-original-name: Registry instance managed by request object
+    Request_content_for_the_add_approval_request:
+      type: object
+      required:
+      - user-id
+      properties:
+        user-id:
+          type: string
+          description: User ID associated with this approval
+      x-ibm-original-name: Request content for the add approval request
+    Request_content_for_the_approve_template_request:
+      type: object
+      properties:
+        comment:
+          type: string
+          description: Comment for why the approval was approved or rejected
+      x-ibm-original-name: Request content for the approve template request
+    Request_content_for_the_create-based-on_request:
+      type: object
+      required:
+      - name
+      - target-copy-path
+      properties:
+        name:
+          type: string
+          description: Descriptive name for the software services template
+        domain-name:
+          type: string
+          description: Name of the domain. Required if the user ID has administrator privileges to more than one domain
+        target-copy-path:
+          type: string
+          description: The absolute path name of an empty z/OS UNIX directory
+        approvals:
+          type: array
+          description: An array of strings representing the user IDs that are responsible for approving the template
+          uniqueItems: true
+          items:
+            type: string
+      x-ibm-original-name: Request content for the create-based-on request
+    Request_content_for_the_create-new-version_request:
+      type: object
+      required:
+      - action-definition-file
+      - composite-definition
+      - workflow-definition-file
+      properties:
+        description:
+          type: string
+          description: <b>{Standard, Composite}</b> Description of the software services template, up to 500 characters
+        admin-documentation-file:
+          type: string
+          description: <b>{Standard, Composite}</b> Location of a file that provides information for administrators about the template
+        admin-documentation-type:
+          type: string
+          description: <b>{Standard, Composite}</b> Type of the administrator documentation file, either text or pdf. This is required if admin-documentation-file is specified
+        consumer-documentation-file:
+          type: string
+          description: <b>{Standard, Composite}</b> Location of a file that provides information for consumers about the template
+        consumer-documentation-type:
+          type: string
+          description: <b>{Standard, Composite}</b> Type of the consumer documentation file, either text or pdf. This is required if consumer-documentation-file is specified
+        approvals:
+          type: array
+          description: <b>{Standard, Composite}</b> An array of strings representing user IDs of users that are responsible for approving the template
+          uniqueItems: true
+          items:
+            type: string
+        action-definition-file:
+          type: string
+          description: <b>{Standard}</b> Location of the action definition file, a file in XML format that defines the actions for the software services instance provisioned from the template. Specify the fully qualified z/OS UNIX path of the file, beginning with the forward slash (/) and including the file name. For example, specify /usr/lpp/zosmf/samples/actions.xml
+        workflow-definition-file:
+          type: string
+          description: <b>{Standard}</b> Location of the workflow definition file, the primary XML file that defines the workflow
+        workflow-variable-input-file:
+          type: string
+          description: <b>{Standard}</b> Location of the workflow variable input file, an optional properties file used to specify in advance the values for one or more of the variables that are defined in the workflow definition file
+        workflows-disposition:
+          type: string
+          description: '<b>{Standard}</b> Disposition of provisioning and action workflows after they complete successfully: archive, keep, or delete. The default is archive'
+          enum:
+          - archive
+          - keep
+          - delete
+        jobs-disposition:
+          type: string
+          description: '<b>{Standard}</b> Disposition of jobs from the provisioning and action workflows after they complete: keep or delete. The default is keep'
+          enum:
+          - keep
+          - delete
+        instances-disposition:
+          type: string
+          description: '<b>{Standard, Composite}</b> Disposition of registry instances after they deprovision successfully: keep, or delete. The default is keep'
+          enum:
+          - keep
+          - delete
+        composite-definition:
+          type: array
+          description: <b>{Composite}</b> An array of objects that define the composite template
+          items:
+            $ref: '#/components/schemas/Composite-definition_request_object'
+        composite-variable-input-file:
+          type: string
+          description: <b>{Composite}</b> Location of the properties file that you can use to specify in advance values for one or more of the atCreate variables that are defined in the member standard template workflow definition files
+        workflow-clean-after-provisioned:
+          type: boolean
+          description: <b>{DEPRECATED}</b>
+        composite-cluster:
+          type: boolean
+          description: <b>{Composite}</b> Indicates if child instances are created in a composite cluster.
+      x-ibm-original-name: Request content for the create-new-version request
+    Request_content_for_the_create_software_services_template_request:
+      type: object
+      required:
+      - action-definition-file
+      - composite-definition
+      - name
+      - workflow-definition-file
+      properties:
+        description:
+          type: string
+          description: <b>{Standard, Composite}</b> Description of the software services template
+        name:
+          type: string
+          description: <b>{Standard, Composite}</b> Descriptive name for the software services template
+        domain-name:
+          type: string
+          description: <b>{Standard, Composite}</b> Name of the domain. Required if the user ID has administrator authorization to more than one domain
+        admin-documentation-file:
+          type: string
+          description: <b>{Standard, Composite}</b> Location of a file that provides information for administrators about the template
+        admin-documentation-type:
+          type: string
+          description: <b>{Standard, Composite}</b> Type of the administrator documentation file
+          enum:
+          - text
+          - PDF
+        consumer-documentation-file:
+          type: string
+          description: <b>{Standard, Composite}</b> Location of a file that provides information for consumers about the template
+        consumer-documentation-type:
+          type: string
+          description: <b>{Standard, Composite}</b> Type of the consumer documentation file
+          enum:
+          - text
+          - PDF
+        approvals:
+          type: array
+          description: <b>{Standard, Composite}</b> An array of strings representing user IDs of users that are responsible for approving the template
+          uniqueItems: true
+          items:
+            type: string
+        template-type:
+          type: string
+          description: <b>{Standard, Composite}</b> Identifies the type of template. Defaults to standard if not specified.
+          enum:
+          - standard
+          - composite
+        action-definition-file:
+          type: string
+          description: <b>{Standard}</b> Location of the action definition file, a file in XML format that defines the actions for the software services instance provisioned from the template
+        workflow-definition-file:
+          type: string
+          description: <b>{Standard}</b> Location of the workflow definition file, the primary XML file that defines the workflow
+        workflow-variable-input-file:
+          type: string
+          description: <b>{Standard}</b> Location of the workflow variable input file, an optional properties file used to specify in advance the values for one or more of the variables that are defined in the workflow definition file
+        workflows-disposition:
+          type: string
+          description: '<b>{Standard}</b> Disposition of provisioning and action workflows after they complete successfully: archive, keep, or delete. The default is archive'
+          enum:
+          - archive
+          - keep
+          - delete
+        jobs-disposition:
+          type: string
+          description: <b>{Standard}</b> Disposition of jobs from the provisioning and action workflows after they complete
+          enum:
+          - keep
+          - delete
+        instances-disposition:
+          type: string
+          description: '<b>{Standard, Composite}</b> Disposition of registry instances after they deprovision successfully: keep, or delete. The default is keep'
+          enum:
+          - keep
+          - delete
+        composite-definition:
+          type: array
+          description: <b>{Composite}</b> An array of objects that define the composite template
+          items:
+            $ref: '#/components/schemas/Composite-definition_request_object'
+        composite-variable-input-file:
+          type: string
+          description: <b>{Composite}</b> Location of the properties file that you can use to specify in advance values for one or more of the atCreate variables that are defined in the member standard template workflow definition files
+        workflow-clean-after-provisioned:
+          type: boolean
+          description: <b>{DEPRECATED}</b>
+        composite-cluster:
+          type: boolean
+          description: <b>{Composite}</b> Indicates if child instances are created in a composite cluster.
+        template-managed-by:
+          allOf:
+          - $ref: '#/components/schemas/Template_managed_by_request_object'
+          description: Object that describes the template managed by information
+      x-ibm-original-name: Request content for the create software services template request
+    Request_content_for_the_publish_software_services_template_request:
+      type: object
+      properties:
+        ignore-test:
+          type: boolean
+          description: If set to true, indicates a publish of the template does not require a test run to be performed. If this parameter is not specified, then the value defaults to false
+        archive-existing:
+          type: boolean
+          description: If set to true, indicates that if a published entry with this name already exists, that entry should be moved into the archived state, and publish this one instead. If set to false, indicates that if a published entry with this name already exists, the request should fail. False is the default if this parameter is not specified. If no published entry with this name already exists, then this flag is ignored
+        ignore-source-change:
+          type: boolean
+          description: If set to true, indicates that the publish of the entry is not restricted by the change in the original source that was used on the create or modify of the entry. If this parameter is not specified, then the value defaults to false
+      x-ibm-original-name: Request content for the publish software services template request
+    Request_content_for_the_reject_software_services_template_request:
+      type: object
+      properties:
+        comment:
+          type: string
+          description: Comment for why the approval was approved or rejected
+      x-ibm-original-name: Request content for the reject software services template request
+    Request_content_for_the_test_software_services_template_request:
+      type: object
+      properties:
+        input-variables:
+          type: array
+          description: An array of required runtime property objects
+          items:
+            $ref: '#/components/schemas/Runtime_properties_request_object'
+        user-data-id:
+          type: string
+          description: ID for the user data specified with user-data. Passed into the software services registry
+        user-data:
+          type: string
+          description: User data that is passed into the software services registry. Can be specified only if user-data-id is provided
+        tenant-name:
+          type: string
+          description: Required if the user has consumer authorization to more than one tenant in the same domain that contains this template name
+        account-info:
+          type: string
+          description: Account information to use in the JCL JOB statement. The default is the account information that is associated with the resource pool for the tenant
+        systems-nicknames:
+          type: array
+          description: Each string is the nickname of the system upon which to provision the software service defined by the template. The field is required if the resource pool associated with the tenant used for this operation is not set up to automatically select a system. Only one nickname is allowed. If the field is provided it is validated
+          uniqueItems: true
+          items:
+            type: string
+        instance-managed-by:
+          allOf:
+          - $ref: '#/components/schemas/Registry_instance_managed_by_request_object'
+          description: Object that describes the instance managed by information
+        expiration-period:
+          type: integer
+          format: int32
+          description: The number of days the instance will be kept provisioned after it is successfully provisioned. If the value is 0, then it will indicate the instance will not expire.  The value is defaulted to the instance expiration limit field in the resource pool the template is associated to
+      x-ibm-original-name: Request content for the test software services template request
+    Request_content_for_the_update_approval_request:
+      type: object
+      properties:
+        approve:
+          allOf:
+          - $ref: '#/components/schemas/List_of_ObjectIds_to_Approve_or_Reject'
+          description: Approval Object Ids to approve
+        reject:
+          allOf:
+          - $ref: '#/components/schemas/List_of_ObjectIds_to_Approve_or_Reject'
+          description: Approval Object Ids to reject
+      x-ibm-original-name: Request content for the update approval request
+    Request_content_for_the_update_software_services_template_request:
+      type: object
+      properties:
+        admin-documentation-file:
+          type: string
+          description: <b>{Standard, Composite}</b> Location of a file that provides information for administrators about the template
+        admin-documentation-type:
+          type: string
+          description: <b>{Standard, Composite}</b> Type of the administrator documentation file, either text or pdf. This is required if admin-documentation-file is specified
+        consumer-documentation-file:
+          type: string
+          description: <b>{Standard, Composite}</b> Location of a file that provides information for consumers about the template
+        consumer-documentation-type:
+          type: string
+          description: <b>{Standard, Composite}</b> Type of the consumer documentation file, either text or pdf. This is required if consumer-documentation-file is specified
+        approvals:
+          type: array
+          description: <b>{Standard, Composite}</b> An array of strings representing user IDs of users that are responsible for approving the template
+          uniqueItems: true
+          items:
+            type: string
+        description:
+          type: string
+          description: <b>{Standard, Composite}</b> Description of the software services template, up to 500 characters
+        action-definition-file:
+          type: string
+          description: <b>{Standard}</b> Location of the action definition file, a file in XML format that defines the actions for the software services instance provisioned from the template
+        workflow-definition-file:
+          type: string
+          description: <b>{Standard}</b> Location of the workflow definition file, the primary XML file that defines the workflow
+        workflow-variable-input-file:
+          type: string
+          description: <b>{Standard}</b> Location of the workflow variable input file, an optional properties file used to specify in advance the values for one or more of the variables that are defined in the workflow definition file
+        workflows-disposition:
+          type: string
+          description: '<b>{Standard}</b> Disposition of provisioning and action workflows after they complete successfully: archive, keep, or delete. The default is archive'
+          enum:
+          - archive
+          - keep
+          - delete
+        jobs-disposition:
+          type: string
+          description: '<b>{Standard}</b> Disposition of jobs from the provisioning and action workflows after they complete: keep or delete. The default is keep'
+          enum:
+          - keep
+          - delete
+        instances-disposition:
+          type: string
+          description: '<b>{Standard, Composite}</b> Disposition of registry instances after they deprovision successfully: keep, or delete. The default is keep'
+          enum:
+          - keep
+          - delete
+        composite-definition:
+          type: array
+          description: <b>{Composite}</b> An array of objects that define the composite template
+          items:
+            $ref: '#/components/schemas/Composite-definition_request_object'
+        composite-variable-input-file:
+          type: string
+          description: <b>{Composite}</b> Location of the properties file that you can use to specify in advance values for one or more of the atCreate variables that are defined in the member standard template workflow definition files
+        workflow-clean-after-provisioned:
+          type: boolean
+          description: <b>{DEPRECATED}</b>
+        composite-cluster:
+          type: boolean
+          description: <b>{Composite}</b> Indicates if child instances are created in a composite cluster.
+      x-ibm-original-name: Request content for the update software services template request
+    Response_from_a_create-new-version_request:
+      type: object
+      required:
+      - SAF-resources
+      - generated-name
+      - object-id
+      - object-uri
+      properties:
+        generated-name:
+          type: string
+          description: The generated name associated with this software services template
+        object-id:
+          type: string
+          description: The object ID of the newly created software services template
+        object-uri:
+          type: string
+          description: The object URI of the newly created software services template
+        SAF-resources:
+          type: array
+          description: Array of SAF-resource objects containing information about SAF resources used to authorize access
+          items:
+            $ref: '#/components/schemas/SAF-resource_object'
+      x-ibm-original-name: Response from a create-new-version request
+    Response_from_a_create_software_services_template_request:
+      type: object
+      required:
+      - SAF-resources
+      - generated-name
+      - object-id
+      - object-uri
+      properties:
+        generated-name:
+          type: string
+          description: The generated name associated with this software services template
+        object-id:
+          type: string
+          description: The object ID of the newly created software services template
+        object-uri:
+          type: string
+          description: The object URI of the newly created software services template
+        SAF-resources:
+          type: array
+          description: Array of SAF-resource objects containing information about SAF resources used to authorize access
+          items:
+            $ref: '#/components/schemas/SAF-resource_object'
+      x-ibm-original-name: Response from a create software services template request
+    Response_from_a_get_approval_request:
+      type: object
+      required:
+      - action-name
+      - actions-file
+      - called-by-step-name
+      - called-by-workflow-file
+      - comment
+      - description
+      - object-id
+      - run-as-user
+      - run-as-user-dynamic
+      - status
+      - status-update-by
+      - step-name
+      - time-of-update
+      - type
+      - user-ids
+      - variable-input-file
+      - workflow-file
+      properties:
+        object-id:
+          type: string
+          description: Unique object ID representing this approval object
+        user-ids:
+          type: array
+          description: Each string in the array is a user ID that can approve the template, workflow step, or action. Any one of the user IDs in the array can approve or reject. The last action takes precedence
+          uniqueItems: true
+          items:
+            type: string
+        status:
+          type: string
+          description: 'Status of the approval for this object: pending, approved, or rejected'
+          enum:
+          - pending
+          - approved
+          - rejected
+          - missing_approver
+        status-update-by:
+          type: string
+          description: User ID that performed the last approve or reject action for this approval object
+        time-of-update:
+          type: string
+          description: The last time this object was updated, in ISO 8601 format
+        run-as-user:
+          type: string
+          description: The runAsUser user ID that the approval object is for. This applies only to action_definition and step_definition types
+        workflow-file:
+          type: string
+          description: Workflow file definition that is associated with this runAsUser user ID
+        variable-input-file:
+          type: string
+          description: Specifies the variable input file that is associated with this runAsUser user ID
+        step-name:
+          type: string
+          description: Workflow file definition step that is associated with this runAsUser user ID
+        called-by-step-name:
+          type: string
+          description: Step in the parent workflow definition that called the workflow definition file that generated the approval object. Used if the definition file that generated the approval object is a callable workflow
+        called-by-workflow-file:
+          type: string
+          description: Workflow definition file that called the workflow definition file that generated the approval object. Used if the definition file that generated the approval object is a callable workflow
+        actions-file:
+          type: string
+          description: Actions definition file that is associated with this runAsUser user ID
+        action-name:
+          type: string
+          description: Action defined in the actions definition file that is associated with this runAsUser user ID
+        comment:
+          type: string
+          description: Comment that is associated with the change in status from pending to either approved or rejected
+        description:
+          type: string
+          description: Additional detail that is provided if the approval is for a workflow definition that is associated with the action definition
+        type:
+          type: string
+          description: 'Type of approval object: general, domain, action_definition, or step_definition'
+          enum:
+          - general
+          - domain
+          - action_definition
+          - step_definition
+          - security
+        run-as-user-dynamic:
+          type: boolean
+          description: Indicates if the run as user ID value can change during the processing of the workflow step or action it's associated with
+      x-ibm-original-name: Response from a get approval request
+    Response_from_a_get_prompt_variables_request:
+      type: object
+      required:
+      - composite-prompt-variables
+      - prompt-variables
+      properties:
+        prompt-variables:
+          allOf:
+          - $ref: '#/components/schemas/Standard-prompt-variable_response_object'
+          description: <b>{Standard}</b> Array of prompt variable objects containing information about the variables that are expected to be prompted for in preparation for running the software services template
+        composite-prompt-variables:
+          allOf:
+          - $ref: '#/components/schemas/Composite-prompt-variable_response_object'
+          description: <b>{Composite}</b> Array of composite prompt variable objects containing information about the variables that are expected to be prompted for in preparation for running the composite software services template
+      x-ibm-original-name: Response from a get prompt variables request
+    Response_from_a_get_software_services_template_request:
+      type: object
+      required:
+      - SAF-resources
+      - action-definition-file
+      - action-definition-file-original-source
+      - action-definition-file-original-timestamp
+      - actions
+      - admin-documentation-file
+      - admin-documentation-file-original-source
+      - admin-documentation-type
+      - approvals
+      - archived-timestamp
+      - at-create-variables
+      - automatic-security
+      - base-object-id
+      - composite-definition
+      - composite-parents
+      - composite-variable-input-file
+      - composite-variable-input-file-original-source
+      - composite-variable-input-file-original-timestamp
+      - consumer-documentation-file
+      - consumer-documentation-file-original-source
+      - consumer-documentation-type
+      - create-time
+      - created-by-user
+      - description
+      - domain-name
+      - domain-shared-tenants
+      - generated-name
+      - jobs-disposition
+      - last-modified-by-user
+      - last-modified-time
+      - name
+      - owner
+      - prompt-variables
+      - provisioning-version
+      - public-variables
+      - published-timestamp
+      - runAsUser-audit
+      - runAsUsers
+      - security-wf-info
+      - software-id
+      - software-name
+      - software-type
+      - software-version
+      - state
+      - template-type
+      - tenants
+      - tested
+      - version
+      - workflow-definition-file
+      - workflow-definition-file-original-source
+      - workflow-definition-file-original-timestamp
+      - workflow-id
+      - workflow-variable-input-file
+      - workflow-variable-input-file-original-source
+      - workflow-variable-input-file-original-timestamp
+      - workflow-vendor
+      - workflow-version
+      - workflows-disposition
+      properties:
+        generated-name:
+          type: string
+          description: <b>{Standard, Composite}</b> Generated name for the software services template
+        name:
+          type: string
+          description: <b>{Standard, Composite}</b> The name associated with the software services template
+        version:
+          type: string
+          description: <b>{Standard, Composite}</b> Version of the software services template
+        owner:
+          type: string
+          description: <b>{Standard, Composite}</b> User ID of the software services template owner
+        state:
+          type: string
+          description: <b>{Standard, Composite}</b> Indicates the status of the software services template
+          enum:
+          - archived
+          - corrupted
+          - draft
+          - draft_approved
+          - draft_pending_approvals
+          - draft_missing_required_approver
+          - draft_rejected
+          - missing_required_member
+          - pending_security_update
+          - published
+          - security_update_failed
+        description:
+          type: string
+          description: <b>{Standard, Composite}</b> Description of the software services template
+        tenants:
+          type: array
+          description: <b>{Standard, Composite}</b> Each string represents a tenant that the template is associated with
+          uniqueItems: true
+          items:
+            type: string
+        domain-shared-tenants:
+          type: array
+          description: <b>{Standard, Composite}</b> Each string represents a tenant that the template is associated with through the domain shared resource pool
+          uniqueItems: true
+          items:
+            type: string
+        domain-name:
+          type: string
+          description: <b>{Standard, Composite}</b> The domain the template is associated with
+        approvals:
+          type: array
+          description: <b>{Standard, Composite}</b> Array of Approval-Object containing information about the approvals associated with this software services template
+          items:
+            $ref: '#/components/schemas/Approval_response_object'
+        tested:
+          type: boolean
+          description: <b>{Standard, Composite}</b> Indicates if the template has been run while in a draft state
+        create-time:
+          type: string
+          description: <b>{Standard, Composite}</b> Time that this object was created, in ISO 8601 format
+        created-by-user:
+          type: string
+          description: <b>{Standard, Composite}</b> User who created this object
+        last-modified-by-user:
+          type: string
+          description: <b>{Standard, Composite}</b> User who last updated this object
+        last-modified-time:
+          type: string
+          description: <b>{Standard, Composite}</b> The last time this object was updated, in ISO 8601 format
+        admin-documentation-file-original-source:
+          type: string
+          description: <b>{Standard, Composite}</b> The original user-specified location of the admin documentation file
+        admin-documentation-file:
+          type: string
+          description: <b>{Standard, Composite}</b> Location of a file that provides information for administrators about the template
+        admin-documentation-type:
+          type: string
+          description: <b>{Standard, Composite}</b> Type of the administrator documentation file
+          enum:
+          - text
+          - pdf
+        consumer-documentation-file-original-source:
+          type: string
+          description: <b>{Standard, Composite}</b> The original user-specified location of the consumer documentation file
+        consumer-documentation-file:
+          type: string
+          description: <b>{Standard, Composite}</b> Location of the original file that provides information for consumers about the template
+        consumer-documentation-type:
+          type: string
+          description: <b>{Standard, Composite}</b> Type of the consumer documentation file
+          enum:
+          - text
+          - pdf
+        base-object-id:
+          type: string
+          description: <b>{Standard, Composite}</b> The object ID that is associated with all of the versions of the software services template
+        SAF-resources:
+          type: array
+          description: <b>{Standard, Composite}</b> Array of SAF-resource objects containing information about SAF resources used to authorize access
+          items:
+            $ref: '#/components/schemas/SAF-resource_object'
+        automatic-security:
+          type: boolean
+          description: <b>{Standard, Composite}</b> Indicates if the domain is setup to automatically create, update, or delete SAF profiles that are required for successful SAF authorization
+        published-timestamp:
+          type: string
+          description: <b>{Standard, Composite}</b> The last time this template was moved to published state, in ISO 8601 format
+        archived-timestamp:
+          type: string
+          description: <b>{Standard, Composite}</b> The last time this template was moved to the archived state, in ISO 8601 format
+        template-type:
+          type: string
+          description: <b>{Standard, Composite}</b> Identifies the type of template
+          enum:
+          - standard
+          - composite
+        at-create-variables:
+          type: array
+          description: <b>{Standard, Composite}</b> Array of strings that name the variables that are either prompt variables (variables that are expected to be prompted for in preparation for running the software services template), or required variables (variables for which a value is required when the software services template is run), or both. For a composite type template, any atCreate variable that was designated as a connector variable is excluded from the list. The variables are prefixed by the standard template name, for example MQ.BRING_UP
+          uniqueItems: true
+          items:
+            type: string
+        security-wf-info:
+          allOf:
+          - $ref: '#/components/schemas/Security_workflow_info_object'
+          description: <b>{Standard, Composite}</b> An object that describes the security workflow, when automatic security is in effect and an attempt to grant authorization to a runAsUser ID or approver ID failed
+        provisioning-version:
+          type: string
+          description: <b>{Standard, Composite}</b> The provisioning version associated with the template object
+        action-definition-file:
+          type: string
+          description: <b>{Standard}</b> Location of the action definition file
+        action-definition-file-original-source:
+          type: string
+          description: <b>{Standard}</b> Original user specified location of the action definition file
+        action-definition-file-original-timestamp:
+          type: string
+          description: <b>{Standard}</b> Last-modified time stamp for when the original action definition file source was specified, in ISO 8601 format
+        actions:
+          type: array
+          description: <b>{Standard}</b> Array of Action-Object containing information about the actions associated with the template
+          items:
+            $ref: '#/components/schemas/Action_response_object'
+        software-id:
+          type: string
+          description: <b>{Standard}</b> A short, arbitrary value that identifies the software that is being provisioned
+        software-name:
+          type: string
+          description: <b>{Standard}</b> Name of the software that is being provisioned
+        software-type:
+          type: string
+          description: <b>{Standard}</b> Type of software that is being provisioned
+        software-version:
+          type: string
+          description: <b>{Standard}</b> Version of the software that is being provisioned
+        workflow-definition-file:
+          type: string
+          description: <b>{Standard}</b> Location of the workflow definition file, the primary XML file that defines the workflow
+        workflow-definition-file-original-source:
+          type: string
+          description: <b>{Standard}</b> Original user-specified location of the workflow definition file
+        workflow-definition-file-original-timestamp:
+          type: string
+          description: <b>{Standard}</b> The last-modified time stamp for when the original workflow definition file source was specified, in ISO 8601 format
+        workflow-id:
+          type: string
+          description: <b>{Standard}</b> A short, arbitrary value that identifies the workflow
+        workflow-vendor:
+          type: string
+          description: <b>{Standard}</b> Name of the vendor that provided the workflow definition file
+        workflow-version:
+          type: string
+          description: <b>{Standard}</b> Version of the workflow definition file
+        workflow-variable-input-file:
+          type: string
+          description: <b>{Standard}</b> Location of the workflow variable input file
+        workflow-variable-input-file-original-source:
+          type: string
+          description: <b>{Standard}</b> The original user-specified location of the workflow variable input file
+        workflow-variable-input-file-original-timestamp:
+          type: string
+          description: <b>{Standard}</b> The last-modified time stamp for when the original variable input file source was specified, in ISO 8601 format
+        prompt-variables:
+          type: array
+          description: <b>{Standard}</b> Array of prompt variable objects containing information about the variables that are expected to be prompted for in preparation for running the software services template
+          items:
+            $ref: '#/components/schemas/Prompt-variables_response_object'
+        workflows-disposition:
+          type: string
+          description: <b>{Standard}</b> Disposition of provisioning and action workflows after they complete successfully
+          enum:
+          - archive
+          - keep
+          - delete
+        jobs-disposition:
+          type: string
+          description: '<b>{Standard}</b> Disposition of jobs from the provisioning and action workflows after they complete: keep or delete'
+          enum:
+          - keep
+          - delete
+        instances-disposition:
+          type: string
+          description: '<b>{Standard, Composite}</b> Disposition of registry instances after they deprovision successfully: keep, or delete. The default is keep'
+          enum:
+          - keep
+          - delete
+        runAsUsers:
+          type: array
+          description: <b>{Standard}</b> Array of RunAsUser objects containing information about runAsUser IDs that are referenced by this template
+          items:
+            $ref: '#/components/schemas/RunAsUser_response_object'
+        runAsUser-audit:
+          type: boolean
+          description: <b>{Standard}</b> Indicates if auditing is performed on workflows and action commands that are associated with the template
+        composite-parents:
+          type: array
+          description: <b>{Standard}</b> An array of strings. Each string is a composite template that includes this standard template
+          uniqueItems: true
+          items:
+            type: string
+        public-variables:
+          type: array
+          description: <b>{Standard}</b> Array of strings that name the public variables for the template
+          uniqueItems: true
+          items:
+            type: string
+        composite-definition:
+          type: array
+          description: <b>{Composite}</b> An array of objects that define the composite template
+          items:
+            $ref: '#/components/schemas/Composite-definition_response_object'
+        composite-variable-input-file:
+          type: string
+          description: '<b>{Composite}</b> Location of the properties file used to specify in advance values for one or more of the atCreate variables that are defined in the member standard template workflow definition files. The variable names are in the following format: [standard-template-name].[atcreate-variable]. For example: CICS.startup=10'
+        composite-variable-input-file-original-source:
+          type: string
+          description: <b>{Composite}</b> Location of the original composite variable input file, an optional properties file used to specify in advance the values for one or more of the atCreate variables
+        composite-variable-input-file-original-timestamp:
+          type: string
+          description: <b>{Composite}</b> The last-modified time stamp for when the original composite variable input file source was specified, in ISO8601 format
+        workflow-clean-after-provisioned:
+          type: boolean
+          description: <b>{DEPRECATED}</b>
+        composite-cluster:
+          type: boolean
+          description: <b>{Composite}</b> Indicates if child instances are created in a composite cluster.
+        template-managed-by:
+          allOf:
+          - $ref: '#/components/schemas/Template_managed_by_response_object'
+          description: Object that describes the template managed by information
+      x-ibm-original-name: Response from a get software services template request
+    Response_from_a_get_source_request:
+      type: object
+      required:
+      - action-definition-file
+      - composite-variable-input-file
+      - workflow-definition-file
+      - workflow-variable-input-file
+      properties:
+        action-definition-file:
+          allOf:
+          - $ref: '#/components/schemas/Source-info_response_object'
+          description: <b>{Standard}</b> Details for the action definition file
+        workflow-definition-file:
+          allOf:
+          - $ref: '#/components/schemas/Source-info_response_object'
+          description: <b>{Standard}</b> Details for the workflow definition file
+        workflow-variable-input-file:
+          allOf:
+          - $ref: '#/components/schemas/Source-info_response_object'
+          description: <b>{Standard}</b> Details for the workflow variable input file
+        composite-variable-input-file:
+          allOf:
+          - $ref: '#/components/schemas/Source-info_response_object'
+          description: <b>{Composite}</b> Details for the composite variable input file
+      x-ibm-original-name: Response from a get source request
+    Response_from_a_list_approvals_request:
+      type: object
+      required:
+      - approvals
+      properties:
+        approvals:
+          type: array
+          description: Array of Approval-Object containing information about the approvals associated with this software services template
+          items:
+            $ref: '#/components/schemas/List_approvals_response_object'
+      x-ibm-original-name: Response from a list approvals request
+    Response_from_a_list_software_services_templates_request:
+      type: object
+      required:
+      - scc-list
+      properties:
+        scc-list:
+          type: array
+          description: Array of software services template objects
+          items:
+            $ref: '#/components/schemas/Template_response_object'
+      x-ibm-original-name: Response from a list software services templates request
+    Response_from_a_successful_create-based-on_request:
+      type: object
+      required:
+      - SAF-resources
+      - generated-name
+      - object-id
+      - object-uri
+      properties:
+        generated-name:
+          type: string
+          description: The generated name associated with this software services template
+        object-id:
+          type: string
+          description: The object ID of the newly created software services template
+        object-uri:
+          type: string
+          description: The object URI of the newly created software services template
+        SAF-resources:
+          type: array
+          description: Array of SAF-resource objects containing information about SAF resources used to authorize access
+          items:
+            $ref: '#/components/schemas/SAF-resource_object'
+      x-ibm-original-name: Response from a successful create-based-on request
+    Response_from_a_test_software_services_template_request:
+      type: object
+      required:
+      - composite-children-registry-info
+      - registry-info
+      - system-nickname
+      - workflow-info
+      properties:
+        registry-info:
+          allOf:
+          - $ref: '#/components/schemas/Registry_information_object'
+          description: <b>{Standard, Composite}</b> Object mapping matching the return response body from a registry create. For a composite type template, this field reflects the parent registry instance response body
+        system-nickname:
+          type: string
+          description: <b>{Standard, Composite}</b> Nickname of the system that the service is provisioned on
+        workflow-info:
+          allOf:
+          - $ref: '#/components/schemas/Workflow_information_object'
+          description: <b>{Standard}</b> Object mapping matching the return response body from a workflow create
+        composite-children-registry-info:
+          type: array
+          description: <b>{Composite}</b> This field contains an array of composite child registry information objects
+          items:
+            $ref: '#/components/schemas/Composite_child_registry_information_object'
+      x-ibm-original-name: Response from a test software services template request
+    Response_from_an_add_approval_request:
+      type: object
+      required:
+      - object-id
+      - object-uri
+      properties:
+        object-id:
+          type: string
+          description: Object ID of the newly created approval
+        object-uri:
+          type: string
+          description: URI of the newly created approval
+      x-ibm-original-name: Response from an add approval request
+    Response_from_the_archive_template_request:
+      type: object
+      required:
+      - composites-affected
+      properties:
+        composites-affected:
+          type: array
+          description: Collection of composite-affected objects that shows the composite templates that were affected by a change to a member standard template
+          items:
+            $ref: '#/components/schemas/Composite-affected_response_object'
+      x-ibm-original-name: Response from the archive template request
+    Response_from_the_delete_software_services_template_request:
+      type: object
+      required:
+      - composites-affected
+      properties:
+        composites-affected:
+          type: array
+          description: Collection of composite-affected objects that shows the composite templates that were affected by a change to a member standard template
+          items:
+            $ref: '#/components/schemas/Composite-affected_response_object'
+      x-ibm-original-name: Response from the delete software services template request
+    Response_from_the_publish_software_services_template_request:
+      type: object
+      required:
+      - composites-affected
+      properties:
+        composites-affected:
+          type: array
+          description: Collection of composite-affected objects that shows the composite templates that were affected by a change to a member standard template
+          items:
+            $ref: '#/components/schemas/Composite-affected_response_object'
+      x-ibm-original-name: Response from the publish software services template request
+    RunAsUser_response_object:
+      type: object
+      required:
+      - action-name
+      - actions-file
+      - approver-user-ids
+      - called-by-step-name
+      - called-by-workflow-file
+      - description
+      - run-as-user
+      - run-as-user-dynamic
+      - step-name
+      - type
+      - variable-input-file
+      - workflow-file
+      properties:
+        approver-user-ids:
+          type: array
+          description: Array of strings where each string is a user ID that originates from the approver element that is associated with the runAsUser for the template step or action
+          uniqueItems: true
+          items:
+            type: string
+        run-as-user:
+          type: string
+          description: The runAsUser user ID that the approval object is for
+        workflow-file:
+          type: string
+          description: The workflow file definition that is associated with this runAsUser user ID
+        variable-input-file:
+          type: string
+          description: The variable input file that is associated with this runAsUser user ID
+        step-name:
+          type: string
+          description: The workflow file definition step that is associated with this runAsUser user ID
+        called-by-step-name:
+          type: string
+          description: Used if the definition file that generated the approval object is a callable workflow. Identifies the step in the parent workflow definition that called the workflow definition file that generated the approval object
+        called-by-workflow-file:
+          type: string
+          description: Used if the definition file that generated the approval object is a callable workflow. Identifies the workflow definition that called the workflow definition file that generated the approval object
+        actions-file:
+          type: string
+          description: The actions file definition that is associated with this runAsUser user ID
+        action-name:
+          type: string
+          description: The action defined in the actions file that is associated with this runAsUser user ID
+        description:
+          type: string
+          description: Additional detail provided if the run-as-user is for a workflow definition that is associated with the action definition
+        type:
+          type: string
+          description: One of the following
+          enum:
+          - action_definition
+          - step_definition
+        run-as-user-dynamic:
+          type: boolean
+          description: Indicates if the run-as-user ID value can change during the processing of the workflow step or action it's associated with
+      x-ibm-original-name: RunAsUser response object
+    Runtime_properties_request_object:
+      type: object
+      required:
+      - name
+      - value
+      properties:
+        name:
+          type: string
+          description: Name of the required runtime property
+        value:
+          type: string
+          description: Value of the required runtime property
+        sequence:
+          type: string
+          description: Sequence of the required runtime property. Required only when specifying runtime property for composite templates
+      x-ibm-original-name: Runtime properties request object
+    SAF-resource_object:
+      type: object
+      required:
+      - audit-requirements
+      - description
+      - groups
+      - ids
+      - other-required-ids
+      - required-access
+      - resource-class
+      - resource-name
+      - role
+      properties:
+        resource-class:
+          type: string
+          description: The class associated with SAF resource
+        resource-name:
+          type: string
+          description: The name associated with the SAF resource
+        required-access:
+          type: string
+          description: The access required for the IDs and/or groups to be authorized successfully
+          enum:
+          - SAF_NONE
+          - SAF_READ
+          - SAF_UPDATE
+          - SAF_CONTROL
+          - SAF_ALTER
+        description:
+          type: string
+          description: Description of the resource
+        ids:
+          type: array
+          description: Each string represents a User ID that is expected to validate against this SAF resource
+          uniqueItems: true
+          items:
+            type: string
+        groups:
+          type: array
+          description: Each string represents a group ID that is expected to validate against this SAF resource
+          uniqueItems: true
+          items:
+            type: string
+        role:
+          type: string
+          description: The role of the IDs and/or groups that this SAF resource validation is for, that is, domain administrator, approver, consumer
+        other-required-ids:
+          type: array
+          description: These ids are not referenced by the entity that returns this SAF resource object but must maintain successful validation against this SAF resource. These ids are used by other versions of this entity and all versions of the entity validate against the same SAF resource
+          uniqueItems: true
+          items:
+            type: string
+        audit-requirements:
+          type: string
+          description: This is the audit requirement associated with validation attempts of ids and groups against this SAF resource. i.e. All successful validations must be logged
+      x-ibm-original-name: SAF-resource object
+    Security_workflow_info_object:
+      type: object
+      required:
+      - additional-info
+      - wf-key
+      - wf-status
+      - wf-uri
+      properties:
+        wf-status:
+          type: string
+          description: Status of the workflow
+        wf-key:
+          type: string
+          description: Key of the workflow
+        wf-uri:
+          type: string
+          description: URI of the workflow
+        additional-info:
+          type: string
+          description: Additional information about the error
+      x-ibm-original-name: Security workflow info object
+    Source-info_response_object:
+      type: object
+      required:
+      - original-source-path
+      - out-of-sync
+      properties:
+        original-source-path:
+          type: string
+          description: The original source path provided for the file
+        out-of-sync:
+          type: boolean
+          description: Indicates if the file that is associated with the template matches the original source file
+      x-ibm-original-name: Source-info response object
+    Standard-prompt-variable_response_object:
+      type: object
+      required:
+      - abstract
+      - choices
+      - description
+      - error-message
+      - label
+      - max
+      - min
+      - multi-line
+      - must-be-choice
+      - name
+      - places
+      - regex
+      - required
+      - type
+      - value
+      properties:
+        name:
+          type: string
+          description: Name of the property
+        label:
+          type: string
+          description: Short label for the UI widget
+        abstract:
+          type: string
+          description: Brief description of the variable for the UI widget
+        description:
+          type: string
+          description: Explanation of what the variable is used for and perhaps what the syntactic requirements are
+        type:
+          type: string
+          description: Type of the variable element
+          enum:
+          - boolean
+          - string
+          - integer
+          - decimal
+          - time
+          - date.
+        value:
+          type: string
+          description: Current value for the property
+        required:
+          type: boolean
+          description: Indicates whether the variable value is required during the workflow create process
+        multi-line:
+          type: boolean
+          description: Indicates whether the value requires a multi-line text box
+        must-be-choice:
+          type: boolean
+          description: Indicates whether the value requires a multi-line text box
+        choices:
+          type: array
+          description: Contains allowable choices for the value of the variable
+          items:
+            type: string
+        regex:
+          type: string
+          description: Standard regular expression that constrains the variable value
+        error-message:
+          type: string
+          description: Default error message associated with an incorrect value
+        min:
+          type: string
+          description: For a string type, indicates the minimum string length of the value. For all other types, indicates the minimum value required
+        max:
+          type: string
+          description: For a string type, indicates the maximum string length of the value. For all other types, indicates the maximum value required
+        places:
+          type: string
+          description: Maximum number of decimal places that can be specified for a variable of type decimal
+      x-ibm-original-name: Standard-prompt-variable response object
+    System_request_object:
+      type: object
+      required:
+      - sysplex-name
+      - sysplex-node-name
+      - system-nickname
+      properties:
+        sysplex-name:
+          type: string
+          description: Name of the sysplex. The name is the value specified for the SYSPLEX parameter of the cross-system coupling facility (XCF) couple data set format utility
+        sysplex-node-name:
+          type: string
+          description: Sysplex node name
+        system-nickname:
+          type: string
+          description: Unique name that is assigned to the system definition
+      x-ibm-original-name: System request object
+    System_response_object:
+      type: object
+      required:
+      - sysplex-name
+      - sysplex-node-name
+      - system-nickname
+      properties:
+        sysplex-name:
+          type: string
+          description: Name of the sysplex. The name is the value specified for the SYSPLEX parameter of the cross-system coupling facility (XCF) couple data set format utility
+        sysplex-node-name:
+          type: string
+          description: Sysplex node name
+        system-nickname:
+          type: string
+          description: Unique name that is assigned to the system definition
+      x-ibm-original-name: System response object
+    Template_managed_by_request_object:
+      type: object
+      required:
+      - system
+      - template-id
+      - template-name
+      - zosmf-url
+      properties:
+        system:
+          allOf:
+          - $ref: '#/components/schemas/System_request_object'
+          description: The information describing the managing system
+        template-id:
+          type: string
+          description: The generated ID for the managing template
+        template-name:
+          type: string
+          description: Descriptive name for the managing template
+        zosmf-url:
+          type: string
+          description: The URL used to access the managing z/OSMF instance
+      x-ibm-original-name: Template managed by request object
+    Template_managed_by_response_object:
+      type: object
+      required:
+      - system
+      - template-id
+      - template-name
+      - zosmf-url
+      properties:
+        system:
+          allOf:
+          - $ref: '#/components/schemas/System_response_object'
+          description: The information describing the managing system
+        template-id:
+          type: string
+          description: The generated ID for the managing template
+        template-name:
+          type: string
+          description: Descriptive name for the managing template
+        zosmf-url:
+          type: string
+          description: The URL used to access the managing z/OSMF instance
+      x-ibm-original-name: Template managed by response object
+    Template_response_object:
+      type: object
+      required:
+      - action-definition-file
+      - base-object-id
+      - composite-definition
+      - composite-parents
+      - composite-variable-input-file
+      - create-time
+      - created-by-user
+      - description
+      - domain-name
+      - generated-name
+      - last-modified-by-user
+      - last-modified-time
+      - name
+      - object-id
+      - owner
+      - provisioning-version
+      - provisioning-version-supported
+      - software-id
+      - software-name
+      - software-type
+      - software-version
+      - state
+      - template-type
+      - version
+      - workflow-definition-file
+      - workflow-id
+      - workflow-variable-input-file
+      - workflow-vendor
+      - workflow-version
+      properties:
+        generated-name:
+          type: string
+          description: <b>{Standard, Composite}</b> The generated name associated with this software services template
+        object-id:
+          type: string
+          description: <b>{Standard, Composite}</b> The ID of the newly created object. This object ID is to be used on further requests to the object
+        name:
+          type: string
+          description: <b>{Standard, Composite}</b> The name associated with the software services template
+        version:
+          type: string
+          description: <b>{Standard, Composite}</b> Version of the software services template
+        owner:
+          type: string
+          description: <b>{Standard, Composite}</b> User ID of the software services template owner
+        state:
+          type: string
+          description: <b>{Standard, Composite}</b> Indicates the status of the software services template
+          enum:
+          - archived
+          - corrupted
+          - draft
+          - draft_approved
+          - draft_pending_approvals
+          - draft_missing_required_approver
+          - draft_rejected
+          - missing_required_member
+          - pending_security_update
+          - published
+          - security_update_failed
+        description:
+          type: string
+          description: <b>{Standard, Composite}</b> Description of the software services template
+        domain-name:
+          type: string
+          description: <b>{Standard, Composite}</b> The domain the template is associated with
+        create-time:
+          type: string
+          description: <b>{Standard, Composite}</b> Time that this object was created, in ISO 8601 format
+        created-by-user:
+          type: string
+          description: <b>{Standard, Composite}</b> User who created this object
+        last-modified-by-user:
+          type: string
+          description: <b>{Standard, Composite}</b> User who last updated this object
+        last-modified-time:
+          type: string
+          description: <b>{Standard, Composite}</b> The last time this object was updated, in ISO 8601 format
+        template-type:
+          type: string
+          description: <b>{Standard, Composite}</b> Identifies the type of template
+          enum:
+          - standard
+          - composite
+        provisioning-version:
+          type: string
+          description: <b>{Standard, Composite}</b> The provisioning version associated with the template object
+        provisioning-version-supported:
+          type: boolean
+          description: <b>{Standard, Composite}</b> Indicates if the template object is supported by the currently running version of the software services provisioning software
+        base-object-id:
+          type: string
+          description: <b>{Standard}</b> The object ID that is associated with all of the versions of the software services template
+        action-definition-file:
+          type: string
+          description: <b>{Standard}</b> Location of the action definition file, a file in XML format that defines the actions for the software services instance provisioned from the template
+        software-type:
+          type: string
+          description: <b>{Standard}</b> Type of software that is being provisioned
+        software-id:
+          type: string
+          description: <b>{Standard}</b> A short, arbitrary value that identifies the software that is being provisioned
+        software-name:
+          type: string
+          description: <b>{Standard}</b> Name of the software that is being provisioned
+        software-version:
+          type: string
+          description: <b>{Standard}</b> Version of the software that is being provisioned
+        workflow-definition-file:
+          type: string
+          description: <b>{Standard}</b> Location of the workflow definition file, the primary XML file that defines the workflow
+        workflow-id:
+          type: string
+          description: <b>{Standard}</b> A short, arbitrary value that identifies the workflow
+        workflow-vendor:
+          type: string
+          description: <b>{Standard}</b> Name of the vendor that provided the workflow definition file
+        workflow-version:
+          type: string
+          description: <b>{Standard}</b> Version of the workflow definition file
+        workflow-variable-input-file:
+          type: string
+          description: <b>{Standard}</b> Location of the workflow variable input file
+        composite-parents:
+          type: array
+          description: <b>{Standard}</b> An array of strings. Each string is a composite template that includes this standard template
+          uniqueItems: true
+          items:
+            type: string
+        composite-definition:
+          type: array
+          description: <b>{Composite}</b> An array of objects that define the composite template
+          items:
+            $ref: '#/components/schemas/Composite_template_response_object'
+        composite-variable-input-file:
+          type: string
+          description: '<b>{Composite}</b> Location of the properties file used to specify in advance values for one or more of the atCreate variables that are defined in the member standard template workflow definition files. The variable names are in the following format: [standard-template-name].[atcreate-variable]. For example: CICS.startup=10'
+        composite-cluster:
+          type: boolean
+          description: <b>{Composite}</b> Indicates if child instances are created in a composite cluster.
+        template-managed-by:
+          allOf:
+          - $ref: '#/components/schemas/Template_managed_by_response_object'
+          description: Object that describes the template managed by information
+      x-ibm-original-name: Template response object
+    Variable_response_object:
+      type: object
+      required:
+      - name
+      - value
+      properties:
+        name:
+          type: string
+          description: Name of the variable
+        value:
+          type: string
+          description: Value of the variable
+        visibility:
+          type: string
+          description: Visibility of the variable
+          enum:
+          - public
+          - private
+        update-registry:
+          type: string
+          description: Indicates whether to update the variables in the instance from the workflow
+          enum:
+          - 'true'
+          - 'false'
+      x-ibm-original-name: Variable response object
+    Workflow_information_object:
+      type: object
+      required:
+      - workflow-description
+      - workflow-id
+      - workflow-key
+      - workflow-vendor
+      - workflow-version
+      properties:
+        workflow-key:
+          type: string
+          description: The workflow key associated with provisioning the software
+        workflow-description:
+          type: string
+          description: The description from the workflow definition file
+        workflow-id:
+          type: string
+          description: A short, arbitrary value that identifies the workflow
+        workflow-version:
+          type: string
+          description: Version of the workflow definition file
+        workflow-vendor:
+          type: string
+          description: Name of the vendor that provided the workflow definition file
+      x-ibm-original-name: Workflow information object

@@ -1,0 +1,2188 @@
+# OpenAPI 3.0 view of one service tag from the z/OSMF REST document
+# captured at GET /zosmf/api/docs on 2026-11-28.
+# The server URL is a template. See README.md and spec/CHANGES.md.
+openapi: 3.0.3
+info:
+  title: 'z/OSMF REST APIs: Software Services Registry'
+  version: 1.0.0
+  description: |-
+    Software Services Registry operations from the z/OSMF REST document captured at GET /zosmf/api/docs on 2026-11-28.
+
+    The captured document's info.version is "1.0.0". That field is not a z/OSMF product version. The product release was not in the captured document. GET /zosmf/info can return zosmf_version, zosmf_full_version, and zos_version when the server sends them.
+
+    Which operations a system actually serves depends on the z/OSMF version, the PTF level, and which optional services the site has enabled.
+
+    The server URL is a template. Paths already include /zosmf, which is how the captured swagger published them. The captured swagger has no basePath.
+
+    Calls use HTTP Basic authentication. Send header X-CSRF-ZOSMF-HEADER on each request. IBM documents that header as required for browser and non-browser applications when CSRF checking is enabled. IZUPRMxx CSRF_SWITCH defaults to ON.
+    https://www.ibm.com/docs/en/zos/3.1.0?topic=guide-using-zosmf-rest-services
+    https://www.ibm.com/docs/en/zos/3.1.0?topic=system-izuprmxx-reference-information
+servers:
+- url: https://{host}:{port}
+  description: z/OSMF origin. Paths in this file already start with /zosmf, matching the captured swagger, which has no basePath. Substitute your host and HTTPS port. A gateway that inserts its own prefix is not encoded here; see AGENTS.md.
+  variables:
+    host:
+      default: zosmf.example.com
+      description: Your z/OSMF hostname or IP address. The default is a placeholder, not a live system.
+    port:
+      default: '443'
+      description: Your site's z/OSMF HTTPS port. The z/OS 3.1.0 IZUPRMxx documentation says HTTP_SSL_PORT defaults to 443 and that a site can override it. That statement is about the product documentation, not a version or port claim for the system that served the captured spec. https://www.ibm.com/docs/en/zos/3.1.0?topic=system-izuprmxx-reference-information
+tags:
+- name: Software Services Registry
+  description: The captured tags array lists this tag and gives it no description. Operation summaries are copied onto each operation and listed in spec/INDEX.md. Which operations a system actually serves depends on the z/OSMF version, the PTF level, and which optional services the site has enabled.
+security:
+- basicAuth: []
+paths:
+  /zosmf/provisioning/rest/1.0/scr:
+    parameters:
+    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
+    get:
+      tags:
+      - Software Services Registry
+      summary: List the software services instances
+      description: Retrieves all of the software services instances in the software services registry.
+      operationId: scrListEntries
+      parameters:
+      - name: system
+        in: query
+        description: Specifies the system on which the software is provisioned.
+        required: false
+        schema:
+          type: string
+      - name: sysplex
+        in: query
+        description: Specifies the sysplex on which the software is provisioned.
+        required: false
+        schema:
+          type: string
+      - name: type
+        in: query
+        description: Specifies the type of the software.
+        required: false
+        schema:
+          type: string
+      - name: registry-type
+        in: query
+        description: 'Specifies the type of the registry object: catalog or general.'
+        required: false
+        schema:
+          type: string
+      - name: vendor
+        in: query
+        description: Specifies the vendor of the software.
+        required: false
+        schema:
+          type: string
+      - name: owner
+        in: query
+        description: Specifies the user ID that identifies the owner of the software.
+        required: false
+        schema:
+          type: string
+      - name: provider
+        in: query
+        description: Specifies the user ID that identifies the provider of the software.
+        required: false
+        schema:
+          type: string
+      - name: state
+        in: query
+        description: 'Specifies the current state of the software: being-initialized, being-provisioned, provisioned, being-deprovisioned, deprovisioned, provisioning-failed, deprovisioning-failed.'
+        required: false
+        schema:
+          type: string
+      - name: object-name
+        in: query
+        description: Specifies the name for the software services instance.
+        required: false
+        schema:
+          type: string
+      - name: external-name
+        in: query
+        description: Specifies the external name of the software.
+        required: false
+        schema:
+          type: string
+      - name: catalog-object-id
+        in: query
+        description: Specifies the catalog object ID associated with the creation of this software services instance.
+        required: false
+        schema:
+          type: string
+      - name: user-data-id
+        in: query
+        description: Specifies the ID for the user data.
+        required: false
+        schema:
+          type: string
+      - name: tenant-id
+        in: query
+        description: Specifies the ID of the tenant.
+        required: false
+        schema:
+          type: string
+      - name: tenant-name
+        in: query
+        description: Specifies the name of the tenant.
+        required: false
+        schema:
+          type: string
+      - name: domain-id
+        in: query
+        description: Specifies the ID of the domain.
+        required: false
+        schema:
+          type: string
+      - name: domain-name
+        in: query
+        description: Specifies the name of the domain.
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: The request succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JSON_object_that_is_returned_for_a_list_software_services_instances_request'
+        '400':
+          description: The request contained incorrect parameters.
+        '401':
+          description: The request cannot be processed because the client is not authorized.
+    post:
+      tags:
+      - Software Services Registry
+      summary: Create a software services instance
+      description: Takes JSON input specifying the fields to use to create a software services instances in the software services registry.
+      operationId: scrCreateEntry
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Request_content_for_the_create_software_services_instance_request'
+        description: Request body.
+        required: true
+      responses:
+        '201':
+          description: The request succeeded and resulted in the creation of an object.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Response_from_a_create_software_services_instance_request'
+        '400':
+          description: The request contained incorrect parameters.
+        '401':
+          description: The request cannot be processed because the client is not authorized.
+  /zosmf/provisioning/rest/1.0/scr/{object-id}:
+    parameters:
+    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
+    get:
+      tags:
+      - Software Services Registry
+      summary: Get the contents of a software services instance
+      description: Retrieves the contents of a software services instance.
+      operationId: scrGetEntry
+      parameters:
+      - name: object-id
+        in: path
+        description: Identifies the software services instance to be retrieved.
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: The request succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JSON_object_that_is_returned_for_a_get_software_services_instance_property_request'
+        '401':
+          description: The request cannot be processed because the client is not authorized.
+        '404':
+          description: The requested resource does not exist.
+    put:
+      tags:
+      - Software Services Registry
+      summary: Update a software services instance
+      description: Updates fields in a software services instance.
+      operationId: scrUpdateEntry
+      parameters:
+      - name: object-id
+        in: path
+        description: Identifies the software services instance to be updated.
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Request_content_for_the_update_software_services_instance_request'
+        description: Request body.
+        required: false
+      responses:
+        '204':
+          description: The request was processed successfully; however, no content was returned.
+        '400':
+          description: The request contained incorrect parameters.
+        '401':
+          description: The request cannot be processed because the client is not authorized.
+        '404':
+          description: The requested resource does not exist.
+        '409':
+          description: The request cannot be processed because of conflict in the request, such as an edit conflict between multiple updates.
+    delete:
+      tags:
+      - Software Services Registry
+      summary: Delete a software services instance
+      description: Removes one or more software services instances from the software services registry.
+      operationId: scrDeleteEntry
+      parameters:
+      - name: object-id
+        in: path
+        description: Identifies the software services instance to be deleted.
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: The request was processed successfully; however, no content was returned.
+        '401':
+          description: The request cannot be processed because the client is not authorized.
+        '404':
+          description: The requested resource does not exist.
+        '409':
+          description: The request cannot be processed because of conflict in the request, such as an edit conflict between multiple updates.
+  /zosmf/provisioning/rest/1.0/scr/{object-id}/actions:
+    parameters:
+    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
+    get:
+      tags:
+      - Software Services Registry
+      summary: List the responses for actions performed against a software services instance
+      description: Lists the responses for actions that were performed against a software services instance.
+      operationId: scrListEntryActions
+      parameters:
+      - name: object-id
+        in: path
+        description: Identifies the software services instance for which actions are to be retrieved.
+        required: true
+        schema:
+          type: string
+      - name: type
+        in: query
+        description: Specifies the type of the software.
+        required: false
+        schema:
+          type: string
+      - name: state
+        in: query
+        description: 'Specifies the current state of the action: in-progress, submitted, responded, warning, complete, failed.'
+        required: false
+        schema:
+          type: string
+      - name: name
+        in: query
+        description: Specifies the name of the action object.
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: The request succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JSON_object_that_is_returned_for_a_list_actions_request'
+        '401':
+          description: The request cannot be processed because the client is not authorized.
+        '404':
+          description: The requested resource does not exist.
+  /zosmf/provisioning/rest/1.0/scr/{object-id}/actions/{action-id}:
+    parameters:
+    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
+    get:
+      tags:
+      - Software Services Registry
+      summary: Get the response for an action performed against a software services instance
+      description: Retrieves information about the response for an action that was performed against a software services instance.
+      operationId: scrGetEntryAction
+      parameters:
+      - name: object-id
+        in: path
+        description: Identifies the software services instance to be retrieved.
+        required: true
+        schema:
+          type: string
+      - name: action-id
+        in: path
+        description: Identifies the actions object to be retrieved.
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: The request succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JSON_object_that_is_returned_for_a_get_actions_request'
+        '401':
+          description: The request cannot be processed because the client is not authorized.
+        '404':
+          description: The requested resource does not exist.
+    delete:
+      tags:
+      - Software Services Registry
+      summary: Delete the response for an action performed against a software services instance
+      description: Removes the response for an action that was performed against a software services instance.
+      operationId: scrDeleteEntryAction
+      parameters:
+      - name: object-id
+        in: path
+        description: Identifies the software services instance.
+        required: true
+        schema:
+          type: string
+      - name: action-id
+        in: path
+        description: Identifies the action to be deleted.
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: The request was processed successfully; however, no content was returned.
+        '401':
+          description: The request cannot be processed because the client is not authorized.
+        '404':
+          description: The requested resource does not exist.
+  /zosmf/provisioning/rest/1.0/scr/{object-id}/actions/{action-id}/resume-workflow:
+    parameters:
+    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
+    post:
+      tags:
+      - Software Services Registry
+      summary: Resume an action workflow
+      description: Resumes an action workflow that is suspended.
+      operationId: scrResumeActionWorkflow
+      parameters:
+      - name: object-id
+        in: path
+        description: Identifies the software services instance.
+        required: true
+        schema:
+          type: string
+      - name: action-id
+        in: path
+        description: Identifies the action to be resumed.
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: The request was processed successfully; however, no content was returned.
+        '401':
+          description: The request cannot be processed because the client is not authorized.
+        '404':
+          description: The requested resource does not exist.
+        '409':
+          description: The request cannot be processed because of conflict in the request, such as an edit conflict between multiple updates.
+  /zosmf/provisioning/rest/1.0/scr/{object-id}/actions/{action-id}/retry-workflow:
+    parameters:
+    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
+    post:
+      tags:
+      - Software Services Registry
+      summary: Retry an action workflow
+      description: Restarts a failed action workflow.
+      operationId: scrRetryActionWorkflow
+      parameters:
+      - name: object-id
+        in: path
+        description: Identifies the software services instance.
+        required: true
+        schema:
+          type: string
+      - name: action-id
+        in: path
+        description: Identifies the action to be retried.
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: The request was processed successfully; however, no content was returned.
+        '401':
+          description: The request cannot be processed because the client is not authorized.
+        '404':
+          description: The requested resource does not exist.
+        '409':
+          description: The request cannot be processed because of conflict in the request, such as an edit conflict between multiple updates.
+  /zosmf/provisioning/rest/1.0/scr/{object-id}/actions/{action}:
+    parameters:
+    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
+    post:
+      tags:
+      - Software Services Registry
+      summary: Perform an action against a software services instance
+      description: Performs an action against a software services instance in the software services registry.
+      operationId: scrRunAction
+      parameters:
+      - name: object-id
+        in: path
+        description: Identifies the software services instance.
+        required: true
+        schema:
+          type: string
+      - name: action
+        in: path
+        description: Identifies the action to be performed.
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Request_content_for_the_perform_action_software_services_instance_request'
+        description: Request body.
+        required: false
+      responses:
+        '200':
+          description: The request succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Response_body_for_the_do_action_request'
+        '400':
+          description: The request contained incorrect parameters.
+        '401':
+          description: The request cannot be processed because the client is not authorized.
+        '404':
+          description: The requested resource does not exist.
+  /zosmf/provisioning/rest/1.0/scr/{object-id}/key-value-variables:
+    parameters:
+    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
+    get:
+      tags:
+      - Software Services Registry
+      summary: Get key-value variables for a software services instance
+      description: Retrieves the variables for a software services instance in key-value format.
+      operationId: scrGetKeyValueVariables
+      parameters:
+      - name: object-id
+        in: path
+        description: Identifies the software services instance to be retrieved.
+        required: true
+        schema:
+          type: string
+      - name: name
+        in: query
+        description: Use this optional parameter to specify variable names. You can use regular expressions.
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: The request succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Get_key-value_variables_request'
+        '401':
+          description: The request cannot be processed because the client is not authorized.
+        '404':
+          description: The requested resource does not exist.
+  /zosmf/provisioning/rest/1.0/scr/{object-id}/resume-workflow:
+    parameters:
+    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
+    post:
+      tags:
+      - Software Services Registry
+      summary: Resume a provisioning workflow
+      description: Resumes a provisioning workflow that is suspended.
+      operationId: scrResumeEntryWorkflow
+      parameters:
+      - name: object-id
+        in: path
+        description: Identifies the software services instance.
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: The request was processed successfully; however, no content was returned.
+        '401':
+          description: The request cannot be processed because the client is not authorized.
+        '404':
+          description: The requested resource does not exist.
+  /zosmf/provisioning/rest/1.0/scr/{object-id}/retry-workflow:
+    parameters:
+    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
+    post:
+      tags:
+      - Software Services Registry
+      summary: Retry a provisioning workflow
+      description: Restarts a failed provisioning workflow.
+      operationId: scrRetryEntryWorkflow
+      parameters:
+      - name: object-id
+        in: path
+        description: Identifies the software services instance.
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: The request was processed successfully; however, no content was returned.
+        '401':
+          description: The request cannot be processed because the client is not authorized.
+        '404':
+          description: The requested resource does not exist.
+  /zosmf/provisioning/rest/1.0/scr/{object-id}/variables:
+    parameters:
+    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
+    get:
+      tags:
+      - Software Services Registry
+      summary: Get the variables for a software services instance
+      description: Retrieves the variables for a software services instance in the software sevices registry.
+      operationId: scrGetVariables
+      parameters:
+      - name: object-id
+        in: path
+        description: Identifies the software services instance to be retrieved.
+        required: true
+        schema:
+          type: string
+      - name: name
+        in: query
+        description: Use this optional parameter to specify variable names. You can use regular expressions.
+        required: false
+        schema:
+          type: string
+      - name: visibility
+        in: query
+        description: Use this optional parameter to specify the visibility of the variables.
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: The request succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Get_variables_request_Format_of_the_variables_object'
+        '401':
+          description: The request cannot be processed because the client is not authorized.
+        '404':
+          description: The requested resource does not exist.
+    put:
+      tags:
+      - Software Services Registry
+      summary: Update variables in a software services instance
+      description: Updates the variables in a software services instance.
+      operationId: scrUpdateVariables
+      parameters:
+      - name: object-id
+        in: path
+        description: Identifies the software services instance for which variables are to be updated.
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Request_content_for_the_update_software_services_instance_variables_request'
+        description: Request body.
+        required: false
+      responses:
+        '204':
+          description: The request was processed successfully; however, no content was returned.
+        '400':
+          description: The request contained incorrect parameters.
+        '401':
+          description: The request cannot be processed because the client is not authorized.
+        '404':
+          description: The requested resource does not exist.
+components:
+  securitySchemes:
+    basicAuth:
+      type: http
+      scheme: basic
+      description: |-
+        HTTP Basic authentication. IBM documents this as one way a client passes a z/OS user ID and password to z/OSMF. The captured swagger has no securityDefinitions. It models Basic authentication as a header parameter named Authorization only on POST /zosmf/services/authenticate. OpenAPI 3.0 says a header parameter named Authorization is ignored, so that parameter is not copied and this scheme is used instead. IBM also documents client certificates and, after a login, an LtpaToken2 cookie and a jwtToken cookie. Those alternatives are not separate schemes in this file. The captured DELETE /zosmf/services/authenticate description names the cookies.
+        https://www.ibm.com/docs/en/zos/3.1.0?topic=guide-using-zosmf-rest-services
+  parameters:
+    X-CSRF-ZOSMF-HEADER:
+      name: X-CSRF-ZOSMF-HEADER
+      in: header
+      description: |-
+        This header is required for both browser and non-browser applications. Set the header to any value or an empty string. For more information, see Allowing cross-site access to REST services.
+
+        Conversion note: the captured parameter is marked required: false, while its description says the header is required. These service files set required: true and place the header on every path. IBM documents X-CSRF-ZOSMF-HEADER as required for browser and non-browser applications when CSRF checking is enabled. IZUPRMxx CSRF_SWITCH defaults to ON; a site can set it to OFF.
+        https://www.ibm.com/docs/en/zos/3.1.0?topic=guide-using-zosmf-rest-services
+        https://www.ibm.com/docs/en/zos/3.1.0?topic=system-izuprmxx-reference-information
+      required: true
+      schema:
+        type: string
+  schemas:
+    Action_response_object:
+      type: object
+      required:
+      - at-create-variables
+      - command
+      - command-detect-time
+      - command-run-as-user
+      - command-run-as-user-dynamic
+      - command-sol-key
+      - command-unsol-key
+      - description
+      - email
+      - instructions
+      - is-deprovision
+      - name
+      - prompt-variables
+      - type
+      - variables
+      - workflow-clean-after-complete
+      - workflow-definition-file
+      - workflow-variable-input-file
+      properties:
+        name:
+          type: string
+          description: The name of the action. If the name of the action is deprovision, the action is for deprovisioning the software
+        description:
+          type: string
+          description: The description of the action.
+        type:
+          type: string
+          description: The type of the action
+        is-deprovision:
+          type: string
+          description: If 'true', indicates if the action deprovisions the software, if 'false', the action deprovisions the software if the action name is 'deprovision'
+        command:
+          type: string
+          description: For command type actions, the command
+        command-run-as-user:
+          type: string
+          description: For command type actions, if provided, the user ID used when the command is run. This is not valid when the registry-type is general
+        command-run-as-user-dynamic:
+          type: boolean
+          description: Indicates if the command-run-as-user ID value can change
+        command-sol-key:
+          type: string
+          description: For command type actions, if provided, the key to search for in the solicited messages command response
+        command-unsol-key:
+          type: string
+          description: For command type actions, if provided, the key to search for in the unsolicited messages
+        command-detect-time:
+          type: string
+          description: For command type actions, if provided, the time in seconds to detect for the command-unsol-key in the unsolicited messages
+        workflow-definition-file:
+          type: string
+          description: For workflow type actions, the workflow definition file
+        workflow-variable-input-file:
+          type: string
+          description: For workflow type actions, if provided, the workflow variable input file
+        variables:
+          type: array
+          description: For workflow type actions, if provided, the workflow variables
+          items:
+            $ref: '#/components/schemas/Variable_response_object'
+        workflow-clean-after-complete:
+          type: string
+          description: For workflow type actions, if provided, specifies whether the instance of the workflow is deleted after it completes. The values are true, false, or inherit. If no value is provided, the value is inherit, which specifies that the value is inherited from the value of the workflow-clean-after-provisioned field for the instance
+          enum:
+          - 'true'
+          - 'false'
+          - inherit
+        instructions:
+          type: string
+          description: For instruction type actions, the instructions
+        prompt-variables:
+          type: array
+          description: For workflow type actions, if provided, the prompt variables, which are the variables that will have their values prompted for at create time
+          items:
+            $ref: '#/components/schemas/Prompt-variable_response_object'
+        at-create-variables:
+          type: array
+          description: For workflow type actions, if provided, the names of the at create variables, which are the only variables allowed on input-variables for the do action operation
+          items:
+            type: string
+        email:
+          type: string
+          description: Email
+      x-ibm-original-name: Action response object
+    Composite-instance_data_response_object:
+      type: object
+      required:
+      - actions
+      - catalog-object-name
+      - object-id
+      - sequence
+      - state
+      - variables
+      - workflow-key
+      properties:
+        sequence:
+          type: integer
+          format: int32
+          description: The order in which to provision the templates, starting with 1. The deprovisioning order is the reverse
+        object-id:
+          type: string
+          description: Object ID that is associated with the existing child instance
+        catalog-object-name:
+          type: string
+          description: The published template name that is associated with the child software service instance. This field is optional
+        actions:
+          type: array
+          description: The actions for the child software service instance
+          items:
+            $ref: '#/components/schemas/Action_response_object'
+        variables:
+          type: array
+          description: The variables for the child software service instance
+          items:
+            $ref: '#/components/schemas/Variable_response_object'
+        workflow-key:
+          type: string
+          description: The workflow key that is associated with provisioning the software service instance
+        state:
+          type: string
+          description: The current state of the child software service instance
+      x-ibm-original-name: Composite-instance data response object
+    Composite_child_response_object:
+      type: object
+      required:
+      - object-id
+      - sequence
+      properties:
+        sequence:
+          type: integer
+          format: int32
+          description: The order in which to provision the templates, starting with 1. The deprovisioning order is the reverse
+        object-id:
+          type: string
+          description: Object ID that is associated with the existing child instance
+      x-ibm-original-name: Composite child response object
+    Create-instance_action_request_object:
+      type: object
+      properties:
+        name:
+          type: string
+          description: The name of the action. If the name of the action is deprovision, the action is for deprovisioning the software
+        description:
+          type: string
+          description: The description of the action.
+        type:
+          type: string
+          description: The type of the action
+        is-deprovision:
+          type: string
+          description: If 'true', indicates if the action deprovisions the software, if 'false', the action deprovisions the software if the action name is 'deprovision'
+        command:
+          type: string
+          description: For command type actions, the command
+        command-run-as-user:
+          type: string
+          description: For command type actions, if provided, the user ID used when the command is run. This is not valid when the registry-type is general
+        command-run-as-user-dynamic:
+          type: boolean
+          description: Indicates if the command-run-as-user ID value can change
+        command-sol-key:
+          type: string
+          description: For command type actions, if provided, the key to search for in the solicited messages command response
+        command-unsol-key:
+          type: string
+          description: For command type actions, if provided, the key to search for in the unsolicited messages
+        command-detect-time:
+          type: string
+          description: For command type actions, if provided, the time in seconds to detect for the command-unsol-key in the unsolicited messages
+        workflow-definition-file:
+          type: string
+          description: For workflow type actions, the workflow definition file
+        workflow-variable-input-file:
+          type: string
+          description: For workflow type actions, if provided, the workflow variable input file
+        variables:
+          type: array
+          description: For workflow type actions, if provided, the workflow variables
+          items:
+            $ref: '#/components/schemas/Create-instance_variable_request_object'
+        workflow-clean-after-complete:
+          type: string
+          description: For workflow type actions, if provided, specifies whether the instance of the workflow is deleted after it completes. The values are true, false, or inherit. If no value is provided, the value is inherit, which specifies that the value is inherited from the value of the workflow-clean-after-provisioned field for the instance
+        instructions:
+          type: string
+          description: For instruction type actions, the instructions
+        prompt-variables:
+          type: array
+          description: For workflow type actions, if provided, the prompt variables, which are the variables that will have their values prompted for at create time
+          items:
+            $ref: '#/components/schemas/Create-instance_prompt-variables_request_object'
+        at-create-variables:
+          type: array
+          description: For workflow type actions, if provided, the names of the at create variables, which are the only variables allowed on input-variables for the do action operation
+          items:
+            type: string
+        instance-managed-by:
+          allOf:
+          - $ref: '#/components/schemas/Registry_instance_managed_by_request_object'
+          description: Object that describes the instance managed by information
+      x-ibm-original-name: Create-instance action request object
+    Create-instance_prompt-variables_request_object:
+      type: object
+      properties:
+        name:
+          type: string
+          description: Name of the property
+        label:
+          type: string
+          description: Short label for the UI widget
+        abstract:
+          type: string
+          description: Brief description of the variable for the UI widget
+        description:
+          type: string
+          description: Explanation of what the variable is used for and perhaps what the syntactic requirements are
+        type:
+          type: string
+          description: Type of the variable element
+          enum:
+          - boolean
+          - string
+          - integer
+          - decimal
+          - time
+          - date.
+        value:
+          type: string
+          description: Current value for the property
+        required:
+          type: boolean
+          description: Indicates whether the variable value is required during the workflow create process
+        multi-line:
+          type: boolean
+          description: Indicates whether the value requires a multi-line text box
+        must-be-choice:
+          type: boolean
+          description: Indicates whether the value requires a multi-line text box
+        choices:
+          type: array
+          description: Contains allowable choices for the value of the variable
+          items:
+            type: string
+        regex:
+          type: string
+          description: Standard regular expression that constrains the variable value
+        error-message:
+          type: string
+          description: Default error message associated with an incorrect value
+        min:
+          type: string
+          description: For a string type, indicates the minimum string length of the value. For all other types, indicates the minimum value required
+        max:
+          type: string
+          description: For a string type, indicates the maximum string length of the value. For all other types, indicates the maximum value required
+        places:
+          type: string
+          description: Maximum number of decimal places that can be specified for a variable of type decimal
+      x-ibm-original-name: Create-instance prompt-variables request object
+    Create-instance_variable_request_object:
+      type: object
+      properties:
+        name:
+          type: string
+          description: Name of the variable
+        value:
+          type: string
+          description: Value of the variable
+        visibility:
+          type: string
+          description: Visibility of the variable
+          enum:
+          - public
+          - private
+        update-registry:
+          type: string
+          description: Indicates whether to update the variables in the instance from the workflow
+          enum:
+          - 'true'
+          - 'false'
+      x-ibm-original-name: Create-instance variable request object
+    Get_key-value_variables_request:
+      type: object
+      required:
+      - variables
+      properties:
+        variables:
+          type: object
+          description: The variables for the software
+          additionalProperties:
+            type: string
+      x-ibm-original-name: Get key-value variables request
+    Get_variables_request_Format_of_the_variables_object:
+      type: object
+      required:
+      - variables
+      properties:
+        variables:
+          type: array
+          description: The variables for the software
+          items:
+            $ref: '#/components/schemas/Variable_response_object'
+      x-ibm-original-name: 'Get variables request: Format of the variables object'
+    Input-variable_request_object:
+      type: object
+      properties:
+        name:
+          type: string
+          description: Name of the input variable
+        value:
+          type: string
+          description: Value of the input variable
+      x-ibm-original-name: Input-variable request object
+    JSON_object_that_is_returned_for_a_get_actions_request:
+      type: object
+      required:
+      - action-id
+      - command
+      - command-detection-message
+      - command-detection-status
+      - command-response
+      - command-sol-key-hit
+      - composite-parent-action-id
+      - description
+      - instructions
+      - is-deprovision
+      - name
+      - ran-at-time
+      - ran-by-user
+      - state
+      - sysplex
+      - system
+      - system-nickname
+      - type
+      - workflow-current-step-name
+      - workflow-key
+      - workflow-message-id
+      - workflow-message-text
+      - workflow-name
+      - workflow-start-time
+      - workflow-status-name
+      - workflow-stop-time
+      properties:
+        action-id:
+          type: string
+          description: The ID of the action object that was created by running the action
+        name:
+          type: string
+          description: The name for the action
+        description:
+          type: string
+          description: The description of the action.
+        state:
+          type: string
+          description: The current state of the action
+          enum:
+          - in-progress
+          - submitted
+          - suspended
+          - responded
+          - warning
+          - complete
+          - failed
+        ran-at-time:
+          type: string
+          description: The time the do action operation was done to create the action, in ISO8601 format
+        ran-by-user:
+          type: string
+          description: The user ID that ran the do action operation that created the action
+        type:
+          type: string
+          description: Type of the action
+        is-deprovision:
+          type: string
+          description: If 'true', indicates if the action deprovisions the software, if 'false', the action deprovisions the software if the action name is 'deprovision'
+          enum:
+          - 'true'
+          - 'false'
+        command:
+          type: string
+          description: For command type actions, the command
+        instructions:
+          type: string
+          description: For instruction type actions, the instructions
+        workflow-current-step-name:
+          type: string
+          description: The current workflow step name of the workflow associated with the action, or null
+        workflow-key:
+          type: string
+          description: The workflow key of the workflow associated with the action, or null if no workflow is associated
+        workflow-message-id:
+          type: string
+          description: The workflow message ID for the workflow associated with the action, or null
+        workflow-message-text:
+          type: string
+          description: The workflow message text for the workflow associated with the action, or null
+        workflow-name:
+          type: string
+          description: The workflow name for the workflow associated with the action, or null
+        workflow-status-name:
+          type: string
+          description: The workflow status name for the workflow associated with the action, or null
+        command-response:
+          type: string
+          description: The solicited messages response from the command
+        command-sol-key-hit:
+          type: string
+          description: If the command-sol-key was specified, indicates whether the command-sol-key was found in the solicited message response
+        command-detection-message:
+          type: string
+          description: If the command-unsol-key was specified and it was found in the unsolicited messages from the command, the message containing the command-unsol-key
+        command-detection-status:
+          type: string
+          description: If the command-unsol-key was specified, this is the status of whether the command-unsol-key was found in the unsolicited messages
+        workflow-start-time:
+          type: string
+          description: The time that workflow processing started, in ISO8601 format
+        workflow-stop-time:
+          type: string
+          description: The time that workflow automation last stopped, in ISO8601 format
+        system-nickname:
+          type: string
+          description: The nickname of the system that the software is provisioned on
+        system:
+          type: string
+          description: System that the software is provisioned on
+        sysplex:
+          type: string
+          description: Sysplex that the software is provisioned on
+        composite-parent-action-id:
+          type: string
+          description: The action ID for the composite parent's action that is associated with this action
+      x-ibm-original-name: JSON object that is returned for a get actions request
+    JSON_object_that_is_returned_for_a_get_software_services_instance_property_request:
+      type: object
+      required:
+      - account-info
+      - actions
+      - catalog-object-id
+      - catalog-object-name
+      - cluster-instance-name
+      - composite-children
+      - composite-cluster
+      - composite-instance-data
+      - composite-parent-object-id
+      - composite-parent-template-id
+      - composite-parent-template-name
+      - created-by-user
+      - created-time
+      - description
+      - domain-id
+      - domain-name
+      - external-name
+      - job-statement
+      - jobs-disposition
+      - last-action-name
+      - last-action-object-id
+      - last-action-state
+      - last-known-system
+      - last-known-system-nickname
+      - last-modified-by-user
+      - last-modified-time
+      - object-id
+      - object-name
+      - object-uri
+      - owner
+      - provider
+      - provisioning-version
+      - quality-attributes
+      - registry-type
+      - runAsUser-audit
+      - ssin
+      - state
+      - sysplex
+      - system
+      - system-nickname
+      - template-owner
+      - tenant-id
+      - tenant-name
+      - type
+      - user-data
+      - user-data-id
+      - variables
+      - vendor
+      - version
+      - workflow-clean-after-provisioned
+      - workflow-current-step-name
+      - workflow-current-step-number
+      - workflow-key
+      - workflow-message-text
+      - workflow-start-time
+      - workflow-stop-time
+      - workflow-total-steps
+      properties:
+        object-id:
+          type: string
+          description: The object-id for the software services instance
+        object-name:
+          type: string
+          description: The object-name for the software services instance
+        object-uri:
+          type: string
+          description: URI of the newly created object
+        type:
+          type: string
+          description: Type of the software
+        registry-type:
+          type: string
+          description: Type of registry object
+          enum:
+          - catalog
+          - general
+        external-name:
+          type: string
+          description: External name of the software services instance
+        system-nickname:
+          type: string
+          description: The nickname of the system that the software is provisioned on
+        last-known-system-nickname:
+          type: string
+          description: The nickname of the system on which the software for the instance was last known to be running
+        last-known-system:
+          type: string
+          description: The name of the system on which the software for the instance was last known to be running
+        system:
+          type: string
+          description: System that the software is provisioned on
+        sysplex:
+          type: string
+          description: Sysplex that the software is provisioned on
+        vendor:
+          type: string
+          description: Vendor of the software
+        version:
+          type: string
+          description: Version of the software
+        description:
+          type: string
+          description: Description for the software
+        owner:
+          type: string
+          description: The user ID that identifies the owner of the software
+        provider:
+          type: string
+          description: The user ID that identifies the provider of the software
+        catalog-object-id:
+          type: string
+          description: The identifier of the template that is used when partitioning the software represented by this instance
+        catalog-object-name:
+          type: string
+          description: The name of the template that was used when partitioning the software represented by this instance. This property is optional
+        template-version:
+          type: string
+          description: The version of the software services template used to create the software services instance
+        state:
+          type: string
+          description: The current state of the software
+          enum:
+          - being-initialized
+          - being-provisioned
+          - provisioned
+          - provisioning-suspended
+          - being-deprovisioned
+          - deprovisioning-suspended
+          - deprovisioned
+          - provisioning-failed
+          - deprovisioning-failed
+        quality-attributes:
+          type: string
+          description: The quality attributes of the software
+        workflow-key:
+          type: string
+          description: The workflow key that is associated with provisioning the software services instance
+        workflow-clean-after-provisioned:
+          type: string
+          description: The indication of whether the workflow instance used to provision this instance will be removed after the workflow is completed
+        jobs-disposition:
+          type: string
+          description: Indicates the disposition of jobs
+          enum:
+          - keep
+          - delete
+        instances-disposition:
+          type: string
+          description: Indicates the disposition of the registry instance after it is deprovisioned successfully. The default is keep
+          enum:
+          - keep
+          - delete
+        variables:
+          type: array
+          description: The variables for the software
+          items:
+            $ref: '#/components/schemas/Variable_response_object'
+        actions:
+          type: array
+          description: The actions for the software
+          items:
+            $ref: '#/components/schemas/Action_response_object'
+        created-time:
+          type: string
+          description: The time the object was created. The time is in the ISO8601 format
+        last-modified-time:
+          type: string
+          description: The time the object was updated. The time is in the ISO8601 format
+        created-by-user:
+          type: string
+          description: The user ID that created the object
+        last-modified-by-user:
+          type: string
+          description: The user ID that last updated the object
+        last-action-name:
+          type: string
+          description: The name of the last action that was performed
+        last-action-object-id:
+          type: string
+          description: The action ID of the last action that was performed
+        last-action-state:
+          type: string
+          description: The state of the last action that was performed
+        user-data:
+          type: string
+          description: The user data
+        user-data-id:
+          type: string
+          description: The user data ID
+        tenant-id:
+          type: string
+          description: The tenant ID
+        tenant-name:
+          type: string
+          description: The name of the tenant
+        domain-id:
+          type: string
+          description: The domain ID
+        domain-name:
+          type: string
+          description: The name of the domain
+        ssin:
+          type: string
+          description: Software service instance name, used in generating names for software services instances
+        job-statement:
+          type: string
+          description: The JOB statement
+        account-info:
+          type: string
+          description: The account information
+        runAsUser-audit:
+          type: boolean
+          description: Indicates if auditing is performed on workflows and command actions that are associated with the instance
+        workflow-start-time:
+          type: string
+          description: The time that workflow processing started, in ISO8601 format
+        workflow-stop-time:
+          type: string
+          description: The time that workflow automation last stopped, in ISO8601 format
+        composite-children:
+          type: array
+          description: If set, indicates that this instance is the parent of a composite. Specifies an array of composite child objects. Each object contains information about an existing catalog type registry instance that is a child member of this composite software services instance
+          items:
+            $ref: '#/components/schemas/Composite_child_response_object'
+        composite-instance-data:
+          type: array
+          description: Array of composite instance data objects
+          items:
+            $ref: '#/components/schemas/Composite-instance_data_response_object'
+        composite-parent-object-id:
+          type: string
+          description: If set, indicates that this instance is a child member of a composite. Specifies the object ID of the registry instance that is the parent of the composite
+        workflow-message-text:
+          type: string
+          description: If set, the message text associated with the provisioning workflow
+        provisioning-version:
+          type: string
+          description: The provisioning version associated with the registry instance object
+        template-owner:
+          type: string
+          description: The user ID that identifies the owner of the software services template
+        workflow-current-step-name:
+          type: string
+          description: The current workflow step name
+        workflow-current-step-number:
+          type: string
+          description: The current workflow step number
+        workflow-total-steps:
+          type: string
+          description: The total number of workflow steps
+        composite-cluster:
+          type: string
+          description: If true, the instance is either a member or parent of a composite cluster
+        composite-parent-template-id:
+          type: string
+          description: If set, specifies the ID of the template for the registry instance that is the parent of the composite
+        composite-parent-template-name:
+          type: string
+          description: If set, specifies the name of the template for the registry instance that is the parent of the composite
+        cluster-instance-name:
+          type: string
+          description: If set, specifies the instance name of the cluster
+        has-expired:
+          type: string
+          description: Indicates whether the provisioned instance has expired
+        expiration-date:
+          type: string
+          description: The date and time the instance will expire. The date is in the ISO8601 format. Default value is null. This field is optional
+        expiration-period:
+          type: string
+          description: The number of days before the software services instance will expire after it is successfully provisioned. If the value is 0, then it will indicate the instance will not expire. Default value is 0. This field is optional
+        expiration-upcoming-notified:
+          type: string
+          description: The time the consumer was notified of the upcoming instance expiration, in ISO8601 format
+        expiration-processed-notified:
+          type: string
+          description: The time the consumer was notified the instance expired, in ISO8601 format
+        expiration-processed-reminder-notified:
+          type: string
+          description: The time the consumer and domain administrators were last notified reminding that the instance expired, in ISO8601 format
+      x-ibm-original-name: JSON object that is returned for a get software services instance property request
+    JSON_object_that_is_returned_for_a_list_actions_request:
+      type: object
+      required:
+      - scr-list-actions
+      properties:
+        scr-list-actions:
+          type: array
+          description: Array of action objects
+          items:
+            $ref: '#/components/schemas/List-instance-actions_action_response_object'
+      x-ibm-original-name: JSON object that is returned for a list actions request
+    JSON_object_that_is_returned_for_a_list_software_services_instances_request:
+      type: object
+      required:
+      - catalog-object-id
+      - catalog-object-name
+      - cluster-instance-name
+      - composite-children
+      - composite-cluster
+      - composite-parent-object-id
+      - created-by-user
+      - created-time
+      - description
+      - domain-id
+      - domain-name
+      - external-name
+      - last-action-name
+      - last-action-object-id
+      - last-action-state
+      - last-known-system
+      - last-known-system-nickname
+      - last-modified-by-user
+      - last-modified-time
+      - object-id
+      - object-name
+      - owner
+      - provider
+      - provisioning-version
+      - provisioning-version-supported
+      - registry-type
+      - state
+      - sysplex
+      - system
+      - system-nickname
+      - template-owner
+      - tenant-id
+      - tenant-name
+      - type
+      - user-data-id
+      - vendor
+      - version
+      properties:
+        object-id:
+          type: string
+          description: The ID that identifies the software services instance
+        object-name:
+          type: string
+          description: The object name for the software services instance
+        external-name:
+          type: string
+          description: The external name to identify the software service instance
+        system:
+          type: string
+          description: System on which the software is provisioned
+        sysplex:
+          type: string
+          description: Sysplex on which the software is provisioned
+        type:
+          type: string
+          description: Type of the software
+        registry-type:
+          type: string
+          description: The type of software service instance
+          enum:
+          - catalog
+          - general
+        catalog-object-id:
+          type: string
+          description: The identifier of the software services template used when partitioning the software represented by this software services instance. Valid only when the value for registry-type is catalog
+        catalog-object-name:
+          type: string
+          description: The name of the software services template used to create the software services instance
+        template-version:
+          type: string
+          description: The version of the software services template used to create the software services instance
+        vendor:
+          type: string
+          description: Vendor of the software
+        version:
+          type: string
+          description: Version of the software
+        owner:
+          type: string
+          description: The user ID that identifies the owner of the software
+        provider:
+          type: string
+          description: The user ID that identifies the provider of the software
+        description:
+          type: string
+          description: Description for the software
+        state:
+          type: string
+          description: The current state of the software
+          enum:
+          - being-initialized
+          - being-provisioned
+          - provisioned
+          - provisioning-suspended
+          - being-deprovisioned
+          - deprovisioning-suspended
+          - deprovisioned
+          - provisioning-failed
+          - deprovisioning-failed
+        created-time:
+          type: string
+          description: The time the object was created. The time is in the ISO8601 format
+        last-modified-time:
+          type: string
+          description: The time the object was updated. The time is in the ISO8601 format
+        created-by-user:
+          type: string
+          description: The user ID that created the object
+        last-modified-by-user:
+          type: string
+          description: The user ID that last updated the object
+        last-action-name:
+          type: string
+          description: The name of the last action that was performed
+        last-action-object-id:
+          type: string
+          description: The action ID of the last action that was performed
+        last-action-state:
+          type: string
+          description: The state of the last action that was performed
+        user-data-id:
+          type: string
+          description: The user data ID
+        tenant-id:
+          type: string
+          description: The tenant ID
+        tenant-name:
+          type: string
+          description: The name of the tenant
+        domain-id:
+          type: string
+          description: The domain ID
+        domain-name:
+          type: string
+          description: The name of the domain
+        composite-children:
+          type: array
+          description: If set, indicates that this instance is the parent of a composite. Specifies an array of composite child objects
+          items:
+            $ref: '#/components/schemas/Composite_child_response_object'
+        composite-parent-object-id:
+          type: string
+          description: If set, indicates that this instance is a child member of a composite. Specifies the object ID of the registry instance that is the parent of the composite
+        last-known-system-nickname:
+          type: string
+          description: The nickname of the system on which the software for the instance was last known to be running
+        system-nickname:
+          type: string
+          description: The nickname of the system, indicating the system and sysplex on which the instance was provisioned
+        last-known-system:
+          type: string
+          description: The name of the system on which the software for the instance was last known to be running
+        provisioning-version:
+          type: string
+          description: The provisioning version associated with the registry instance object
+        provisioning-version-supported:
+          type: boolean
+          description: Indicates if the registry instance object is supported by the currently running version of the software services provisioning software
+        template-owner:
+          type: string
+          description: The user ID that identifies the owner of the software services template
+        composite-cluster:
+          type: string
+          description: If true, the instance is either a member or parent of a composite cluster
+        cluster-instance-name:
+          type: string
+          description: If set, specifies the instance name of the cluster
+        instance-managed-by:
+          allOf:
+          - $ref: '#/components/schemas/Registry_instance_managed_by_request_object'
+          description: Object that describes the instance managed by information
+        has-expired:
+          type: string
+          description: Indicates whether the provisioned instance has expired
+        expiration-date:
+          type: string
+          description: The date and time the instance will expire. The date is in the ISO8601 format. Default value is null. This field is optional
+        expiration-period:
+          type: string
+          description: The number of days before the software services instance will expire after it is successfully provisioned. If the value is 0, then it will indicate the instance will not expire. Default value is 0. This field is optional
+        expiration-upcoming-notified:
+          type: string
+          description: The time the consumer was notified of the upcoming instance expiration, in ISO8601 format
+        expiration-processed-notified:
+          type: string
+          description: The time the consumer was notified the instance expired, in ISO8601 format
+        expiration-processed-reminder-notified:
+          type: string
+          description: The time the consumer and domain administrators were last notified reminding that the instance expired, in ISO8601 format
+      x-ibm-original-name: JSON object that is returned for a list software services instances request
+    List-instance-actions_action_response_object:
+      type: object
+      required:
+      - action-id
+      - composite-parent-action-id
+      - description
+      - name
+      - ran-at-time
+      - ran-by-user
+      - state
+      - type
+      - workflow-key
+      - workflow-name
+      properties:
+        action-id:
+          type: string
+          description: The ID of the action object that was created by running the action
+        name:
+          type: string
+          description: The name of the action. If the name of the action is deprovision, the action is for deprovisioning the software
+        description:
+          type: string
+          description: The description of the action.
+        workflow-key:
+          type: string
+          description: The workflow key of the workflow associated with the action, or null if no workflow is associated
+        workflow-name:
+          type: string
+          description: The workflow name for the workflow associated with the action, or null
+        state:
+          type: string
+          description: The current state of the software
+          enum:
+          - in-progress
+          - submitted
+          - suspended
+          - responded
+          - warning
+          - complete
+          - failed
+        ran-at-time:
+          type: string
+          description: The time the do action operation was done to create the action, in ISO8601 format
+        ran-by-user:
+          type: string
+          description: The user ID that ran the do action operation that created the action
+        type:
+          type: string
+          description: Type of the action
+        composite-parent-action-id:
+          type: string
+          description: The action ID for the composite parent's action that is associated with this action
+      x-ibm-original-name: List-instance-actions action response object
+    Prompt-variable_response_object:
+      type: object
+      required:
+      - abstract
+      - choices
+      - description
+      - error-message
+      - label
+      - max
+      - min
+      - multi-line
+      - must-be-choice
+      - name
+      - places
+      - regex
+      - required
+      - type
+      - value
+      properties:
+        name:
+          type: string
+          description: Name of the property
+        label:
+          type: string
+          description: Short label for the UI widget
+        abstract:
+          type: string
+          description: Brief description of the variable for the UI widget
+        description:
+          type: string
+          description: Explanation of what the variable is used for and perhaps what the syntactic requirements are
+        type:
+          type: string
+          description: Type of the variable element
+          enum:
+          - boolean
+          - string
+          - integer
+          - decimal
+          - time
+          - date.
+        value:
+          type: string
+          description: Current value for the property
+        required:
+          type: boolean
+          description: Indicates whether the variable value is required during the workflow create process
+        multi-line:
+          type: boolean
+          description: Indicates whether the value must come from the provided choices
+        must-be-choice:
+          type: boolean
+          description: Indicates whether the value requires a multi-line text box
+        choices:
+          type: array
+          description: Contains allowable choices for the value of the variable
+          items:
+            type: string
+        regex:
+          type: string
+          description: Standard regular expression that constrains the variable value
+        error-message:
+          type: string
+          description: Default error message associated with an incorrect value
+        min:
+          type: string
+          description: For a string type, indicates the minimum string length of the value. For all other types, indicates the minimum value required
+        max:
+          type: string
+          description: For a string type, indicates the maximum string length of the value. For all other types, indicates the maximum value required
+        places:
+          type: string
+          description: Maximum number of decimal places that can be specified for a variable of type decimal
+      x-ibm-original-name: Prompt-variable response object
+    Registry_instance_managed_by_request_object:
+      type: object
+      required:
+      - instance-id
+      - system
+      - zosmf-url
+      properties:
+        system:
+          allOf:
+          - $ref: '#/components/schemas/System_request_object'
+          description: The information describing the managing system
+        instance-id:
+          type: string
+          description: The generated ID for the managing instance
+        zosmf-url:
+          type: string
+          description: The URL used to access the managing z/OSMF instance
+      x-ibm-original-name: Registry instance managed by request object
+    Request_content_for_the_create_software_services_instance_request:
+      type: object
+      required:
+      - registry-type
+      - state
+      - template-owner
+      - type
+      properties:
+        type:
+          type: string
+          description: Type of the software. Up to 8 characters
+        registry-type:
+          type: string
+          description: 'The type of software registry object: catalog or general. An object with registry-type catalog is created from a software services template in the software services catalog. When the registry type is catalog, a catalog object ID and catalog name are also required'
+        external-name:
+          type: string
+          description: The external name to identify the software registry object. If the external name is not provided then it is set from object-name in the response body. Up to 34 characters
+        system-nickname:
+          type: string
+          description: The nickname of the system the service is provisioned on and where corresponding actions will be run
+        system:
+          type: string
+          description: System on which the software is provisioned. Up to 8 characters
+        sysplex:
+          type: string
+          description: Sysplex on which the software is provisioned. Up to 8 characters
+        vendor:
+          type: string
+          description: Vendor of the software. Up to 24 characters
+        version:
+          type: string
+          description: Version of the software. Up to 24 characters
+        description:
+          type: string
+          description: Description for the software. Up to 256 characters
+        owner:
+          type: string
+          description: The user ID that identifies the owner of the software registry object. Up to 8 characters
+        provider:
+          type: string
+          description: The user ID that identifies the provider of the software. Up to 8 characters. This is the owner of the software catalog object
+        catalog-object-id:
+          type: string
+          description: The identifier of the software services template used to create the software services instance. Required when registry-type is catalog
+        catalog-object-name:
+          type: string
+          description: The name of the software services template used to create the software services instance. Required when registry-type is catalog
+        template-version:
+          type: string
+          description: The version of the software services template used to create the software services instance
+        state:
+          type: string
+          description: The current state of the software
+          enum:
+          - being-initialized
+          - being-provisioned
+          - provisioned
+          - provisioning-suspended
+          - being-deprovisioned
+          - deprovisioning-suspended
+          - deprovisioned
+          - provisioning-failed
+          - deprovisioning-failed
+        quality-attributes:
+          type: string
+          description: The quality attributes associated with the software. Up to 16 characters
+        workflow-key:
+          type: string
+          description: The workflow key associated with provisioning the software. This field is not valid when the value for registry-type is general
+        workflow-clean-after-provisioned:
+          type: string
+          description: The indication of whether the workflow instance used to provision this instance will be removed after the workflow is completed. Must be true or false. This field is not valid when the value for registry-type is general
+        jobs-disposition:
+          type: string
+          description: Indicates the disposition of jobs. The default is keep
+          enum:
+          - keep
+          - delete
+        instances-disposition:
+          type: string
+          description: Indicates the disposition of the registry instance after it is deprovisioned successfully. The default is keep
+          enum:
+          - keep
+          - delete
+        variables:
+          type: array
+          description: The variables for the software
+          items:
+            $ref: '#/components/schemas/Create-instance_variable_request_object'
+        actions:
+          type: array
+          description: The actions for the software
+          items:
+            $ref: '#/components/schemas/Create-instance_action_request_object'
+        user-data:
+          type: string
+          description: The user data
+        user-data-id:
+          type: string
+          description: The user data ID
+        tenant-id:
+          type: string
+          description: The tenant ID. This field is not valid when the value for registry-type is general. It is required when the value for registry-type is catalog
+        tenant-name:
+          type: string
+          description: The name of the tenant. This field is not valid when the value for registry-type is general. It is required when the value for registry-type is catalog
+        domain-id:
+          type: string
+          description: The domain ID. This field is not valid when the value for registry-type is general. It is required when the value for registry-type is catalog
+        domain-name:
+          type: string
+          description: The name of the domain. This field is not valid when the value for registry-type is general. It is required when the value for registry-type is catalog
+        ssin:
+          type: string
+          description: Software service instance name, used in generating names for software services instances. This field is not valid when the value for registry-type is general
+        job-statement:
+          type: string
+          description: The JOB statement
+        runAsUser-audit:
+          type: string
+          description: Indicates if auditing is performed on workflows and command actions that are associated with the instance. The default is false
+          enum:
+          - 'true'
+          - 'false'
+        template-owner:
+          type: string
+          description: The user ID that identifies the owner of the software services template. Required when registry-type is catalog
+        composite-cluster:
+          type: string
+          description: Indicates if the instance is either a member or parent of a composite cluster. Valid values are true and false.
+        composite-parent-template-id:
+          type: string
+          description: The ID of the template for the registry instance that is the parent of the composite
+        composite-parent-template-name:
+          type: string
+          description: The name of the template for the registry instance that is the parent of the composite
+        expiration-period:
+          type: string
+          description: The number of days before the software services instance will expire after it is successfully provisioned. If the value is 0, then it will indicate the instance will not expire. Default value is 0. This field is optional
+      x-ibm-original-name: Request content for the create software services instance request
+    Request_content_for_the_perform_action_software_services_instance_request:
+      type: object
+      properties:
+        input-variables:
+          type: array
+          description: The input variables used by workflow-type actions
+          items:
+            $ref: '#/components/schemas/Input-variable_request_object'
+        target-system-nickname:
+          type: string
+          description: The system nickname indicating the system in the sysplex to run the action on
+      x-ibm-original-name: Request content for the perform action software services instance request
+    Request_content_for_the_update_software_services_instance_request:
+      type: object
+      properties:
+        type:
+          type: string
+          description: Type of the software. Up to 8 characters
+        external-name:
+          type: string
+          description: The external name to identify the software registry object. If the external name is not provided then it is set from object-name in the response body. Up to 34 characters
+        system:
+          type: string
+          description: System on which the software is provisioned. Up to 8 characters
+        sysplex:
+          type: string
+          description: Sysplex on which the software is provisioned. Up to 8 characters
+        vendor:
+          type: string
+          description: Vendor of the software. Up to 24 characters
+        version:
+          type: string
+          description: Version of the software. Up to 24 characters
+        description:
+          type: string
+          description: Description for the software. Up to 256 characters
+        owner:
+          type: string
+          description: The user ID that identifies the owner of the software registry object. Up to 8 characters
+        provider:
+          type: string
+          description: The user ID that identifies the provider of the software. Up to 8 characters. This is the owner of the software catalog object
+        state:
+          type: string
+          description: The current state of the software
+          enum:
+          - being-initialized
+          - being-provisioned
+          - provisioned
+          - provisioning-suspended
+          - being-deprovisioned
+          - deprovisioning-suspended
+          - deprovisioned
+          - provisioning-failed
+          - deprovisioning-failed
+        quality-attributes:
+          type: string
+          description: The quality attributes associated with the software. Up to 16 characters
+        workflow-key:
+          type: string
+          description: The workflow key associated with provisioning the software. This field is not valid when the value for registry-type is general
+        workflow-clean-after-provisioned:
+          type: string
+          description: The indication of whether the workflow instance used to provision this instance will be removed after the workflow is completed. Must be true or false. This field is not valid when the value for registry-type is general
+          enum:
+          - 'true'
+          - 'false'
+        variables:
+          type: array
+          description: The variables for the software
+          items:
+            $ref: '#/components/schemas/Update-instance_variable_request_object'
+        actions:
+          type: array
+          description: The actions for the software
+          items:
+            $ref: '#/components/schemas/Update-instance_action_request_object'
+        user-data:
+          type: string
+          description: The user data
+        user-data-id:
+          type: string
+          description: The user data ID
+        ssin:
+          type: string
+          description: Software service instance name, used in generating names for software services instances. This field is not valid when the value for registry-type is general
+        expiration-period:
+          type: string
+          description: The number of days before the software services instance will expire after it is successfully provisioned. If the value is 0, then it will indicate the instance will not expire. Default value is 0. This field is optional
+      x-ibm-original-name: Request content for the update software services instance request
+    Request_content_for_the_update_software_services_instance_variables_request:
+      type: object
+      properties:
+        variables:
+          type: array
+          description: The variables for the software
+          items:
+            $ref: '#/components/schemas/Variable_request_object'
+      x-ibm-original-name: Request content for the update software services instance variables request
+    Response_body_for_the_do_action_request:
+      type: object
+      required:
+      - action-id
+      - action-uri
+      properties:
+        action-id:
+          type: string
+          description: The ID of the action object that was created by running the action
+        action-uri:
+          type: string
+          description: The URI of the new action object
+      x-ibm-original-name: Response body for the do action request
+    Response_from_a_create_software_services_instance_request:
+      type: object
+      required:
+      - external-name
+      - object-id
+      - object-name
+      - object-uri
+      - system-nickname
+      properties:
+        object-name:
+          type: string
+          description: The object name of the newly created object
+        object-id:
+          type: string
+          description: The object ID of the newly created object. The object ID is used on further requests to the object
+        object-uri:
+          type: string
+          description: The object URI of the newly created object
+        external-name:
+          type: string
+          description: The external name to identify the software services instance. If the external name is not provided then it is set from object-name in the response body. Up to 34 characters
+        system-nickname:
+          type: string
+          description: Nickname of the system that the service is provisioned on
+        cluster-instance-name:
+          type: string
+          description: Name of the cluster instance this entry belongs to
+      x-ibm-original-name: Response from a create software services instance request
+    System_request_object:
+      type: object
+      required:
+      - sysplex-name
+      - sysplex-node-name
+      - system-nickname
+      properties:
+        sysplex-name:
+          type: string
+          description: Name of the sysplex. The name is the value specified for the SYSPLEX parameter of the cross-system coupling facility (XCF) couple data set format utility
+        sysplex-node-name:
+          type: string
+          description: Sysplex node name
+        system-nickname:
+          type: string
+          description: Unique name that is assigned to the system definition
+      x-ibm-original-name: System request object
+    Update-instance_action_request_object:
+      type: object
+      properties:
+        name:
+          type: string
+          description: The name of the action. If the name of the action is deprovision, the action is for deprovisioning the software
+        type:
+          type: string
+          description: The type of the action
+        is-deprovision:
+          type: string
+          description: If 'true', indicates if the action deprovisions the software, if 'false', the action deprovisions the software if the action name is 'deprovision'
+        command:
+          type: string
+          description: For command type actions, the command
+        command-run-as-user:
+          type: string
+          description: For command type actions, if provided, the user ID used when the command is run. This is not valid when the registry-type is general
+        command-run-as-user-dynamic:
+          type: boolean
+          description: Indicates if the command-run-as-user ID value can change
+        command-sol-key:
+          type: string
+          description: For command type actions, if provided, the key to search for in the solicited messages command response
+        command-unsol-key:
+          type: string
+          description: For command type actions, if provided, the key to search for in the unsolicited messages
+        command-detect-time:
+          type: string
+          description: For command type actions, if provided, the time in seconds to detect for the command-unsol-key in the unsolicited messages
+        workflow-definition-file:
+          type: string
+          description: For workflow type actions, the workflow definition file
+        workflow-variable-input-file:
+          type: string
+          description: For workflow type actions, if provided, the workflow variable input file
+        variables:
+          type: array
+          description: For workflow type actions, if provided, the workflow variables
+          items:
+            $ref: '#/components/schemas/Update-instance_variable_request_object'
+        workflow-clean-after-complete:
+          type: string
+          description: For workflow type actions, if provided, specifies whether the instance of the workflow is deleted after it completes. The values are true, false, or inherit. If no value is provided, the value is inherit, which specifies that the value is inherited from the value of the workflow-clean-after-provisioned field for the instance
+        instructions:
+          type: string
+          description: For instruction type actions, the instructions
+        prompt-variables:
+          type: array
+          description: For workflow type actions, if provided, the prompt variables, which are the variables that will have their values prompted for at create time
+          items:
+            $ref: '#/components/schemas/Update-instance_prompt-variable_request_object'
+        at-create-variables:
+          type: array
+          description: For workflow type actions, if provided, the names of the at create variables, which are the only variables allowed on input-variables for the do action operation
+          items:
+            type: string
+        instance-managed-by:
+          allOf:
+          - $ref: '#/components/schemas/Registry_instance_managed_by_request_object'
+          description: Object that describes the instance managed by information
+      x-ibm-original-name: Update-instance action request object
+    Update-instance_prompt-variable_request_object:
+      type: object
+      properties:
+        name:
+          type: string
+          description: Name of the property
+        label:
+          type: string
+          description: Short label for the UI widget
+        abstract:
+          type: string
+          description: Brief description of the variable for the UI widget
+        description:
+          type: string
+          description: Explanation of what the variable is used for and perhaps what the syntactic requirements are
+        type:
+          type: string
+          description: Type of the variable element
+          enum:
+          - boolean
+          - string
+          - integer
+          - decimal
+          - time
+          - date.
+        value:
+          type: string
+          description: Current value for the property
+        required:
+          type: boolean
+          description: Indicates whether the variable value is required during the workflow create process
+        multi-line:
+          type: boolean
+          description: Indicates whether the value requires a multi-line text box
+        must-be-choice:
+          type: boolean
+          description: Indicates whether the value requires a multi-line text box
+        choices:
+          type: array
+          description: Contains allowable choices for the value of the variable
+          items:
+            type: string
+        regex:
+          type: string
+          description: Standard regular expression that constrains the variable value
+        error-message:
+          type: string
+          description: Default error message associated with an incorrect value
+        min:
+          type: string
+          description: For a string type, indicates the minimum string length of the value. For all other types, indicates the minimum value required
+        max:
+          type: string
+          description: For a string type, indicates the maximum string length of the value. For all other types, indicates the maximum value required
+        places:
+          type: string
+          description: Maximum number of decimal places that can be specified for a variable of type decimal
+      x-ibm-original-name: Update-instance prompt-variable request object
+    Update-instance_variable_request_object:
+      type: object
+      properties:
+        name:
+          type: string
+          description: Name of the variable
+        value:
+          type: string
+          description: Value of the variable
+        visibility:
+          type: string
+          description: Visibility of the variable
+          enum:
+          - public
+          - private
+        update-registry:
+          type: string
+          description: Indicates whether to update the variables in the instance from the workflow
+          enum:
+          - 'true'
+          - 'false'
+      x-ibm-original-name: Update-instance variable request object
+    Variable_request_object:
+      type: object
+      properties:
+        name:
+          type: string
+          description: Name of the variable
+        value:
+          type: string
+          description: Value of the variable
+        visibility:
+          type: string
+          description: Visibility of the variable
+          enum:
+          - public
+          - private
+        update-registry:
+          type: string
+          description: Indicates whether to update the variables in the instance from the workflow
+          enum:
+          - 'true'
+          - 'false'
+      x-ibm-original-name: Variable request object
+    Variable_response_object:
+      type: object
+      required:
+      - name
+      - value
+      properties:
+        name:
+          type: string
+          description: Name of the variable
+        value:
+          type: string
+          description: Value of the variable
+        visibility:
+          type: string
+          description: Visibility of the variable
+          enum:
+          - public
+          - private
+        update-registry:
+          type: string
+          description: Indicates whether to update the variables in the instance from the workflow
+          enum:
+          - 'true'
+          - 'false'
+      x-ibm-original-name: Variable response object

@@ -1,0 +1,2825 @@
+# OpenAPI 3.0 view of one service tag from the z/OSMF REST document
+# captured at GET /zosmf/api/docs on 2026-11-28.
+# The server URL is a template. See README.md and spec/CHANGES.md.
+openapi: 3.0.3
+info:
+  title: 'z/OSMF REST APIs: Dataset APIs'
+  version: 1.0.0
+  description: |-
+    Dataset APIs operations from the z/OSMF REST document captured at GET /zosmf/api/docs on 2026-11-28.
+
+    The captured document's info.version is "1.0.0". That field is not a z/OSMF product version. The product release was not in the captured document. GET /zosmf/info can return zosmf_version, zosmf_full_version, and zos_version when the server sends them.
+
+    Which operations a system actually serves depends on the z/OSMF version, the PTF level, and which optional services the site has enabled.
+
+    The server URL is a template. Paths already include /zosmf, which is how the captured swagger published them. The captured swagger has no basePath.
+
+    Calls use HTTP Basic authentication. Send header X-CSRF-ZOSMF-HEADER on each request. IBM documents that header as required for browser and non-browser applications when CSRF checking is enabled. IZUPRMxx CSRF_SWITCH defaults to ON.
+    https://www.ibm.com/docs/en/zos/3.1.0?topic=guide-using-zosmf-rest-services
+    https://www.ibm.com/docs/en/zos/3.1.0?topic=system-izuprmxx-reference-information
+servers:
+- url: https://{host}:{port}
+  description: z/OSMF origin. Paths in this file already start with /zosmf, matching the captured swagger, which has no basePath. Substitute your host and HTTPS port. A gateway that inserts its own prefix is not encoded here; see AGENTS.md.
+  variables:
+    host:
+      default: zosmf.example.com
+      description: Your z/OSMF hostname or IP address. The default is a placeholder, not a live system.
+    port:
+      default: '443'
+      description: Your site's z/OSMF HTTPS port. The z/OS 3.1.0 IZUPRMxx documentation says HTTP_SSL_PORT defaults to 443 and that a site can override it. That statement is about the product documentation, not a version or port claim for the system that served the captured spec. https://www.ibm.com/docs/en/zos/3.1.0?topic=system-izuprmxx-reference-information
+tags:
+- name: Dataset APIs
+  description: The captured tags array lists this tag and gives it no description. Operation summaries are copied onto each operation and listed in spec/INDEX.md. Which operations a system actually serves depends on the z/OSMF version, the PTF level, and which optional services the site has enabled.
+  externalDocs:
+    url: https://www.ibm.com/support/knowledgecenter/SSLTBW_2.3.0/com.ibm.zos.v2r3.izua700/IZUHPINFO_API_RESTFILES.htm
+    description: z/OS data set and file REST interface
+security:
+- basicAuth: []
+paths:
+  /zosmf/restfiles/ds:
+    parameters:
+    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
+    get:
+      tags:
+      - Dataset APIs
+      summary: List the z/OS data sets on a system
+      description: This API returns a list of data sets according to a given filter.
+      operationId: GetListDataSets
+      parameters:
+      - name: dslevel
+        in: query
+        description: |
+          The search parameter that identifies the cataloged data sets to be listed. Either the dslevel or volser parameter must be specified and can be a fully qualified data set name or a partial data set name with a filter to display a list of matches. A partial data set name can include:
+          - One or more high-level qualifiers or name segments
+          - One or more wildcard symbols: percent sign (%), asterisk (\*), or double asterisk (\**)
+          - A percent sign is a single character wildcard.
+          - An asterisk is any number of characters within a qualifier.
+          - A double asterisk is any number of characters within any number of lower-level qualifiers.
+
+          The parameter values must be URL-encoded, otherwise you may receive an error message. If you use the percent sign (%) as a wildcard to filter the list of data sets returned, you must enter %25 to avoid receiving this error message: URLDecoder: Incomplete trailing escape (%) pattern. For example:
+
+          GET /zosmf/restfiles/ds?dslevel=sys%25d.*lib HTTP/1.1copy to clipboard
+
+          Notes:
+
+          - The length of the data set name that you specify on the request cannot exceed 44 characters. The length limit includes wildcards, which are treated as one character each. The wildcard %25 is treated as one character.
+          - The system appends the following to any filter criteria that you specify: .**
+          - Lowercase characters are automatically folded to uppercase.
+        required: true
+        schema:
+          type: string
+      - name: volser
+        in: query
+        description: A parameter that identifies the volume serial to be searched for data sets with names that match the specified dslevel parameter. The volume serial is one to six characters. You cannot use wildcard characters for this parameter. If you omit this parameter, the cataloged data set name is returned by default. If this parameter is specified, the data sets on the volume that match the dslevel pattern are returned.
+        required: false
+        schema:
+          type: string
+      - name: start
+        in: query
+        description: An optional search parameter that specifies the first data set name to return in the response document. The length of the data set name that you specify cannot exceed 44 characters, and cannot contain wildcards. If the data set name is not found for the given search, then the next data set matching the search will be returned.
+        required: false
+        schema:
+          type: string
+      - name: X-IBM-Max-Items
+        in: header
+        description: This header value specifies the maximum number of items to return. To request that all items be returned, set this header to 0. If you omit this header, or specify an incorrect value, up to 1000 items are returned by default.
+        required: false
+        schema:
+          type: integer
+      - name: X-IBM-Attributes
+        in: header
+        description: |
+          This header specifies whether the results are to include the data set base or volume attributes.
+
+          - dsname: Requests that only data set names be returned. If you omit this header, it is set to "dsname".
+          - base: Setting the X-IBM-Attribute to base returns all of the basic attributes for the data set being queried. These attributes are commonly found in the ISPF List Data set panel. The base key is mutually exclusive with volser, and dsname.
+          - vol: Setting the X-IBM-Attribute to vol returns the volume where the data set resides. If the dataset is a multi-volume dataset, use the base option to list all the volumes.
+          - ,total: The suffix ,total, can be added to request that the "totalRows" property is returned if more data sets than the maximum requested are available.
+        required: false
+        schema:
+          type: string
+      - $ref: '#/components/parameters/IBMAsyncThreshold'
+      - $ref: '#/components/parameters/IBMResponseTimeout'
+      - $ref: '#/components/parameters/IBMTargetSystem'
+      - $ref: '#/components/parameters/IBMSessionLimitWait'
+      - $ref: '#/components/parameters/IBMRequestAccountNumber'
+      - $ref: '#/components/parameters/IBMRequestProcedure'
+      - $ref: '#/components/parameters/IBMRequestRegionSize'
+      responses:
+        '200':
+          description: list all of the data sets.
+          content:
+            application/json:
+              schema:
+                type: object
+                title: ' '
+                properties:
+                  returnedRows:
+                    type: integer
+                  JSONversion:
+                    type: integer
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      title: items
+                      properties:
+                        dsname:
+                          type: string
+              example:
+                items:
+                - dsname: IBMUSER.CONFIG.FS
+                - dsname: IBMUSER.CONFIG.FS.DATA
+                - dsname: IBMUSER.CONFIG.ORIG.FS
+                - dsname: IBMUSER.CONFIG.ORIG.FS.DATA
+                returnedRows: 4
+                JSONversion: 1
+          headers:
+            X-IBM-Txid:
+              description: This header returns the transaction id that was assigned by z/OSMF to the request. It can be useful for diagnostic purposes to identify z/OSMF log records relating to a failed transaction. This txid will also be logged in the TSO address space. It should not be used for other purposes; its format can change; and it may or may not be present in future releases.
+              schema:
+                type: string
+  /zosmf/restfiles/ds/-({to-volser})/{to-data-set-name}:
+    parameters:
+    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
+    put:
+      tags:
+      - Dataset APIs
+      summary: z/OS Data set utilities
+      description: 'You can use the Data set utilities to operate on data sets. Operations include: dataset.'
+      operationId: PutDataSetMemberUtilities_VolserDatasetName
+      parameters:
+      - name: to-volser
+        in: path
+        description: represents a volume serial. For an uncataloged data set, include this parameter to identify the volume to be searched for data sets or members that match the specified <data-set-name> or <member-name>. The length of the volume serial cannot exceed six characters. You cannot use wildcard characters for this parameter. Indirect volume serial are not supported.
+        required: true
+        schema:
+          type: string
+      - name: to-data-set-name
+        in: path
+        description: identifies the target data set name. This parameter is required and must consist of a fully qualified data set name. The length of the data set name that you specify on the request cannot exceed 44 characters.
+        required: true
+        schema:
+          type: string
+      - name: X-IBM-BPXK-AUTOCVT
+        in: header
+        description: |
+          This header is optional; use it to indicate how file auto conversion is handled when using the copy operation to copy text mode data sets to POSIX files, if you omit this header, the system default is taken.
+
+          - 'on' or 'all': The target file is a candidate for automatic conversion if its TXTFLAG is tagged TEXT and the source data set is type TEXT.
+          - 'off': The target file is not a candidate for automatic conversion
+        required: false
+        schema:
+          type: string
+          enum:
+          - 'on'
+          - all
+          - 'off'
+      - name: X-IBM-Migrated-Recall
+        in: header
+        description: |
+          This header is optional; use it to specify how a migrated data set is handled. By default, a migrated data set is recalled synchronously. The following values may be specified too:
+
+          - wait: This is the default value. If the data set is migrated, wait for it to be recalled before processing the request.
+          - nowait: If the data set is migrated, request it to be recalled, but do not wait.
+          - error: If the data set is migrated, do not attempt to recall the data set.
+        required: false
+        schema:
+          type: string
+          enum:
+          - wait
+          - nowait
+          - error
+      - $ref: '#/components/parameters/IBMAsyncThreshold'
+      - $ref: '#/components/parameters/IBMResponseTimeout'
+      - $ref: '#/components/parameters/IBMTargetSystem'
+      - $ref: '#/components/parameters/IBMSessionLimitWait'
+      - $ref: '#/components/parameters/IBMRequestAccountNumber'
+      - $ref: '#/components/parameters/IBMRequestProcedure'
+      - $ref: '#/components/parameters/IBMRequestRegionSize'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                request:
+                  type: string
+                  description: Indicates the function name.
+                  enum:
+                  - copy
+                from-dataset:
+                  type: object
+                  description: The data set to copy.
+                  title: from-dataset
+                  properties:
+                    dsn:
+                      type: string
+                      description: The source data set name. This is required
+                    member:
+                      type: string
+                      description: Used to specify a member; "*" means all members. This is not required.
+                    volser:
+                      type: string
+                      description: May be specified if dsn is not cataloged. This is not required.
+                    alias:
+                      type: boolean
+                      description: if true, aliases are copied along with main member;if false(default), alias relationships are not maintained. This is not required.
+                from-file:
+                  type: object
+                  description: |
+                    The file to copy.
+
+                    You must choose either from-file or from-dataset.
+                  title: from-file
+                  properties:
+                    filename:
+                      type: string
+                      description: The absolute source filename. This is required.
+                    type:
+                      type: string
+                      description: One of "binary | executable | text". Default is text. This is not required.
+                      enum:
+                      - binary
+                      - executable
+                      - text
+                enq:
+                  type: string
+                  description: |
+                    Only applicable when from-dataset specified. With from-file, an error is reported (see note below).This is the enqueue type for the "to" data set. Allowed values are: SHR, SHRW, EXCLU;SHRW is the default for PDS, EXCLU for sequential. The source data set is always enqueued via SHR.
+
+                    Note: When from-file is specified, the target dsn is opened with DISP=OLD (EXCLU) with one exception: if the target is a PDS and the from-file/type is text, the target PDS is enqueued SHRW. This is not required.
+                  enum:
+                  - SHR
+                  - SHRW
+                  - EXCLU
+                replace:
+                  type: boolean
+                  description: Applicable with from-dataset. When from-file specified,ignored unless from-file/type=text. if true, members in the target dataset are replaced. if false(default), like named members are not copied and an error is returned.
+              title: '     '
+              example:
+                request: copy
+                from-dataset:
+                  dsn: MY.OLD.DSN
+                replace: true
+        description: |
+          A JSON request document (content-type=application/json, character-encoding=UTF-8) must be supplied in one of the following forms:
+
+          Note: The "to" data set must be a PDS if from-dataset/member is '*' or a <member-name> is specified on the URL. When from-dataset/member is a single member name and the member name is NOT specified on the URL, the 'to' data set is expected to be sequential.
+        required: true
+      responses:
+        '200':
+          description: On completion, the service returns an HTTP response, which includes a status code indicating whether your request completed. Status code 200 OK indicates success.
+          headers:
+            X-IBM-Txid:
+              description: This header returns the transaction id that was assigned by z/OSMF to the request. It can be useful for diagnostic purposes to identify z/OSMF log records relating to a failed transaction. This txid will also be logged in the TSO address space. It should not be used for other purposes; its format can change; and it may or may not be present in future releases.
+              schema:
+                type: string
+  /zosmf/restfiles/ds/-({to-volser})/{to-data-set-name}({member-name}):
+    parameters:
+    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
+    put:
+      tags:
+      - Dataset APIs
+      summary: z/OS Data set member utilities
+      description: 'You can use the Data set member utilities to operate on data set member. Operations include: copy data set member, rename data set member'
+      operationId: PutDataSetMemberUtilities_VolserDatasetNameMemberName
+      parameters:
+      - name: to-volser
+        in: path
+        description: represents a volume serial. For an uncataloged data set, include this parameter to identify the volume to be searched for data sets or members that match the specified <data-set-name> or <member-name>. The length of the volume serial cannot exceed six characters. You cannot use wildcard characters for this parameter. Indirect volume serial are not supported.
+        required: true
+        schema:
+          type: string
+      - name: to-data-set-name
+        in: path
+        description: identifies the target data set name. This parameter is required and must consist of a fully qualified data set name. The length of the data set name that you specify on the request cannot exceed 44 characters.
+        required: true
+        schema:
+          type: string
+      - name: member-name
+        in: path
+        description: identifies the target PDS or PDSE member name.
+        required: true
+        schema:
+          type: string
+      - name: X-IBM-BPXK-AUTOCVT
+        in: header
+        description: |
+          This header is optional; use it to indicate how file auto conversion is handled when using the copy operation to copy text mode data sets to POSIX files, if you omit this header, the system default is taken.
+
+          - 'on' or 'all': The target file is a candidate for automatic conversion if its TXTFLAG is tagged TEXT and the source data set is type TEXT.
+          - 'off': The target file is not a candidate for automatic conversion
+        required: false
+        schema:
+          type: string
+          enum:
+          - 'on'
+          - all
+          - 'off'
+      - name: X-IBM-Migrated-Recall
+        in: header
+        description: |
+          This header is optional; use it to specify how a migrated data set is handled. By default, a migrated data set is recalled synchronously. The following values may be specified too:
+
+          - wait: This is the default value. If the data set is migrated, wait for it to be recalled before processing the request.
+          - nowait: If the data set is migrated, request it to be recalled, but do not wait.
+          - error: If the data set is migrated, do not attempt to recall the data set.
+        required: false
+        schema:
+          type: string
+          enum:
+          - wait
+          - nowait
+          - error
+      - $ref: '#/components/parameters/IBMAsyncThreshold'
+      - $ref: '#/components/parameters/IBMResponseTimeout'
+      - $ref: '#/components/parameters/IBMTargetSystem'
+      - $ref: '#/components/parameters/IBMSessionLimitWait'
+      - $ref: '#/components/parameters/IBMRequestAccountNumber'
+      - $ref: '#/components/parameters/IBMRequestProcedure'
+      - $ref: '#/components/parameters/IBMRequestRegionSize'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                request:
+                  type: string
+                  description: Indicates the function name.
+                  enum:
+                  - copy
+                from-dataset:
+                  type: object
+                  description: The data set to copy.
+                  title: from-dataset
+                  properties:
+                    dsn:
+                      type: string
+                      description: The source data set name. This is required
+                    member:
+                      type: string
+                      description: Used to specify a member.
+                    volser:
+                      type: string
+                      description: May be specified if dsn is not cataloged. This is not required.
+                    alias:
+                      type: boolean
+                      description: if true, aliases are copied along with main member;if false(default), alias relationships are not maintained. This is not required.
+                from-file:
+                  type: object
+                  description: |
+                    The file to copy.
+
+                    You must choose either from-file or from-dataset.
+                  title: from-file
+                  properties:
+                    filename:
+                      type: string
+                      description: The absolute source filename. This is required.
+                    type:
+                      type: string
+                      description: One of "binary | executable | text". Default is text. This is not required.
+                      enum:
+                      - binary
+                      - executable
+                      - text
+                enq:
+                  type: string
+                  description: |
+                    Only applicable when from-dataset specified. With from-file, an error is reported (see note below).This is the enqueue type for the "to" data set. Allowed values are: SHR, SHRW, EXCLU;SHRW is the default for PDS, EXCLU for sequential. The source data set is always enqueued via SHR.
+
+                    Note: When from-file is specified, the target dsn is opened with DISP=OLD (EXCLU) with one exception: if the target is a PDS and the from-file/type is text, the target PDS is enqueued SHRW. This is not required.
+                  enum:
+                  - SHR
+                  - SHRW
+                  - EXCLU
+                replace:
+                  type: boolean
+                  description: Applicable with from-dataset. When from-file specified,ignored unless from-file/type=text. if true, members in the target dataset are replaced. if false(default), like named members are not copied and an error is returned.
+              title: '       '
+              example:
+                request: copy
+                from-dataset:
+                  dsn: MY.OLD.DSN
+                  member: MYMEM1
+                replace: true
+        description: |
+          A JSON request document (content-type=application/json, character-encoding=UTF-8) must be supplied in one of the following forms:
+
+          Note: The "to" data set must be a PDS if from-dataset/member is '*' or a <member-name> is specified on the URL. When from-dataset/member is a single member name and the member name is NOT specified on the URL, the 'to' data set is expected to be sequential.
+        required: true
+      responses:
+        '200':
+          description: On completion, the service returns an HTTP response, which includes a status code indicating whether your request completed. Status code 200 OK indicates success.
+          headers:
+            X-IBM-Txid:
+              description: This header returns the transaction id that was assigned by z/OSMF to the request. It can be useful for diagnostic purposes to identify z/OSMF log records relating to a failed transaction. This txid will also be logged in the TSO address space. It should not be used for other purposes; its format can change; and it may or may not be present in future releases.
+              schema:
+                type: string
+  /zosmf/restfiles/ds/-({volser})/{dataset-name}:
+    parameters:
+    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
+    get:
+      tags:
+      - Dataset APIs
+      summary: Retrieve the contents of a z/OS data set
+      description: You can use this operation to retrieve data from an uncataloged sequential data set.
+      operationId: GetReadDataSet_VolserDatasetName
+      parameters:
+      - name: volser
+        in: path
+        description: represents a volume serial. For an uncataloged data set, include this parameter to identify the volume to be searched for data sets or members that match the specified < data-set-name > or < member-name >. The length of the volume serial cannot exceed six characters. You cannot use wildcard characters for this parameter. Indirect volume serial are not supported.
+        required: true
+        schema:
+          type: string
+      - name: dataset-name
+        in: path
+        description: identifies the data set to be read. This parameter is required and must consist of a fully qualified data set name. The length of the data set name that you specify on the request cannot exceed 44 characters.
+        required: true
+        schema:
+          type: string
+      - name: search
+        in: query
+        description: |
+          The data set is searched for the first record that contains the string, without respect to case (by default).
+
+          Optionally, insensitive=false may be specified for case sensitive matching.
+
+          This parameter may not be specified with the research= parameter.
+        required: false
+        schema:
+          type: string
+      - name: research
+        in: query
+        description: |
+          The data set is searched for the first record that matches the given extended regular expression.
+
+          This parameter may not be specified with the search= parameter.
+
+          Implementation note: the regcomp() C Library function with the REG_EXTENDED flag is used.
+        required: false
+        schema:
+          type: string
+      - name: insensitive
+        in: query
+        description: The default is 'true'. When 'true', searches (search and research) are case insensitive. For case sensitive searches, specify 'false'.
+        required: false
+        schema:
+          type: boolean
+      - name: maxreturnsize
+        in: query
+        description: |
+          This parameter may be specified only with search= or research=.
+          The value given is the maximum number of records to return.
+          The default, if not specified, is 100.
+        required: false
+        schema:
+          type: integer
+      - name: If-None-Match
+        in: header
+        description: This header is optional; use it to specify the ETag token to be used to correlate this request with a previous request. If the data on the z/OS host has not changed since the ETag token was generated, z/OSMF returns a status of HTTP 304 Not Modified. For the initial request to the resource, you can omit this header.
+        required: false
+        schema:
+          type: string
+      - name: X-IBM-Data-Type
+        in: header
+        description: |
+          This header is optional; use it to indicate whether data conversion is to be performed on the returned data, as follows:
+
+          When set to text, data conversion is performed. The data transfer process converts each record from EBCDIC to the charset specified on the "Content-Type" header of the request. If no charset is specified, the default is ISO8859-1. A newline (NL) character from the response charset is inserted between logical records. For data sets with fixed-length records, trailing blanks are removed.
+
+          A value "text;fileEncoding=[codepage]" may be used to select an alternate EBCDIC target codepage.  The default is IBM-1047.
+
+          When set to binary, no data conversion is performed. The data transfer process returns each record as-is, without translation. No delimiters are added between records. The response Content-Type is "application/octet-stream".
+
+          When set to record, no data conversion is performed. Each logical record is preceded by the 4-byte big endian record length of the record that follows. This length does not include the prefix length. For example: a zero-length record is 4 bytes of zeros with nothing following.
+
+          If you omit this header, the default is text; the response is converted.
+        required: false
+        schema:
+          type: string
+      - name: X-IBM-Return-Etag
+        in: header
+        description: |
+          This header is optional; set it to 'true' to force the response to include an "Etag" header, regardless of the size of the response data. If this header is not present or set to something other than 'true', then the default is to only send an Etag in the response for data sets smaller than a system determined length, which is at least 8MB. If X-IBM-Record-Range is present, then this header may not be specified with the value "true" and an Etag will never be returned.
+
+          If this header is enabled for very large data sets, then performance is impacted since the data set must be read twice by the system.
+        required: false
+        schema:
+          type: string
+      - name: X-IBM-Return-FilePos
+        in: header
+        description: |
+          This header is optional; set it to 'true' to force the response to include an "X-IBM-FilePos" header. If this header is not present or set to something other than 'true', then the default is to not send an X-IBM-FilePos in the response. This header may only be specified with the value "true" when the X-IBM-Record-Range is present.
+        required: false
+        schema:
+          type: string
+      - name: X-IBM-Migrated-Recall
+        in: header
+        description: |
+          This header is optional; use it to specify how a migrated data set is handled. By default, a migrated data set is recalled synchronously. The following values may be specified too:
+
+          - wait: This is the default value. If the data set is migrated, wait for it to be recalled before processing the request.
+          - nowait: If the data set is migrated, request it to be recalled, but do not wait.
+          - error: If the data set is migrated, do not attempt to recall the data set.
+        required: false
+        schema:
+          type: string
+          enum:
+          - wait
+          - nowait
+          - error
+      - name: X-IBM-Record-Range
+        in: header
+        description: |
+          Use this header to retrieve a range of records from a data set. You can specify this range using any of the following formats:
+          - SSS-EEE: Where SSS identifies the start record and EEE identifies the end record to be retrieved. Both values are relative offsets (0-based).
+          When EEE is set to 0, records through the end of the data set are retrieved.
+          When SSS is omitted (i.e. -EEE), the final EEE records of the data set are retrieved.
+          - SSS,NNN: Where SSS identifies the start record and NNN identifies the number of records to be retrieved.
+          NNN must be greater than zero.
+
+          - FILEPOS,NNN,filepos: Where FILEPOS indicates the start location is specified by the supplied filepos value.
+          NNN identifies the number of records to be retrieved. If NNN is set to 0, records through the end of the spool file are retrieved.
+          filepos is the data set position information returned by the X-IBM-FilePos response header from a prior Retrieve request.
+          When this format is used, an X-IBM-FilePos response header will be returned. If the end of file has been reached, the X-IBM-FilePos header value will be "eof".
+
+            Usage notes:
+          - The FILEPOS format may not be used if a request header X-IBM-Data-Type specifies any option except 'text'.
+          - The FILEPOS format may not be used with the search and research query parameters.
+          - If the data set has been modified after the specified filepos value was returned on the X-IBM-FilePos response header from a prior request, then the retrieve results are unpredictable. To ensure the data set is not modified between retrieve requests, consider specifying the X-IBM-Obtain-ENQ and X-IBM-Session-Ref request headers.
+
+          Usage notes:
+
+          If X-IBM-Record-Range is specified, then an ETag header will not be returned and the If-None-Match request header is ignored.
+
+          If X-IBM-Record-Range header is present on the request, then header X-IBM-Return-Etag=true may not be specified.
+
+          If no records are found in the range specified, an exception is returned.
+        required: false
+        schema:
+          type: string
+      - name: X-IBM-Obtain-ENQ
+        in: header
+        description: |
+          This header is optional; set it to one of the following values to request that a system ENQ be obtained and held after the completion of this request. If not specified, then no ENQs will be held after the completion of this request.
+
+          - EXCLU: a SYSDSN/Exclusive ENQ will be held on the data set
+          - SHRW: a SYSDSN/SHR ENQ will be held on the data set, and a SPFEDIT/EXCLU ENQ will be held on the data set, including the member name if this is a request for a PDS member.
+
+          A successful response will include an X-IBM-Session-Ref response header that can be added as a request header to subsequent requests to specify affinity to the TSO address space holding this ENQ.
+        required: false
+        schema:
+          type: string
+          enum:
+          - EXCLU
+          - SHRW
+      - name: X-IBM-Session-Ref
+        in: header
+        description: |
+          This header is optional; include it with the value returned from a previous X-IBM-Session-Ref response header to indicate that your request should be executed in the TSO address space that was previously reserved with a X-IBM-Obtain-ENQ request header. This address space will not be used for other requests and if not used at least once every 10 minutes it will be terminated.
+
+          The following URL request may be used to "ping" the reserved address space to keep it alive:
+
+          GET https://zosmf1.yourco.com/zosmf/restfiles/ping HTTP/1.1
+
+          X-IBM-Session-Ref: xxxxxx
+
+          The X-IBM-Obtain-ENQ and X-IBM-Session-Ref headers are mutually exclusive.
+        required: false
+        schema:
+          type: string
+      - name: X-IBM-Release-ENQ
+        in: header
+        description: |
+          This header is optional; it may be specified with a value ''true'' to request that the ENQ held by the associated TSO address space be released.
+
+          This header must be specified along with a valid X-IBM-Session-Ref header.
+        required: false
+        schema:
+          type: string
+      - $ref: '#/components/parameters/IBMAsyncThreshold'
+      - $ref: '#/components/parameters/IBMResponseTimeout'
+      - $ref: '#/components/parameters/IBMTargetSystem'
+      - $ref: '#/components/parameters/IBMSessionLimitWait'
+      - $ref: '#/components/parameters/IBMRequestAccountNumber'
+      - $ref: '#/components/parameters/IBMRequestProcedure'
+      - $ref: '#/components/parameters/IBMRequestRegionSize'
+      - $ref: '#/components/parameters/AcceptEncoding'
+      - name: X-IBM-Dsname-Encoding
+        in: header
+        description: |
+          This header is optional. Use it to indicate your data set and member name codepage. There is one restriction: the data set or member name character's UTF-8 code can be converted to a valid IBM-1047 character.
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: |
+            On completion, the service returns an HTTP response, which includes a status code indicating whether your request completed. Status code 200 indicates success.
+
+            For a successful request, the HTTP response contains the following:
+
+            - Status code indicating that the request completed (status code 200)
+            - ETag that you can use on subsequent requests to test for changes to the resource
+            - Content-Length response header that specifies the amount of data that was returned (in bytes)
+            - A response body that contains the resource in plain text.
+          content:
+            text/plain:
+              schema:
+                type: string
+              example: |
+                //JH2FPROC EXEC PGM=IKJEFT01,DYNAMNBR=200
+                //****************************************************************/
+                //* TSO LOGON PROC FOR Z/OS DATA SET AND FILE REST INTERFACE  */
+                //*                             */
+                //* PROPRIETARY STATEMENT:                   */
+                //*                             */
+                //*     LICENSED MATERIALS - PROPERTY OF IBM        */
+                //*     5610-A01                      */
+                //*     COPYRIGHT IBM CORP. 2014            */
+                //*     STATUS = HSMA210                  */
+                //****************************************************************/
+                //CEEOPTS  DD *
+                DYNDUMP(*USERID.PRIVATE)
+                //SYSEXEC  DDDISP=SHR,DSN=ISP.SISPEXEC
+                //    DD DISP=SHR,DSN=SYS1.SBPXEXEC
+                //SYSPROC  DD DISP=SHR,DSN=ISP.SISPCLIB
+                //    DD DISP=SHR,DSN=SYS1.SBPXEXEC
+                //ISPLLIB  DD DISP=SHR,DSN=JIAHJ.REST.LMOD
+                //ISPPLIB  DD DISP=SHR,DSN=ISP.SISPPENU
+                //ISPTLIB  DD RECFM=FB,LRECL=80,SPACE=(TRK,(1,0,1))
+                //    DD DISP=SHR,DSN=ISP.SISPTENU
+                //ISPSLIB  DD DISP=SHR,DSN=ISP.SISPSENU
+                //ISPMLIB  DD DISP=SHR,DSN=ISP.SISPMENU
+                //ISPPROF DD DISP=NEW,UNIT=SYSDA,SPACE=(TRK,(15,15,5)),
+                //    DCB=(RECFM=FB,LRECL=80,BLKSIZE=3120)
+                //IZUSRVMP DD DISP=SHR,DSN=JIAHJ.REST.PARMLIB(IZUSRVMP)
+                //SYSOUT   DD SYSOUT=H
+                //CEEDUMP  DD SYSOUT=H
+                //SYSUDUMP DD SYSOUT=H
+                //
+            application/json:
+              schema:
+                type: string
+          headers:
+            X-IBM-Txid:
+              description: This header returns the transaction id that was assigned by z/OSMF to the request. It can be useful for diagnostic purposes to identify z/OSMF log records relating to a failed transaction. This txid will also be logged in the TSO address space. It should not be used for other purposes; its format can change; and it may or may not be present in future releases.
+              schema:
+                type: string
+        '304':
+          description: Status code 304 indicates unchanged content when a conditional get is performed (such as when using the If-None-Match header with an ETag from a previous response).
+          headers:
+            X-IBM-Txid:
+              description: This header returns the transaction id that was assigned by z/OSMF to the request. It can be useful for diagnostic purposes to identify z/OSMF log records relating to a failed transaction. This txid will also be logged in the TSO address space. It should not be used for other purposes; its format can change; and it may or may not be present in future releases.
+              schema:
+                type: string
+    put:
+      tags:
+      - Dataset APIs
+      summary: Write data to a z/OS data set
+      description: You can use this operation to write to an uncataloged sequential data set.
+      operationId: PutWriteDataSet_VolserDatasetName
+      parameters:
+      - name: volser
+        in: path
+        description: represents a volume serial. For an uncataloged data set, include this parameter to identify the volume to be searched for data sets or members that match the specified < data-set-name > or < member-name >. The length of the volume serial cannot exceed six characters. You cannot use wildcard characters for this parameter. Indirect volume serial are not supported.
+        required: true
+        schema:
+          type: string
+      - name: dataset-name
+        in: path
+        description: identifies the data set to which to write. This parameter is required and must consist of a fully qualified data set name. The length of the data set name that you specify on the request cannot exceed 44 characters.
+        required: true
+        schema:
+          type: string
+      - name: If-Match
+        in: header
+        description: |
+          This header is optional; use it to specify the ETag to be used for correlating this request with a previous request on the same resource. If the resource has not changed since the ETag token was generated, the data is written to the target data set or member. Otherwise, if the resource has been modified, the request is failed with status code HTTP 412.
+
+          If you omit this header, the data is always written, regardless of whether the resource is changed.
+        required: false
+        schema:
+          type: string
+      - name: X-IBM-Data-Type
+        in: header
+        description: |
+          This header is optional; use it to indicate whether data conversion is to be performed on the request body.
+
+          - text: When set to text, data conversion is performed. The data transfer process converts each record from the charset specified on the "Content-Type" header of the request. If no charset is specified, the default is ISO8859-1. Each line of data, delimited by a Line Feed in the request charset, is converted to EBCDIC and written as a record to the data set or member. (The line feed character is removed from the data, and the data is padded with the space character to the end of the record if it is a fixed record size data set. For variable record size data sets, the record is written without padding.) If the record size of the data set is smaller than any line of text, an HTTP 400 is returned with a JSON error document indicating that not all data was written.
+
+          A value "text;fileEncoding=[codepage]" may be used to select an alternate EBCDIC target codepage.  The default is IBM-1047.
+
+          A value "text;crlf=true" can be used to control whether each input text line is terminated with a carriage return line feed(CRLF), rather than a line feed(LF), which is the default.
+
+          A value "text;wrap=true" can be used to support wrap the data when writing to a F or FB format data set to avoid truncation error.
+          - binary: When set to binary, no data conversion is performed. The data is written to the data set without respect to record boundaries. All records will be written at their maximum record length and for fixed length record data sets, the last record will be padded with nulls if required.
+          - record: When set to record, no data conversion is performed. Each logical record is preceded by the 4-byte big endian record length of the record that follows. This length does not include the prefix length. For example: a zero-length record would be 4 bytes of zeros with nothing following.
+
+          If you omit this header, the default is text; the request body is converted.
+        required: false
+        schema:
+          type: string
+          enum:
+          - text
+          - binary
+          - record
+      - name: X-IBM-Migrated-Recall
+        in: header
+        description: |
+          This header is optional; use it to specify how a migrated data set is handled. By default, a migrated data set is recalled synchronously. The following values may be specified too:
+
+          - wait: This is the default value. If the data set is migrated, wait for it to be recalled before processing the request.
+          - nowait: If the data set is migrated, request it to be recalled, but do not wait.
+          - error: If the data set is migrated, do not attempt to recall the data set.
+        required: false
+        schema:
+          type: string
+          enum:
+          - wait
+          - nowait
+          - error
+      - name: X-IBM-Obtain-ENQ
+        in: header
+        description: |
+          This header is optional; set it to one of the following values to request that a system ENQ be obtained and held after the completion of this request. If not specified, then no ENQs will be held after the completion of this request.
+
+          - EXCLU: a SYSDSN/Exclusive ENQ will be held on the data set
+          - SHRW: a SYSDSN/SHR ENQ will be held on the data set, and a SPFEDIT/EXCLU ENQ will be held on the data set, including the member name if this is a request for a PDS member.
+
+          A successful response will include an X-IBM-Session-Ref response header that can be added as a request header to subsequent requests to specify affinity to the TSO address space holding this ENQ.
+        required: false
+        schema:
+          type: string
+          enum:
+          - EXCLU
+          - SHRW
+      - name: X-IBM-Session-Ref
+        in: header
+        description: |
+          This header is optional; include it with the value returned from a previous X-IBM-Session-Ref response header to indicate that your request should be executed in the TSO address space that was previously reserved with a X-IBM-Obtain-ENQ request header. This address space will not be used for other requests and if not used at least once every 10 minutes it will be terminated.
+
+          The following URL request may be used to "ping" the reserved address space to keep it alive:
+
+          GET https://zosmf1.yourco.com/zosmf/restfiles/ping HTTP/1.1
+
+          X-IBM-Session-Ref: xxxxxx
+
+          The X-IBM-Obtain-ENQ and X-IBM-Session-Ref headers are mutually exclusive.
+        required: false
+        schema:
+          type: string
+      - name: X-IBM-Release-ENQ
+        in: header
+        description: |
+          This header is optional; it may be specified with a value "true" to request that the ENQ held by the associated TSO address space be released.
+
+          This header must be specified along with a valid X-IBM-Session-Ref header.
+        required: false
+        schema:
+          type: string
+      - $ref: '#/components/parameters/IBMAsyncThreshold'
+      - $ref: '#/components/parameters/IBMResponseTimeout'
+      - $ref: '#/components/parameters/IBMTargetSystem'
+      - $ref: '#/components/parameters/IBMSessionLimitWait'
+      - $ref: '#/components/parameters/IBMRequestAccountNumber'
+      - $ref: '#/components/parameters/IBMRequestProcedure'
+      - $ref: '#/components/parameters/IBMRequestRegionSize'
+      - name: X-IBM-Dsname-Encoding
+        in: header
+        description: |
+          This header is optional. Use it to indicate your data set and member name codepage. There is one restriction: the data set or member name character's UTF-8 code can be converted to a valid IBM-1047 character.
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          text/plain:
+            schema:
+              type: string
+        description: The data to write to the target data set. The data is interpreted according to the content-type as one of binary, text, record or 'diff -e' format according a combination of the "Content-Type" and the value of the X-IBM-Data-Type custom header, if present.
+        required: true
+      responses:
+        '201':
+          description: Status code 201 indicates success if a new PDS member was created.
+          headers:
+            X-IBM-Txid:
+              description: This header returns the transaction id that was assigned by z/OSMF to the request. It can be useful for diagnostic purposes to identify z/OSMF log records relating to a failed transaction. This txid will also be logged in the TSO address space. It should not be used for other purposes; its format can change; and it may or may not be present in future releases.
+              schema:
+                type: string
+        '204':
+          description: On completion, the service returns an HTTP response, which includes a status code indicating whether your request completed. Status code 204 indicates success.
+          headers:
+            X-IBM-Txid:
+              description: This header returns the transaction id that was assigned by z/OSMF to the request. It can be useful for diagnostic purposes to identify z/OSMF log records relating to a failed transaction. This txid will also be logged in the TSO address space. It should not be used for other purposes; its format can change; and it may or may not be present in future releases.
+              schema:
+                type: string
+        '412':
+          description: Status code 412 indicates that the document does not match the supplied ETag token on the If-Match header as described above.
+          headers:
+            X-IBM-Txid:
+              description: This header returns the transaction id that was assigned by z/OSMF to the request. It can be useful for diagnostic purposes to identify z/OSMF log records relating to a failed transaction. This txid will also be logged in the TSO address space. It should not be used for other purposes; its format can change; and it may or may not be present in future releases.
+              schema:
+                type: string
+    delete:
+      tags:
+      - Dataset APIs
+      summary: Delete a sequential or partitioned data set
+      description: You can use this operation to delete sequential and partitioned data sets on a z/OS system.
+      operationId: DeleteDataSet_Volser
+      parameters:
+      - name: volser
+        in: path
+        description: is where the data set is resided, when the data set is uncataloged.
+        required: true
+        schema:
+          type: string
+      - name: dataset-name
+        in: path
+        description: is the name of a z/OS data set, that you are going to delete.
+        required: true
+        schema:
+          type: string
+      - $ref: '#/components/parameters/IBMAsyncThreshold'
+      - $ref: '#/components/parameters/IBMResponseTimeout'
+      - $ref: '#/components/parameters/IBMTargetSystem'
+      - $ref: '#/components/parameters/IBMSessionLimitWait'
+      - $ref: '#/components/parameters/IBMRequestAccountNumber'
+      - $ref: '#/components/parameters/IBMRequestProcedure'
+      - $ref: '#/components/parameters/IBMRequestRegionSize'
+      - name: X-IBM-Dsname-Encoding
+        in: header
+        description: |
+          This header is optional. Use it to indicate your data set and member name codepage. There is one restriction: the data set or member name character's UTF-8 code can be converted to a valid IBM-1047 character.
+        required: false
+        schema:
+          type: string
+      responses:
+        '204':
+          description: If the request is successfully executed, status code 204 indicates success and no content is returned.
+          headers:
+            X-IBM-Txid:
+              description: This header returns the transaction id that was assigned by z/OSMF to the request. It can be useful for diagnostic purposes to identify z/OSMF log records relating to a failed transaction. This txid will also be logged in the TSO address space. It should not be used for other purposes; its format can change; and it may or may not be present in future releases.
+              schema:
+                type: string
+  /zosmf/restfiles/ds/-({volser})/{dataset-name}({member-name}):
+    parameters:
+    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
+    get:
+      tags:
+      - Dataset APIs
+      summary: Retrieve the contents of a z/OS data set member
+      description: You can use this operation to retrieve data from a member of an uncataloged PDS or PDSE.
+      operationId: GetReadDataSet_VolserDatasetNameMemberName
+      parameters:
+      - name: volser
+        in: path
+        description: represents a volume serial. For an uncataloged data set, include this parameter to identify the volume to be searched for data sets or members that match the specified < data-set-name > or < member-name >. The length of the volume serial cannot exceed six characters. You cannot use wildcard characters for this parameter. Indirect volume serial are not supported.
+        required: true
+        schema:
+          type: string
+      - name: dataset-name
+        in: path
+        description: identifies the data set to be read. This parameter is required and must consist of a fully qualified data set name. The length of the data set name that you specify on the request cannot exceed 44 characters.
+        required: true
+        schema:
+          type: string
+      - name: member-name
+        in: path
+        description: identifies the name of the PDS or PDSE member to be read. Include this parameter for a member read request.
+        required: true
+        schema:
+          type: string
+      - name: search
+        in: query
+        description: |
+          The data set is searched for the first record that contains the string, without respect to case (by default).
+
+          Optionally, insensitive=false may be specified for case sensitive matching.
+
+          This parameter may not be specified with the research= parameter.
+        required: false
+        schema:
+          type: string
+      - name: research
+        in: query
+        description: |
+          The data set is searched for the first record that matches the given extended regular expression.
+
+          This parameter may not be specified with the search= parameter.
+
+          Implementation note: the regcomp() C Library function with the REG_EXTENDED flag is used.
+        required: false
+        schema:
+          type: string
+      - name: insensitive
+        in: query
+        description: The default is 'true'. When 'true', searches (search and research) are case insensitive. For case sensitive searches, specify 'false'.
+        required: false
+        schema:
+          type: boolean
+      - name: maxreturnsize
+        in: query
+        description: |
+          This parameter may be specified only with search= or research=.
+          The value given is the maximum number of records to return.
+          The default, if not specified, is 100.
+        required: false
+        schema:
+          type: integer
+      - name: If-None-Match
+        in: header
+        description: This header is optional; use it to specify the ETag token to be used to correlate this request with a previous request. If the data on the z/OS host has not changed since the ETag token was generated, z/OSMF returns a status of HTTP 304 Not Modified. For the initial request to the resource, you can omit this header.
+        required: false
+        schema:
+          type: string
+      - name: X-IBM-Data-Type
+        in: header
+        description: |
+          This header is optional; use it to indicate whether data conversion is to be performed on the returned data, as follows:
+
+          When set to text, data conversion is performed. The data transfer process converts each record from EBCDIC to the charset specified on the "Content-Type" header of the request. If no charset is specified, the default is ISO8859-1. A newline (NL) character from the response charset is inserted between logical records. For data sets with fixed-length records, trailing blanks are removed.
+
+          A value "text;fileEncoding=[codepage]" may be used to select an alternate EBCDIC codepage.  The default is IBM-1047.
+
+          Note: an alternate file encoding may not be specified with the "research" query parameter.
+
+          When set to binary, no data conversion is performed. The data transfer process returns each record as-is, without translation. No delimiters are added between records. The response Content-Type is "application/octet-stream".
+
+          When set to record, no data conversion is performed. Each logical record is preceded by the 4-byte big endian record length of the record that follows. This length does not include the prefix length. For example: a zero-length record is 4 bytes of zeros with nothing following.
+
+          If you omit this header, the default is text; the response is converted.
+        required: false
+        schema:
+          type: string
+      - name: X-IBM-Return-Etag
+        in: header
+        description: |
+          This header is optional; set it to 'true' to force the response to include an "Etag" header, regardless of the size of the response data. If this header is not present or set to something other than 'true', then the default is to only send an Etag in the response for data sets smaller than a system determined length, which is at least 8MB. If X-IBM-Record-Range is present, then this header may not be specified with the value "true" and an Etag will never be returned.
+
+          If this header is enabled for very large data sets, then performance is impacted since the data set must be read twice by the system.
+        required: false
+        schema:
+          type: string
+      - name: X-IBM-Return-FilePos
+        in: header
+        description: |
+          This header is optional; set it to 'true' to force the response to include an "X-IBM-FilePos" header. If this header is not present or set to something other than 'true', then the default is to not send an X-IBM-FilePos in the response. This header may only be specified with the value "true" when the X-IBM-Record-Range is present.
+        required: false
+        schema:
+          type: string
+      - name: X-IBM-Migrated-Recall
+        in: header
+        description: |
+          This header is optional; use it to specify how a migrated data set is handled. By default, a migrated data set is recalled synchronously. The following values may be specified too:
+
+          - wait: This is the default value. If the data set is migrated, wait for it to be recalled before processing the request.
+          - nowait: If the data set is migrated, request it to be recalled, but do not wait.
+          - error: If the data set is migrated, do not attempt to recall the data set.
+        required: false
+        schema:
+          type: string
+          enum:
+          - wait
+          - nowait
+          - error
+      - name: X-IBM-Record-Range
+        in: header
+        description: |
+          Use this header to retrieve a range of records from a data set. You can specify this range using any of the following formats:
+          - SSS-EEE: Where SSS identifies the start record and EEE identifies the end record to be retrieved. Both values are relative offsets (0-based).
+          When EEE is set to 0, records through the end of the data set are retrieved.
+          When SSS is omitted (i.e. -EEE), the final EEE records of the data set are retrieved.
+          - SSS,NNN: Where SSS identifies the start record and NNN identifies the number of records to be retrieved.
+          NNN must be greater than zero.
+
+          - FILEPOS,NNN,filepos: Where FILEPOS indicates the start location is specified by the supplied filepos value.
+          NNN identifies the number of records to be retrieved. If NNN is set to 0, records through the end of the spool file are retrieved.
+          filepos is the data set position information returned by the X-IBM-FilePos response header from a prior Retrieve request.
+          When this format is used, an X-IBM-FilePos response header will be returned. If the end of file has been reached, the X-IBM-FilePos header value will be "eof".
+
+            Usage notes:
+          - The FILEPOS format may not be used if a request header X-IBM-Data-Type specifies any option except 'text'.
+          - The FILEPOS format may not be used with the search and research query parameters.
+          - If the data set has been modified after the specified filepos value was returned on the X-IBM-FilePos response header from a prior request, then the retrieve results are unpredictable. To ensure the data set is not modified between retrieve requests, consider specifying the X-IBM-Obtain-ENQ and X-IBM-Session-Ref request headers.
+
+          Usage notes:
+
+          If X-IBM-Record-Range is specified, then an ETag header will not be returned and the If-None-Match request header is ignored.
+
+          If X-IBM-Record-Range header is present on the request, then header X-IBM-Return-Etag=true may not be specified.
+
+          If no records are found in the range specified, an exception is returned.
+        required: false
+        schema:
+          type: string
+      - name: X-IBM-Obtain-ENQ
+        in: header
+        description: |
+          This header is optional; set it to one of the following values to request that a system ENQ be obtained and held after the completion of this request. If not specified, then no ENQs will be held after the completion of this request.
+
+          - EXCLU: a SYSDSN/Exclusive ENQ will be held on the data set
+          - SHRW: a SYSDSN/SHR ENQ will be held on the data set, and a SPFEDIT/EXCLU ENQ will be held on the data set, including the member name if this is a request for a PDS member.
+
+          A successful response will include an X-IBM-Session-Ref response header that can be added as a request header to subsequent requests to specify affinity to the TSO address space holding this ENQ.
+        required: false
+        schema:
+          type: string
+          enum:
+          - EXCLU
+          - SHRW
+      - name: X-IBM-Session-Ref
+        in: header
+        description: |
+          This header is optional; include it with the value returned from a previous X-IBM-Session-Ref response header to indicate that your request should be executed in the TSO address space that was previously reserved with a X-IBM-Obtain-ENQ request header. This address space will not be used for other requests and if not used at least once every 10 minutes it will be terminated.
+
+          The following URL request may be used to "ping" the reserved address space to keep it alive:
+
+          GET https://zosmf1.yourco.com/zosmf/restfiles/ping HTTP/1.1
+
+          X-IBM-Session-Ref: xxxxxx
+
+          The X-IBM-Obtain-ENQ and X-IBM-Session-Ref headers are mutually exclusive.
+        required: false
+        schema:
+          type: string
+      - name: X-IBM-Release-ENQ
+        in: header
+        description: |
+          This header is optional; it may be specified with a value ''true'' to request that the ENQ held by the associated TSO address space be released.
+
+          This header must be specified along with a valid X-IBM-Session-Ref header.
+        required: false
+        schema:
+          type: string
+      - $ref: '#/components/parameters/IBMAsyncThreshold'
+      - $ref: '#/components/parameters/IBMResponseTimeout'
+      - $ref: '#/components/parameters/IBMTargetSystem'
+      - $ref: '#/components/parameters/IBMSessionLimitWait'
+      - $ref: '#/components/parameters/IBMRequestAccountNumber'
+      - $ref: '#/components/parameters/IBMRequestProcedure'
+      - $ref: '#/components/parameters/IBMRequestRegionSize'
+      - name: X-IBM-Dsname-Encoding
+        in: header
+        description: |
+          This header is optional. Use it to indicate your data set and member name codepage. There is one restriction: the data set or member name character's UTF-8 code can be converted to a valid IBM-1047 character.
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: |
+            On completion, the service returns an HTTP response, which includes a status code indicating whether your request completed. Status code 200 indicates success.
+
+            For a successful request, the HTTP response contains the following:
+
+            - Status code indicating that the request completed (status code 200)
+            - ETag that you can use on subsequent requests to test for changes to the resource
+            - Content-Length response header that specifies the amount of data that was returned (in bytes)
+            - A response body that contains the resource in plain text.
+          content:
+            text/plain:
+              schema:
+                type: string
+              example: |
+                //JH2FPROC EXEC PGM=IKJEFT01,DYNAMNBR=200
+                //****************************************************************/
+                //* TSO LOGON PROC FOR Z/OS DATA SET AND FILE REST INTERFACE  */
+                //*                             */
+                //* PROPRIETARY STATEMENT:                   */
+                //*                             */
+                //*     LICENSED MATERIALS - PROPERTY OF IBM        */
+                //*     5610-A01                      */
+                //*     COPYRIGHT IBM CORP. 2014            */
+                //*     STATUS = HSMA210                  */
+                //****************************************************************/
+                //CEEOPTS  DD *
+                DYNDUMP(*USERID.PRIVATE)
+                //SYSEXEC  DDDISP=SHR,DSN=ISP.SISPEXEC
+                //    DD DISP=SHR,DSN=SYS1.SBPXEXEC
+                //SYSPROC  DD DISP=SHR,DSN=ISP.SISPCLIB
+                //    DD DISP=SHR,DSN=SYS1.SBPXEXEC
+                //ISPLLIB  DD DISP=SHR,DSN=JIAHJ.REST.LMOD
+                //ISPPLIB  DD DISP=SHR,DSN=ISP.SISPPENU
+                //ISPTLIB  DD RECFM=FB,LRECL=80,SPACE=(TRK,(1,0,1))
+                //    DD DISP=SHR,DSN=ISP.SISPTENU
+                //ISPSLIB  DD DISP=SHR,DSN=ISP.SISPSENU
+                //ISPMLIB  DD DISP=SHR,DSN=ISP.SISPMENU
+                //ISPPROF DD DISP=NEW,UNIT=SYSDA,SPACE=(TRK,(15,15,5)),
+                //    DCB=(RECFM=FB,LRECL=80,BLKSIZE=3120)
+                //IZUSRVMP DD DISP=SHR,DSN=JIAHJ.REST.PARMLIB(IZUSRVMP)
+                //SYSOUT   DD SYSOUT=H
+                //CEEDUMP  DD SYSOUT=H
+                //SYSUDUMP DD SYSOUT=H
+                //
+            application/json:
+              schema:
+                type: string
+          headers:
+            X-IBM-Txid:
+              description: This header returns the transaction id that was assigned by z/OSMF to the request. It can be useful for diagnostic purposes to identify z/OSMF log records relating to a failed transaction. This txid will also be logged in the TSO address space. It should not be used for other purposes; its format can change; and it may or may not be present in future releases.
+              schema:
+                type: string
+        '304':
+          description: Status code 304 indicates unchanged content when a conditional get is performed (such as when using the If-None-Match header with an ETag from a previous response).
+          headers:
+            X-IBM-Txid:
+              description: This header returns the transaction id that was assigned by z/OSMF to the request. It can be useful for diagnostic purposes to identify z/OSMF log records relating to a failed transaction. This txid will also be logged in the TSO address space. It should not be used for other purposes; its format can change; and it may or may not be present in future releases.
+              schema:
+                type: string
+    put:
+      tags:
+      - Dataset APIs
+      summary: Write data to a z/OS data set member
+      description: You can use this operation to write to a member of an uncataloged PDS or PDSE.
+      operationId: PutWriteDataSet_VolserDatasetNameMemberName
+      parameters:
+      - name: volser
+        in: path
+        description: represents a volume serial. For an uncataloged data set, include this parameter to identify the volume to be searched for data sets or members that match the specified < data-set-name > or < member-name >. The length of the volume serial cannot exceed six characters. You cannot use wildcard characters for this parameter. Indirect volume serial are not supported.
+        required: true
+        schema:
+          type: string
+      - name: dataset-name
+        in: path
+        description: identifies the data set to which to write. This parameter is required and must consist of a fully qualified data set name. The length of the data set name that you specify on the request cannot exceed 44 characters.
+        required: true
+        schema:
+          type: string
+      - name: member-name
+        in: path
+        description: |
+          identifies the name of the PDS or PDSE member to which to write. Include this parameter for a PDS or PDSE member write request.
+
+          If the member does not exist, it is created. If the data set name identifies a base name of a Generation Data Group (GDG), then member may refer to relative data sets, for example: (0), (+1), (-1)
+        required: true
+        schema:
+          type: string
+      - name: If-Match
+        in: header
+        description: |
+          This header is optional; use it to specify the ETag to be used for correlating this request with a previous request on the same resource. If the resource has not changed since the ETag token was generated, the data is written to the target data set or member. Otherwise, if the resource has been modified, the request is failed with status code HTTP 412.
+
+          If you omit this header, the data is always written, regardless of whether the resource is changed.
+        required: false
+        schema:
+          type: string
+      - name: X-IBM-Data-Type
+        in: header
+        description: |
+          This header is optional; use it to indicate whether data conversion is to be performed on the request body.
+
+          - text: When set to text, data conversion is performed. The data transfer process converts each record from the charset specified on the "Content-Type" header of the request. If no charset is specified, the default is ISO8859-1. Each line of data, delimited by a Line Feed in the request charset, is converted to EBCDIC and written as a record to the data set or member. (The line feed character is removed from the data, and the data is padded with the space character to the end of the record if it is a fixed record size data set. For variable record size data sets, the record is written without padding.) If the record size of the data set is smaller than any line of text, an HTTP 400 is returned with a JSON error document indicating that not all data was written.
+
+          A value "text;fileEncoding=[codepage]" may be used to select an alternate EBCDIC target codepage.  The default is IBM-1047.
+
+          A value "text;crlf=true" can be used to control whether each input text line is terminated with a carriage return line feed(CRLF), rather than a line feed(LF), which is the default.
+
+          A value "text;wrap=true" can be used to support wrap the data when writing to a F or FB format data set to avoid truncation error.
+          - binary: When set to binary, no data conversion is performed. The data is written to the data set without respect to record boundaries. All records will be written at their maximum record length and for fixed length record data sets, the last record will be padded with nulls if required.
+          - record: When set to record, no data conversion is performed. Each logical record is preceded by the 4-byte big endian record length of the record that follows. This length does not include the prefix length. For example: a zero-length record would be 4 bytes of zeros with nothing following.
+
+          If you omit this header, the default is text; the request body is converted.
+        required: false
+        schema:
+          type: string
+          enum:
+          - text
+          - binary
+          - record
+      - name: X-IBM-Migrated-Recall
+        in: header
+        description: |
+          This header is optional; use it to specify how a migrated data set is handled. By default, a migrated data set is recalled synchronously. The following values may be specified too:
+
+          - wait: This is the default value. If the data set is migrated, wait for it to be recalled before processing the request.
+          - nowait: If the data set is migrated, request it to be recalled, but do not wait.
+          - error: If the data set is migrated, do not attempt to recall the data set.
+        required: false
+        schema:
+          type: string
+          enum:
+          - wait
+          - nowait
+          - error
+      - name: X-IBM-Obtain-ENQ
+        in: header
+        description: |
+          This header is optional; set it to one of the following values to request that a system ENQ be obtained and held after the completion of this request. If not specified, then no ENQs will be held after the completion of this request.
+
+          - EXCLU: a SYSDSN/Exclusive ENQ will be held on the data set
+          - SHRW: a SYSDSN/SHR ENQ will be held on the data set, and a SPFEDIT/EXCLU ENQ will be held on the data set, including the member name if this is a request for a PDS member.
+
+          A successful response will include an X-IBM-Session-Ref response header that can be added as a request header to subsequent requests to specify affinity to the TSO address space holding this ENQ.
+        required: false
+        schema:
+          type: string
+          enum:
+          - EXCLU
+          - SHRW
+      - name: X-IBM-Session-Ref
+        in: header
+        description: |
+          This header is optional; include it with the value returned from a previous X-IBM-Session-Ref response header to indicate that your request should be executed in the TSO address space that was previously reserved with a X-IBM-Obtain-ENQ request header. This address space will not be used for other requests and if not used at least once every 10 minutes it will be terminated.
+
+          The following URL request may be used to "ping" the reserved address space to keep it alive:
+
+          GET https://zosmf1.yourco.com/zosmf/restfiles/ping HTTP/1.1
+
+          X-IBM-Session-Ref: xxxxxx
+
+          The X-IBM-Obtain-ENQ and X-IBM-Session-Ref headers are mutually exclusive.
+        required: false
+        schema:
+          type: string
+      - name: X-IBM-Release-ENQ
+        in: header
+        description: |
+          This header is optional; it may be specified with a value "true" to request that the ENQ held by the associated TSO address space be released.
+
+          This header must be specified along with a valid X-IBM-Session-Ref header.
+        required: false
+        schema:
+          type: string
+      - $ref: '#/components/parameters/IBMAsyncThreshold'
+      - $ref: '#/components/parameters/IBMResponseTimeout'
+      - $ref: '#/components/parameters/IBMTargetSystem'
+      - $ref: '#/components/parameters/IBMSessionLimitWait'
+      - $ref: '#/components/parameters/IBMRequestAccountNumber'
+      - $ref: '#/components/parameters/IBMRequestProcedure'
+      - $ref: '#/components/parameters/IBMRequestRegionSize'
+      - name: X-IBM-Dsname-Encoding
+        in: header
+        description: |
+          This header is optional. Use it to indicate your data set and member name codepage. There is one restriction: the data set or member name character's UTF-8 code can be converted to a valid IBM-1047 character.
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          text/plain:
+            schema:
+              type: string
+        description: The data to write to the target data set. The data is interpreted according to the content-type as one of binary, text, record or 'diff -e' format according a combination of the "Content-Type" and the value of the X-IBM-Data-Type custom header, if present.
+        required: true
+      responses:
+        '201':
+          description: Status code 201 indicates success if a new PDS member was created.
+          headers:
+            X-IBM-Txid:
+              description: This header returns the transaction id that was assigned by z/OSMF to the request. It can be useful for diagnostic purposes to identify z/OSMF log records relating to a failed transaction. This txid will also be logged in the TSO address space. It should not be used for other purposes; its format can change; and it may or may not be present in future releases.
+              schema:
+                type: string
+        '204':
+          description: On completion, the service returns an HTTP response, which includes a status code indicating whether your request completed. Status code 204 indicates success.
+          headers:
+            X-IBM-Txid:
+              description: This header returns the transaction id that was assigned by z/OSMF to the request. It can be useful for diagnostic purposes to identify z/OSMF log records relating to a failed transaction. This txid will also be logged in the TSO address space. It should not be used for other purposes; its format can change; and it may or may not be present in future releases.
+              schema:
+                type: string
+        '412':
+          description: Status code 412 indicates that the document does not match the supplied ETag token on the If-Match header as described above.
+          headers:
+            X-IBM-Txid:
+              description: This header returns the transaction id that was assigned by z/OSMF to the request. It can be useful for diagnostic purposes to identify z/OSMF log records relating to a failed transaction. This txid will also be logged in the TSO address space. It should not be used for other purposes; its format can change; and it may or may not be present in future releases.
+              schema:
+                type: string
+    delete:
+      tags:
+      - Dataset APIs
+      summary: Delete a partitioned data set member
+      description: You can use this operation to delete a member of an uncataloged PDS or PDSE.
+      operationId: DeletePartitionedDataSet_Volser
+      parameters:
+      - name: volser
+        in: path
+        description: is where the data set resides, when the data set is uncataloged.
+        required: true
+        schema:
+          type: string
+      - name: dataset-name
+        in: path
+        description: is the name of a z/OS data set that contains a member you are going to delete.
+        required: true
+        schema:
+          type: string
+      - name: member-name
+        in: path
+        description: is the name of the partitioned data set member, that you are going to delete.
+        required: true
+        schema:
+          type: string
+      - $ref: '#/components/parameters/IBMAsyncThreshold'
+      - $ref: '#/components/parameters/IBMResponseTimeout'
+      - $ref: '#/components/parameters/IBMTargetSystem'
+      - $ref: '#/components/parameters/IBMSessionLimitWait'
+      - $ref: '#/components/parameters/IBMRequestAccountNumber'
+      - $ref: '#/components/parameters/IBMRequestProcedure'
+      - $ref: '#/components/parameters/IBMRequestRegionSize'
+      - name: X-IBM-Dsname-Encoding
+        in: header
+        description: |
+          This header is optional. Use it to indicate your data set and member name codepage. There is one restriction: the data set or member name character's UTF-8 code can be converted to a valid IBM-1047 character.
+        required: false
+        schema:
+          type: string
+      responses:
+        '204':
+          description: If the request is successfully executed, status code 204 indicates success and no content is returned.
+          headers:
+            X-IBM-Txid:
+              description: This header returns the transaction id that was assigned by z/OSMF to the request. It can be useful for diagnostic purposes to identify z/OSMF log records relating to a failed transaction. This txid will also be logged in the TSO address space. It should not be used for other purposes; its format can change; and it may or may not be present in future releases.
+              schema:
+                type: string
+  /zosmf/restfiles/ds/{dataset-name}:
+    parameters:
+    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
+    get:
+      tags:
+      - Dataset APIs
+      summary: Retrieve the contents of a z/OS data set
+      description: You can use this operation to retrieve data from a sequential data set.
+      operationId: GetReadDataSet_DatasetName
+      parameters:
+      - name: dataset-name
+        in: path
+        description: identifies the data set to be read. This parameter is required and must consist of a fully qualified data set name. The length of the data set name that you specify on the request cannot exceed 44 characters.
+        required: true
+        schema:
+          type: string
+      - name: search
+        in: query
+        description: |
+          The data set is searched for the first record that contains the string, without respect to case (by default).
+
+          Optionally, insensitive=false may be specified for case sensitive matching.
+
+          This parameter may not be specified with the research= parameter.
+        required: false
+        schema:
+          type: string
+      - name: research
+        in: query
+        description: |
+          The data set is searched for the first record that matches the given extended regular expression.
+
+          This parameter may not be specified with the search= parameter.
+
+          Implementation note: the regcomp() C Library function with the REG_EXTENDED flag is used.
+        required: false
+        schema:
+          type: string
+      - name: insensitive
+        in: query
+        description: The default is 'true'. When 'true', searches (search and research) are case insensitive. For case sensitive searches, specify 'false'.
+        required: false
+        schema:
+          type: boolean
+      - name: maxreturnsize
+        in: query
+        description: |
+          This parameter may be specified only with search= or research=.
+          The value given is the maximum number of records to return.
+          The default, if not specified, is 100.
+        required: false
+        schema:
+          type: integer
+      - name: If-None-Match
+        in: header
+        description: This header is optional; use it to specify the ETag token to be used to correlate this request with a previous request. If the data on the z/OS host has not changed since the ETag token was generated, z/OSMF returns a status of HTTP 304 Not Modified. For the initial request to the resource, you can omit this header.
+        required: false
+        schema:
+          type: string
+      - name: X-IBM-Data-Type
+        in: header
+        description: |
+          This header is optional; use it to indicate whether data conversion is to be performed on the returned data, as follows:
+
+          When set to text, data conversion is performed. The data transfer process converts each record from EBCDIC to the charset specified on the "Content-Type" header of the request. If no charset is specified, the default is ISO8859-1. A newline (NL) character from the response charset is inserted between logical records. For data sets with fixed-length records, trailing blanks are removed.
+
+          When set to binary, no data conversion is performed. The data transfer process returns each record as-is, without translation. No delimiters are added between records. The response Content-Type is "application/octet-stream".
+
+          When set to record, no data conversion is performed. Each logical record is preceded by the 4-byte big endian record length of the record that follows. This length does not include the prefix length. For example: a zero-length record is 4 bytes of zeros with nothing following.
+
+          If you omit this header, the default is text; the response is converted.
+        required: false
+        schema:
+          type: string
+      - name: X-IBM-Return-Etag
+        in: header
+        description: |
+          This header is optional; set it to 'true' to force the response to include an "Etag" header, regardless of the size of the response data. If this header is not present or set to something other than 'true', then the default is to only send an Etag in the response for data sets smaller than a system determined length, which is at least 8MB. If X-IBM-Record-Range is present, then this header may not be specified with the value "true" and an Etag will never be returned.
+
+          If this header is enabled for very large data sets, then performance is impacted since the data set must be read twice by the system.
+        required: false
+        schema:
+          type: string
+      - name: X-IBM-Return-FilePos
+        in: header
+        description: |
+          This header is optional; set it to 'true' to force the response to include an "X-IBM-FilePos" header. If this header is not present or set to something other than 'true', then the default is to not send an X-IBM-FilePos in the response. This header may only be specified with the value "true" when the X-IBM-Record-Range is present.
+        required: false
+        schema:
+          type: string
+      - name: X-IBM-Migrated-Recall
+        in: header
+        description: |
+          This header is optional; use it to specify how a migrated data set is handled. By default, a migrated data set is recalled synchronously. The following values may be specified too:
+
+          - wait: This is the default value. If the data set is migrated, wait for it to be recalled before processing the request.
+          - nowait: If the data set is migrated, request it to be recalled, but do not wait.
+          - error: If the data set is migrated, do not attempt to recall the data set.
+        required: false
+        schema:
+          type: string
+          enum:
+          - wait
+          - nowait
+          - error
+      - name: X-IBM-Record-Range
+        in: header
+        description: |
+          Use this header to retrieve a range of records from a data set. You can specify this range using any of the following formats:
+          - SSS-EEE: Where SSS identifies the start record and EEE identifies the end record to be retrieved. Both values are relative offsets (0-based).
+          When EEE is set to 0, records through the end of the data set are retrieved.
+          When SSS is omitted (i.e. -EEE), the final EEE records of the data set are retrieved.
+          - SSS,NNN: Where SSS identifies the start record and NNN identifies the number of records to be retrieved.
+          NNN must be greater than zero.
+
+          - FILEPOS,NNN,filepos: Where FILEPOS indicates the start location is specified by the supplied filepos value.
+          NNN identifies the number of records to be retrieved. If NNN is set to 0, records through the end of the spool file are retrieved.
+          filepos is the data set position information returned by the X-IBM-FilePos response header from a prior Retrieve request.
+          When this format is used, an X-IBM-FilePos response header will be returned. If the end of file has been reached, the X-IBM-FilePos header value will be "eof".
+
+            Usage notes:
+          - The FILEPOS format may not be used if a request header X-IBM-Data-Type specifies any option except 'text'.
+          - The FILEPOS format may not be used with the search and research query parameters.
+          - If the data set has been modified after the specified filepos value was returned on the X-IBM-FilePos response header from a prior request, then the retrieve results are unpredictable. To ensure the data set is not modified between retrieve requests, consider specifying the X-IBM-Obtain-ENQ and X-IBM-Session-Ref request headers.
+
+          Usage notes:
+
+          If X-IBM-Record-Range is specified, then an ETag header will not be returned and the If-None-Match request header is ignored.
+
+          If X-IBM-Record-Range header is present on the request, then header X-IBM-Return-Etag=true may not be specified.
+
+          If no records are found in the range specified, an exception is returned.
+        required: false
+        schema:
+          type: string
+      - name: X-IBM-Obtain-ENQ
+        in: header
+        description: |
+          This header is optional; set it to one of the following values to request that a system ENQ be obtained and held after the completion of this request. If not specified, then no ENQs will be held after the completion of this request.
+
+          - EXCLU: a SYSDSN/Exclusive ENQ will be held on the data set
+          - SHRW: a SYSDSN/SHR ENQ will be held on the data set, and a SPFEDIT/EXCLU ENQ will be held on the data set, including the member name if this is a request for a PDS member.
+
+          A successful response will include an X-IBM-Session-Ref response header that can be added as a request header to subsequent requests to specify affinity to the TSO address space holding this ENQ.
+        required: false
+        schema:
+          type: string
+          enum:
+          - EXCLU
+          - SHRW
+      - name: X-IBM-Session-Ref
+        in: header
+        description: |
+          This header is optional; include it with the value returned from a previous X-IBM-Session-Ref response header to indicate that your request should be executed in the TSO address space that was previously reserved with a X-IBM-Obtain-ENQ request header. This address space will not be used for other requests and if not used at least once every 10 minutes it will be terminated.
+
+          The following URL request may be used to "ping" the reserved address space to keep it alive:
+
+          GET https://zosmf1.yourco.com/zosmf/restfiles/ping HTTP/1.1
+
+          X-IBM-Session-Ref: xxxxxx
+
+          The X-IBM-Obtain-ENQ and X-IBM-Session-Ref headers are mutually exclusive.
+        required: false
+        schema:
+          type: string
+      - name: X-IBM-Release-ENQ
+        in: header
+        description: |
+          This header is optional; it may be specified with a value ''true'' to request that the ENQ held by the associated TSO address space be released.
+
+          This header must be specified along with a valid X-IBM-Session-Ref header.
+        required: false
+        schema:
+          type: string
+      - $ref: '#/components/parameters/IBMAsyncThreshold'
+      - $ref: '#/components/parameters/IBMResponseTimeout'
+      - $ref: '#/components/parameters/IBMTargetSystem'
+      - $ref: '#/components/parameters/IBMSessionLimitWait'
+      - $ref: '#/components/parameters/IBMRequestAccountNumber'
+      - $ref: '#/components/parameters/IBMRequestProcedure'
+      - $ref: '#/components/parameters/IBMRequestRegionSize'
+      - $ref: '#/components/parameters/AcceptEncoding'
+      - name: X-IBM-Dsname-Encoding
+        in: header
+        description: |
+          This header is optional. Use it to indicate your data set and member name codepage. There is one restriction: the data set or member name character's UTF-8 code can be converted to a valid IBM-1047 character.
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: |
+            On completion, the service returns an HTTP response, which includes a status code indicating whether your request completed. Status code 200 indicates success.
+
+            For a successful request, the HTTP response contains the following:
+
+            - Status code indicating that the request completed (status code 200)
+            - ETag that you can use on subsequent requests to test for changes to the resource
+            - Content-Length response header that specifies the amount of data that was returned (in bytes)
+            - A response body that contains the resource in plain text.
+          content:
+            text/plain:
+              schema:
+                type: string
+              example: |
+                //JH2FPROC EXEC PGM=IKJEFT01,DYNAMNBR=200
+                //****************************************************************/
+                //* TSO LOGON PROC FOR Z/OS DATA SET AND FILE REST INTERFACE  */
+                //*                             */
+                //* PROPRIETARY STATEMENT:                   */
+                //*                             */
+                //*     LICENSED MATERIALS - PROPERTY OF IBM        */
+                //*     5610-A01                      */
+                //*     COPYRIGHT IBM CORP. 2014            */
+                //*     STATUS = HSMA210                  */
+                //****************************************************************/
+                //CEEOPTS  DD *
+                DYNDUMP(*USERID.PRIVATE)
+                //SYSEXEC  DDDISP=SHR,DSN=ISP.SISPEXEC
+                //    DD DISP=SHR,DSN=SYS1.SBPXEXEC
+                //SYSPROC  DD DISP=SHR,DSN=ISP.SISPCLIB
+                //    DD DISP=SHR,DSN=SYS1.SBPXEXEC
+                //ISPLLIB  DD DISP=SHR,DSN=JIAHJ.REST.LMOD
+                //ISPPLIB  DD DISP=SHR,DSN=ISP.SISPPENU
+                //ISPTLIB  DD RECFM=FB,LRECL=80,SPACE=(TRK,(1,0,1))
+                //    DD DISP=SHR,DSN=ISP.SISPTENU
+                //ISPSLIB  DD DISP=SHR,DSN=ISP.SISPSENU
+                //ISPMLIB  DD DISP=SHR,DSN=ISP.SISPMENU
+                //ISPPROF DD DISP=NEW,UNIT=SYSDA,SPACE=(TRK,(15,15,5)),
+                //    DCB=(RECFM=FB,LRECL=80,BLKSIZE=3120)
+                //IZUSRVMP DD DISP=SHR,DSN=JIAHJ.REST.PARMLIB(IZUSRVMP)
+                //SYSOUT   DD SYSOUT=H
+                //CEEDUMP  DD SYSOUT=H
+                //SYSUDUMP DD SYSOUT=H
+                //
+          headers:
+            X-IBM-Txid:
+              description: This header returns the transaction id that was assigned by z/OSMF to the request. It can be useful for diagnostic purposes to identify z/OSMF log records relating to a failed transaction. This txid will also be logged in the TSO address space. It should not be used for other purposes; its format can change; and it may or may not be present in future releases.
+              schema:
+                type: string
+        '304':
+          description: Status code 304 indicates unchanged content when a conditional get is performed (such as when using the If-None-Match header with an ETag from a previous response).
+          headers:
+            X-IBM-Txid:
+              description: This header returns the transaction id that was assigned by z/OSMF to the request. It can be useful for diagnostic purposes to identify z/OSMF log records relating to a failed transaction. This txid will also be logged in the TSO address space. It should not be used for other purposes; its format can change; and it may or may not be present in future releases.
+              schema:
+                type: string
+    post:
+      tags:
+      - Dataset APIs
+      summary: Create a sequential and partitioned data set
+      description: You can use this operation to create sequential and partitioned data sets on a z/OS system.
+      operationId: CreateDataSet
+      parameters:
+      - name: dataset-name
+        in: path
+        description: is the name of a z/OS data set that you are going to create.
+        required: true
+        schema:
+          type: string
+      - $ref: '#/components/parameters/IBMAsyncThreshold'
+      - $ref: '#/components/parameters/IBMResponseTimeout'
+      - $ref: '#/components/parameters/IBMTargetSystem'
+      - $ref: '#/components/parameters/IBMSessionLimitWait'
+      - $ref: '#/components/parameters/IBMRequestAccountNumber'
+      - $ref: '#/components/parameters/IBMRequestProcedure'
+      - $ref: '#/components/parameters/IBMRequestRegionSize'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                volser:
+                  type: string
+                  description: Volume.
+                unit:
+                  type: string
+                  description: Device type.
+                dsorg:
+                  type: string
+                  description: Data set organization.
+                alcunit:
+                  type: string
+                  description: Unit of space allocation.
+                primary:
+                  type: integer
+                  description: Primary space allocation.
+                secondary:
+                  type: integer
+                  description: Secondary space allocation.
+                dirblk:
+                  type: integer
+                  description: Number of directory blocks.
+                avgblk:
+                  type: integer
+                  description: Average block.
+                recfm:
+                  type: string
+                  description: Record format.
+                blksize:
+                  type: integer
+                  description: Block size.
+                lrecl:
+                  type: integer
+                  description: Record length.
+                storclass:
+                  type: string
+                  description: Storage class.
+                mgntclass:
+                  type: string
+                  description: Management class.
+                dataclass:
+                  type: string
+                  description: Data class.
+                dsntype:
+                  type: string
+                  description: Dataset type.
+              title: '   '
+              example:
+                volser: zmf046
+                unit: '3390'
+                dsorg: PS
+                alcunit: TRK
+                primary: 10
+                secondary: 5
+                avgblk: 500
+                recfm: FB
+                blksize: 400
+                lrecl: 80
+        description: The request body to create a sequential and partitioned data set is shown in Request body to create a sequential and partitioned data set.
+        required: true
+      responses:
+        '201':
+          description: For a successful creating request, 201 Created with no content will be returned.
+          headers:
+            X-IBM-Txid:
+              description: This header returns the transaction id that was assigned by z/OSMF to the request. It can be useful for diagnostic purposes to identify z/OSMF log records relating to a failed transaction. This txid will also be logged in the TSO address space. It should not be used for other purposes; its format can change; and it may or may not be present in future releases.
+              schema:
+                type: string
+    put:
+      tags:
+      - Dataset APIs
+      summary: Write data to a z/OS data set
+      description: You can use this operation to write data to an existing sequential data set.
+      operationId: PutWriteDataSet_DatasetName
+      parameters:
+      - name: dataset-name
+        in: path
+        description: identifies the data set to which to write. This parameter is required and must consist of a fully qualified data set name. The length of the data set name that you specify on the request cannot exceed 44 characters.
+        required: true
+        schema:
+          type: string
+      - name: If-Match
+        in: header
+        description: |
+          This header is optional; use it to specify the ETag to be used for correlating this request with a previous request on the same resource. If the resource has not changed since the ETag token was generated, the data is written to the target data set or member. Otherwise, if the resource has been modified, the request is failed with status code HTTP 412.
+
+          If you omit this header, the data is always written, regardless of whether the resource is changed.
+        required: false
+        schema:
+          type: string
+      - name: X-IBM-Data-Type
+        in: header
+        description: |
+          This header is optional; use it to indicate whether data conversion is to be performed on the request body.
+
+          - text: When set to text, data conversion is performed. The data transfer process converts each record from the charset specified on the "Content-Type" header of the request. If no charset is specified, the default is ISO8859-1. Each line of data, delimited by a Line Feed in the request charset, is converted to EBCDIC and written as a record to the data set or member. (The line feed character is removed from the data, and the data is padded with the space character to the end of the record if it is a fixed record size data set. For variable record size data sets, the record is written without padding.) If the record size of the data set is smaller than any line of text, an HTTP 400 is returned with a JSON error document indicating that not all data was written.
+
+          A value "text;fileEncoding=[codepage]" may be used to select an alternate EBCDIC target codepage.  The default is IBM-1047.
+
+          A value "text;crlf=true" can be used to control whether each input text line is terminated with a carriage return line feed(CRLF), rather than a line feed(LF), which is the default.
+
+          A value "text;wrap=true" can be used to support wrap the data when writing to a F or FB format data set to avoid truncation error.
+          - binary: When set to binary, no data conversion is performed. The data is written to the data set without respect to record boundaries. All records will be written at their maximum record length and for fixed length record data sets, the last record will be padded with nulls if required.
+          - record: When set to record, no data conversion is performed. Each logical record is preceded by the 4-byte big endian record length of the record that follows. This length does not include the prefix length. For example: a zero-length record would be 4 bytes of zeros with nothing following.
+
+          If you omit this header, the default is text; the request body is converted.
+        required: false
+        schema:
+          type: string
+          enum:
+          - text
+          - binary
+          - record
+      - name: X-IBM-Migrated-Recall
+        in: header
+        description: |
+          This header is optional; use it to specify how a migrated data set is handled. By default, a migrated data set is recalled synchronously. The following values may be specified too:
+
+          - wait: This is the default value. If the data set is migrated, wait for it to be recalled before processing the request.
+          - nowait: If the data set is migrated, request it to be recalled, but do not wait.
+          - error: If the data set is migrated, do not attempt to recall the data set.
+        required: false
+        schema:
+          type: string
+          enum:
+          - wait
+          - nowait
+          - error
+      - name: X-IBM-Obtain-ENQ
+        in: header
+        description: |
+          This header is optional; set it to one of the following values to request that a system ENQ be obtained and held after the completion of this request. If not specified, then no ENQs will be held after the completion of this request.
+
+          - EXCLU: a SYSDSN/Exclusive ENQ will be held on the data set
+          - SHRW: a SYSDSN/SHR ENQ will be held on the data set, and a SPFEDIT/EXCLU ENQ will be held on the data set, including the member name if this is a request for a PDS member.
+
+          A successful response will include an X-IBM-Session-Ref response header that can be added as a request header to subsequent requests to specify affinity to the TSO address space holding this ENQ.
+        required: false
+        schema:
+          type: string
+          enum:
+          - EXCLU
+          - SHRW
+      - name: X-IBM-Session-Ref
+        in: header
+        description: |
+          This header is optional; include it with the value returned from a previous X-IBM-Session-Ref response header to indicate that your request should be executed in the TSO address space that was previously reserved with a X-IBM-Obtain-ENQ request header. This address space will not be used for other requests and if not used at least once every 10 minutes it will be terminated.
+
+          The following URL request may be used to "ping" the reserved address space to keep it alive:
+
+          GET https://zosmf1.yourco.com/zosmf/restfiles/ping HTTP/1.1
+
+          X-IBM-Session-Ref: xxxxxx
+
+          The X-IBM-Obtain-ENQ and X-IBM-Session-Ref headers are mutually exclusive.
+        required: false
+        schema:
+          type: string
+      - name: X-IBM-Release-ENQ
+        in: header
+        description: |
+          This header is optional; it may be specified with a value "true" to request that the ENQ held by the associated TSO address space be released.
+
+          This header must be specified along with a valid X-IBM-Session-Ref header.
+        required: false
+        schema:
+          type: string
+      - $ref: '#/components/parameters/IBMAsyncThreshold'
+      - $ref: '#/components/parameters/IBMResponseTimeout'
+      - $ref: '#/components/parameters/IBMTargetSystem'
+      - $ref: '#/components/parameters/IBMSessionLimitWait'
+      - $ref: '#/components/parameters/IBMRequestAccountNumber'
+      - $ref: '#/components/parameters/IBMRequestProcedure'
+      - $ref: '#/components/parameters/IBMRequestRegionSize'
+      - name: X-IBM-Dsname-Encoding
+        in: header
+        description: |
+          This header is optional. Use it to indicate your data set and member name codepage. There is one restriction: the data set or member name character's UTF-8 code can be converted to a valid IBM-1047 character.
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          text/plain:
+            schema:
+              type: string
+        description: The data to write to the target data set. The data is interpreted according to the content-type as one of binary, text, record or 'diff -e' format according a combination of the "Content-Type" and the value of the X-IBM-Data-Type custom header, if present.
+        required: true
+      responses:
+        '201':
+          description: Status code 201 indicates success if a new PDS member was created.
+          headers:
+            X-IBM-Txid:
+              description: This header returns the transaction id that was assigned by z/OSMF to the request. It can be useful for diagnostic purposes to identify z/OSMF log records relating to a failed transaction. This txid will also be logged in the TSO address space. It should not be used for other purposes; its format can change; and it may or may not be present in future releases.
+              schema:
+                type: string
+        '204':
+          description: On completion, the service returns an HTTP response, which includes a status code indicating whether your request completed. Status code 204 indicates success.
+          headers:
+            X-IBM-Txid:
+              description: This header returns the transaction id that was assigned by z/OSMF to the request. It can be useful for diagnostic purposes to identify z/OSMF log records relating to a failed transaction. This txid will also be logged in the TSO address space. It should not be used for other purposes; its format can change; and it may or may not be present in future releases.
+              schema:
+                type: string
+        '412':
+          description: Status code 412 indicates that the document does not match the supplied ETag token on the If-Match header as described above.
+          headers:
+            X-IBM-Txid:
+              description: This header returns the transaction id that was assigned by z/OSMF to the request. It can be useful for diagnostic purposes to identify z/OSMF log records relating to a failed transaction. This txid will also be logged in the TSO address space. It should not be used for other purposes; its format can change; and it may or may not be present in future releases.
+              schema:
+                type: string
+    delete:
+      tags:
+      - Dataset APIs
+      summary: Delete a sequential or partitioned data set
+      description: You can use this operation to delete sequential and partitioned data sets on a z/OS system.
+      operationId: DeleteDataSet
+      parameters:
+      - name: dataset-name
+        in: path
+        description: is the name of a z/OS data set, that you are going to delete.
+        required: true
+        schema:
+          type: string
+      - $ref: '#/components/parameters/IBMAsyncThreshold'
+      - $ref: '#/components/parameters/IBMResponseTimeout'
+      - $ref: '#/components/parameters/IBMTargetSystem'
+      - $ref: '#/components/parameters/IBMSessionLimitWait'
+      - $ref: '#/components/parameters/IBMRequestAccountNumber'
+      - $ref: '#/components/parameters/IBMRequestProcedure'
+      - $ref: '#/components/parameters/IBMRequestRegionSize'
+      - name: X-IBM-Dsname-Encoding
+        in: header
+        description: |
+          This header is optional. Use it to indicate your data set and member name codepage. There is one restriction: the data set or member name character's UTF-8 code can be converted to a valid IBM-1047 character.
+        required: false
+        schema:
+          type: string
+      responses:
+        '204':
+          description: If the request is successfully executed, status code 204 indicates success and no content is returned.
+          headers:
+            X-IBM-Txid:
+              description: This header returns the transaction id that was assigned by z/OSMF to the request. It can be useful for diagnostic purposes to identify z/OSMF log records relating to a failed transaction. This txid will also be logged in the TSO address space. It should not be used for other purposes; its format can change; and it may or may not be present in future releases.
+              schema:
+                type: string
+  /zosmf/restfiles/ds/{dataset-name}({member-name}):
+    parameters:
+    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
+    get:
+      tags:
+      - Dataset APIs
+      summary: Retrieve the contents of a z/OS data set member
+      description: You can use this operation to retrieve data from a member of a PDS or PDSE.
+      operationId: GetReadDataSet_DatasetNameMemberName
+      parameters:
+      - name: dataset-name
+        in: path
+        description: identifies the data set to be read. This parameter is required and must consist of a fully qualified data set name. The length of the data set name that you specify on the request cannot exceed 44 characters.
+        required: true
+        schema:
+          type: string
+      - name: member-name
+        in: path
+        description: identifies the name of the PDS or PDSE member to be read. Include this parameter for a member read request.
+        required: true
+        schema:
+          type: string
+      - name: search
+        in: query
+        description: |
+          The data set is searched for the first record that contains the string, without respect to case (by default).
+
+          Optionally, insensitive=false may be specified for case sensitive matching.
+
+          This parameter may not be specified with the research= parameter.
+        required: false
+        schema:
+          type: string
+      - name: research
+        in: query
+        description: |
+          The data set is searched for the first record that matches the given extended regular expression.
+
+          This parameter may not be specified with the search= parameter.
+
+          Implementation note: the regcomp() C Library function with the REG_EXTENDED flag is used.
+        required: false
+        schema:
+          type: string
+      - name: insensitive
+        in: query
+        description: The default is 'true'. When 'true', searches (search and research) are case insensitive. For case sensitive searches, specify 'false'.
+        required: false
+        schema:
+          type: boolean
+      - name: maxreturnsize
+        in: query
+        description: |
+          This parameter may be specified only with search= or research=.
+          The value given is the maximum number of records to return.
+          The default, if not specified, is 100.
+        required: false
+        schema:
+          type: integer
+      - name: If-None-Match
+        in: header
+        description: This header is optional; use it to specify the ETag token to be used to correlate this request with a previous request. If the data on the z/OS host has not changed since the ETag token was generated, z/OSMF returns a status of HTTP 304 Not Modified. For the initial request to the resource, you can omit this header.
+        required: false
+        schema:
+          type: string
+      - name: X-IBM-Data-Type
+        in: header
+        description: |
+          This header is optional; use it to indicate whether data conversion is to be performed on the returned data, as follows:
+
+          When set to text, data conversion is performed. The data transfer process converts each record from EBCDIC to the charset specified on the "Content-Type" header of the request. If no charset is specified, the default is ISO8859-1. A newline (NL) character from the response charset is inserted between logical records. For data sets with fixed-length records, trailing blanks are removed.
+
+          A value "text;fileEncoding=[codepage]" may be used to select an alternate EBCDIC codepage.  The default is IBM-1047.
+
+          Note: an alternate file encoding may not be specified with the "research" query parameter.
+
+          When set to binary, no data conversion is performed. The data transfer process returns each record as-is, without translation. No delimiters are added between records. The response Content-Type is "application/octet-stream".
+
+          When set to record, no data conversion is performed. Each logical record is preceded by the 4-byte big endian record length of the record that follows. This length does not include the prefix length. For example: a zero-length record is 4 bytes of zeros with nothing following.
+
+          If you omit this header, the default is text; the response is converted.
+        required: false
+        schema:
+          type: string
+      - name: X-IBM-Return-Etag
+        in: header
+        description: |
+          This header is optional; set it to 'true' to force the response to include an "Etag" header, regardless of the size of the response data. If this header is not present or set to something other than 'true', then the default is to only send an Etag in the response for data sets smaller than a system determined length, which is at least 8MB. If X-IBM-Record-Range is present, then this header may not be specified with the value "true" and an Etag will never be returned.
+
+          If this header is enabled for very large data sets, then performance is impacted since the data set must be read twice by the system.
+        required: false
+        schema:
+          type: string
+      - name: X-IBM-Return-FilePos
+        in: header
+        description: |
+          This header is optional; set it to 'true' to force the response to include an "X-IBM-FilePos" header. If this header is not present or set to something other than 'true', then the default is to not send an X-IBM-FilePos in the response. This header may only be specified with the value "true" when the X-IBM-Record-Range is present.
+        required: false
+        schema:
+          type: string
+      - name: X-IBM-Migrated-Recall
+        in: header
+        description: |
+          This header is optional; use it to specify how a migrated data set is handled. By default, a migrated data set is recalled synchronously. The following values may be specified too:
+
+          - wait: This is the default value. If the data set is migrated, wait for it to be recalled before processing the request.
+          - nowait: If the data set is migrated, request it to be recalled, but do not wait.
+          - error: If the data set is migrated, do not attempt to recall the data set.
+        required: false
+        schema:
+          type: string
+          enum:
+          - wait
+          - nowait
+          - error
+      - name: X-IBM-Record-Range
+        in: header
+        description: |
+          Use this header to retrieve a range of records from a data set. You can specify this range using any of the following formats:
+          - SSS-EEE: Where SSS identifies the start record and EEE identifies the end record to be retrieved. Both values are relative offsets (0-based).
+          When EEE is set to 0, records through the end of the data set are retrieved.
+          When SSS is omitted (i.e. -EEE), the final EEE records of the data set are retrieved.
+          - SSS,NNN: Where SSS identifies the start record and NNN identifies the number of records to be retrieved.
+          NNN must be greater than zero.
+
+          - FILEPOS,NNN,filepos: Where FILEPOS indicates the start location is specified by the supplied filepos value.
+          NNN identifies the number of records to be retrieved. If NNN is set to 0, records through the end of the spool file are retrieved.
+          filepos is the data set position information returned by the X-IBM-FilePos response header from a prior Retrieve request.
+          When this format is used, an X-IBM-FilePos response header will be returned. If the end of file has been reached, the X-IBM-FilePos header value will be "eof".
+
+            Usage notes:
+          - The FILEPOS format may not be used if a request header X-IBM-Data-Type specifies any option except 'text'.
+          - The FILEPOS format may not be used with the search and research query parameters.
+          - If the data set has been modified after the specified filepos value was returned on the X-IBM-FilePos response header from a prior request, then the retrieve results are unpredictable. To ensure the data set is not modified between retrieve requests, consider specifying the X-IBM-Obtain-ENQ and X-IBM-Session-Ref request headers.
+
+          Usage notes:
+
+          If X-IBM-Record-Range is specified, then an ETag header will not be returned and the If-None-Match request header is ignored.
+
+          If X-IBM-Record-Range header is present on the request, then header X-IBM-Return-Etag=true may not be specified.
+
+          If no records are found in the range specified, an exception is returned.
+        required: false
+        schema:
+          type: string
+      - name: X-IBM-Obtain-ENQ
+        in: header
+        description: |
+          This header is optional; set it to one of the following values to request that a system ENQ be obtained and held after the completion of this request. If not specified, then no ENQs will be held after the completion of this request.
+
+          - EXCLU: a SYSDSN/Exclusive ENQ will be held on the data set
+          - SHRW: a SYSDSN/SHR ENQ will be held on the data set, and a SPFEDIT/EXCLU ENQ will be held on the data set, including the member name if this is a request for a PDS member.
+
+          A successful response will include an X-IBM-Session-Ref response header that can be added as a request header to subsequent requests to specify affinity to the TSO address space holding this ENQ.
+        required: false
+        schema:
+          type: string
+          enum:
+          - EXCLU
+          - SHRW
+      - name: X-IBM-Session-Ref
+        in: header
+        description: |
+          This header is optional; include it with the value returned from a previous X-IBM-Session-Ref response header to indicate that your request should be executed in the TSO address space that was previously reserved with a X-IBM-Obtain-ENQ request header. This address space will not be used for other requests and if not used at least once every 10 minutes it will be terminated.
+
+          The following URL request may be used to "ping" the reserved address space to keep it alive:
+
+          GET https://zosmf1.yourco.com/zosmf/restfiles/ping HTTP/1.1
+
+          X-IBM-Session-Ref: xxxxxx
+
+          The X-IBM-Obtain-ENQ and X-IBM-Session-Ref headers are mutually exclusive.
+        required: false
+        schema:
+          type: string
+      - name: X-IBM-Release-ENQ
+        in: header
+        description: |
+          This header is optional; it may be specified with a value ''true'' to request that the ENQ held by the associated TSO address space be released.
+
+          This header must be specified along with a valid X-IBM-Session-Ref header.
+        required: false
+        schema:
+          type: string
+      - $ref: '#/components/parameters/IBMAsyncThreshold'
+      - $ref: '#/components/parameters/IBMResponseTimeout'
+      - $ref: '#/components/parameters/IBMTargetSystem'
+      - $ref: '#/components/parameters/IBMSessionLimitWait'
+      - $ref: '#/components/parameters/IBMRequestAccountNumber'
+      - $ref: '#/components/parameters/IBMRequestProcedure'
+      - $ref: '#/components/parameters/IBMRequestRegionSize'
+      - name: X-IBM-Dsname-Encoding
+        in: header
+        description: |
+          This header is optional. Use it to indicate your data set and member name codepage. There is one restriction: the data set or member name character's UTF-8 code can be converted to a valid IBM-1047 character.
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: |
+            On completion, the service returns an HTTP response, which includes a status code indicating whether your request completed. Status code 200 indicates success.
+
+            For a successful request, the HTTP response contains the following:
+
+            - Status code indicating that the request completed (status code 200)
+            - ETag that you can use on subsequent requests to test for changes to the resource
+            - Content-Length response header that specifies the amount of data that was returned (in bytes)
+            - A response body that contains the resource in plain text.
+          content:
+            text/plain:
+              schema:
+                type: string
+              example: |
+                //JH2FPROC EXEC PGM=IKJEFT01,DYNAMNBR=200
+                //****************************************************************/
+                //* TSO LOGON PROC FOR Z/OS DATA SET AND FILE REST INTERFACE  */
+                //*                             */
+                //* PROPRIETARY STATEMENT:                   */
+                //*                             */
+                //*     LICENSED MATERIALS - PROPERTY OF IBM        */
+                //*     5610-A01                      */
+                //*     COPYRIGHT IBM CORP. 2014            */
+                //*     STATUS = HSMA210                  */
+                //****************************************************************/
+                //CEEOPTS  DD *
+                DYNDUMP(*USERID.PRIVATE)
+                //SYSEXEC  DDDISP=SHR,DSN=ISP.SISPEXEC
+                //    DD DISP=SHR,DSN=SYS1.SBPXEXEC
+                //SYSPROC  DD DISP=SHR,DSN=ISP.SISPCLIB
+                //    DD DISP=SHR,DSN=SYS1.SBPXEXEC
+                //ISPLLIB  DD DISP=SHR,DSN=JIAHJ.REST.LMOD
+                //ISPPLIB  DD DISP=SHR,DSN=ISP.SISPPENU
+                //ISPTLIB  DD RECFM=FB,LRECL=80,SPACE=(TRK,(1,0,1))
+                //    DD DISP=SHR,DSN=ISP.SISPTENU
+                //ISPSLIB  DD DISP=SHR,DSN=ISP.SISPSENU
+                //ISPMLIB  DD DISP=SHR,DSN=ISP.SISPMENU
+                //ISPPROF DD DISP=NEW,UNIT=SYSDA,SPACE=(TRK,(15,15,5)),
+                //    DCB=(RECFM=FB,LRECL=80,BLKSIZE=3120)
+                //IZUSRVMP DD DISP=SHR,DSN=JIAHJ.REST.PARMLIB(IZUSRVMP)
+                //SYSOUT   DD SYSOUT=H
+                //CEEDUMP  DD SYSOUT=H
+                //SYSUDUMP DD SYSOUT=H
+                //
+            application/json:
+              schema:
+                type: string
+          headers:
+            X-IBM-Txid:
+              description: This header returns the transaction id that was assigned by z/OSMF to the request. It can be useful for diagnostic purposes to identify z/OSMF log records relating to a failed transaction. This txid will also be logged in the TSO address space. It should not be used for other purposes; its format can change; and it may or may not be present in future releases.
+              schema:
+                type: string
+        '304':
+          description: Status code 304 indicates unchanged content when a conditional get is performed (such as when using the If-None-Match header with an ETag from a previous response).
+          headers:
+            X-IBM-Txid:
+              description: This header returns the transaction id that was assigned by z/OSMF to the request. It can be useful for diagnostic purposes to identify z/OSMF log records relating to a failed transaction. This txid will also be logged in the TSO address space. It should not be used for other purposes; its format can change; and it may or may not be present in future releases.
+              schema:
+                type: string
+    put:
+      tags:
+      - Dataset APIs
+      summary: Write data to a z/OS data set member
+      description: You can use this operation to write to a member of a PDS or PDSE.
+      operationId: PutWriteDataSet_DatasetNameMemberName
+      parameters:
+      - name: dataset-name
+        in: path
+        description: identifies the data set to which to write. This parameter is required and must consist of a fully qualified data set name. The length of the data set name that you specify on the request cannot exceed 44 characters.
+        required: true
+        schema:
+          type: string
+      - name: member-name
+        in: path
+        description: |
+          identifies the name of the PDS or PDSE member to which to write. Include this parameter for a PDS or PDSE member write request.
+
+          If the member does not exist, it is created. If the data set name identifies a base name of a Generation Data Group (GDG), then member may refer to relative data sets, for example: (0), (+1), (-1)
+        required: true
+        schema:
+          type: string
+      - name: If-Match
+        in: header
+        description: |
+          This header is optional; use it to specify the ETag to be used for correlating this request with a previous request on the same resource. If the resource has not changed since the ETag token was generated, the data is written to the target data set or member. Otherwise, if the resource has been modified, the request is failed with status code HTTP 412.
+
+          If you omit this header, the data is always written, regardless of whether the resource is changed.
+        required: false
+        schema:
+          type: string
+      - name: X-IBM-Data-Type
+        in: header
+        description: |
+          This header is optional; use it to indicate whether data conversion is to be performed on the request body.
+
+          - text: When set to text, data conversion is performed. The data transfer process converts each record from the charset specified on the "Content-Type" header of the request. If no charset is specified, the default is ISO8859-1. Each line of data, delimited by a Line Feed in the request charset, is converted to EBCDIC and written as a record to the data set or member. (The line feed character is removed from the data, and the data is padded with the space character to the end of the record if it is a fixed record size data set. For variable record size data sets, the record is written without padding.) If the record size of the data set is smaller than any line of text, an HTTP 400 is returned with a JSON error document indicating that not all data was written.
+
+          A value "text;fileEncoding=[codepage]" may be used to select an alternate EBCDIC target codepage.  The default is IBM-1047.
+
+          A value "text;crlf=true" can be used to control whether each input text line is terminated with a carriage return line feed(CRLF), rather than a line feed(LF), which is the default.
+
+          A value "text;wrap=true" can be used to avoid truncate error when write data to F or FB data set, and set data auto wrap line.
+          - binary: When set to binary, no data conversion is performed. The data is written to the data set without respect to record boundaries. All records will be written at their maximum record length and for fixed length record data sets, the last record will be padded with nulls if required.
+          - record: When set to record, no data conversion is performed. Each logical record is preceded by the 4-byte big endian record length of the record that follows. This length does not include the prefix length. For example: a zero-length record would be 4 bytes of zeros with nothing following.
+
+          If you omit this header, the default is text; the request body is converted.
+        required: false
+        schema:
+          type: string
+          enum:
+          - text
+          - binary
+          - record
+      - name: X-IBM-Migrated-Recall
+        in: header
+        description: |
+          This header is optional; use it to specify how a migrated data set is handled. By default, a migrated data set is recalled synchronously. The following values may be specified too:
+
+          - wait: This is the default value. If the data set is migrated, wait for it to be recalled before processing the request.
+          - nowait: If the data set is migrated, request it to be recalled, but do not wait.
+          - error: If the data set is migrated, do not attempt to recall the data set.
+        required: false
+        schema:
+          type: string
+          enum:
+          - wait
+          - nowait
+          - error
+      - name: X-IBM-Obtain-ENQ
+        in: header
+        description: |
+          This header is optional; set it to one of the following values to request that a system ENQ be obtained and held after the completion of this request. If not specified, then no ENQs will be held after the completion of this request.
+
+          - EXCLU: a SYSDSN/Exclusive ENQ will be held on the data set
+          - SHRW: a SYSDSN/SHR ENQ will be held on the data set, and a SPFEDIT/EXCLU ENQ will be held on the data set, including the member name if this is a request for a PDS member.
+
+          A successful response will include an X-IBM-Session-Ref response header that can be added as a request header to subsequent requests to specify affinity to the TSO address space holding this ENQ.
+        required: false
+        schema:
+          type: string
+          enum:
+          - EXCLU
+          - SHRW
+      - name: X-IBM-Session-Ref
+        in: header
+        description: |
+          This header is optional; include it with the value returned from a previous X-IBM-Session-Ref response header to indicate that your request should be executed in the TSO address space that was previously reserved with a X-IBM-Obtain-ENQ request header. This address space will not be used for other requests and if not used at least once every 10 minutes it will be terminated.
+
+          The following URL request may be used to "ping" the reserved address space to keep it alive:
+
+          GET https://zosmf1.yourco.com/zosmf/restfiles/ping HTTP/1.1
+
+          X-IBM-Session-Ref: xxxxxx
+
+          The X-IBM-Obtain-ENQ and X-IBM-Session-Ref headers are mutually exclusive.
+        required: false
+        schema:
+          type: string
+      - name: X-IBM-Release-ENQ
+        in: header
+        description: |
+          This header is optional; it may be specified with a value "true" to request that the ENQ held by the associated TSO address space be released.
+
+          This header must be specified along with a valid X-IBM-Session-Ref header.
+        required: false
+        schema:
+          type: string
+      - $ref: '#/components/parameters/IBMAsyncThreshold'
+      - $ref: '#/components/parameters/IBMResponseTimeout'
+      - $ref: '#/components/parameters/IBMTargetSystem'
+      - $ref: '#/components/parameters/IBMSessionLimitWait'
+      - $ref: '#/components/parameters/IBMRequestAccountNumber'
+      - $ref: '#/components/parameters/IBMRequestProcedure'
+      - $ref: '#/components/parameters/IBMRequestRegionSize'
+      - name: X-IBM-Dsname-Encoding
+        in: header
+        description: |
+          This header is optional. Use it to indicate your data set and member name codepage. There is one restriction: the data set or member name character's UTF-8 code can be converted to a valid IBM-1047 character.
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          text/plain:
+            schema:
+              type: string
+        description: The data to write to the target data set. The data is interpreted according to the content-type as one of binary, text, record or 'diff -e' format according a combination of the "Content-Type" and the value of the X-IBM-Data-Type custom header, if present.
+        required: true
+      responses:
+        '201':
+          description: Status code 201 indicates success if a new PDS member was created.
+          headers:
+            X-IBM-Txid:
+              description: This header returns the transaction id that was assigned by z/OSMF to the request. It can be useful for diagnostic purposes to identify z/OSMF log records relating to a failed transaction. This txid will also be logged in the TSO address space. It should not be used for other purposes; its format can change; and it may or may not be present in future releases.
+              schema:
+                type: string
+        '204':
+          description: On completion, the service returns an HTTP response, which includes a status code indicating whether your request completed. Status code 204 indicates success.
+          headers:
+            X-IBM-Txid:
+              description: This header returns the transaction id that was assigned by z/OSMF to the request. It can be useful for diagnostic purposes to identify z/OSMF log records relating to a failed transaction. This txid will also be logged in the TSO address space. It should not be used for other purposes; its format can change; and it may or may not be present in future releases.
+              schema:
+                type: string
+        '412':
+          description: Status code 412 indicates that the document does not match the supplied ETag token on the If-Match header as described above.
+          headers:
+            X-IBM-Txid:
+              description: This header returns the transaction id that was assigned by z/OSMF to the request. It can be useful for diagnostic purposes to identify z/OSMF log records relating to a failed transaction. This txid will also be logged in the TSO address space. It should not be used for other purposes; its format can change; and it may or may not be present in future releases.
+              schema:
+                type: string
+    delete:
+      tags:
+      - Dataset APIs
+      summary: Delete a partitioned data set member
+      description: You can use this operation to delete a member of a PDS or PDSE.
+      operationId: DeletePartitionedDataSet
+      parameters:
+      - name: dataset-name
+        in: path
+        description: is the name of a z/OS data set that contains a member you are going to delete.
+        required: true
+        schema:
+          type: string
+      - name: member-name
+        in: path
+        description: is the name of the partitioned data set member, that you are going to delete.
+        required: true
+        schema:
+          type: string
+      - $ref: '#/components/parameters/IBMAsyncThreshold'
+      - $ref: '#/components/parameters/IBMResponseTimeout'
+      - $ref: '#/components/parameters/IBMTargetSystem'
+      - $ref: '#/components/parameters/IBMSessionLimitWait'
+      - $ref: '#/components/parameters/IBMRequestAccountNumber'
+      - $ref: '#/components/parameters/IBMRequestProcedure'
+      - $ref: '#/components/parameters/IBMRequestRegionSize'
+      - name: X-IBM-Dsname-Encoding
+        in: header
+        description: |
+          This header is optional. Use it to indicate your data set and member name codepage. There is one restriction: the data set or member name character's UTF-8 code can be converted to a valid IBM-1047 character.
+        required: false
+        schema:
+          type: string
+      responses:
+        '204':
+          description: If the request is successfully executed, status code 204 indicates success and no content is returned.
+          headers:
+            X-IBM-Txid:
+              description: This header returns the transaction id that was assigned by z/OSMF to the request. It can be useful for diagnostic purposes to identify z/OSMF log records relating to a failed transaction. This txid will also be logged in the TSO address space. It should not be used for other purposes; its format can change; and it may or may not be present in future releases.
+              schema:
+                type: string
+  /zosmf/restfiles/ds/{dataset-name}/member:
+    parameters:
+    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
+    get:
+      tags:
+      - Dataset APIs
+      summary: List the members of a z/OS data set
+      description: You can use this operation to list the members of a z/OS partitioned data set.
+      operationId: GetListDataSetMembers
+      parameters:
+      - name: dataset-name
+        in: path
+        description: identifies the data set for which members are to be listed. This parameter is required and must consist of a fully qualified data set name. The length of the data set name that you specify on the request cannot exceed 44 characters. You cannot use wildcard characters for this parameter.
+        required: true
+        schema:
+          type: string
+      - name: start
+        in: query
+        description: An optional search parameter that specifies the first member name to return in the response document. The length of the data set name that you specify cannot exceed 8 characters, and cannot contain wildcards. If the member name is not found for the given search, then the next member matching the search is returned.
+        required: false
+        schema:
+          type: string
+      - name: pattern
+        in: query
+        description: An optional search parameter restricts the returned member names to only the names that match the given pattern. The syntax of this argument is the same as "pattern" parameter of the ISPF LMMLIST service.
+        required: false
+        schema:
+          type: string
+      - name: X-IBM-Max-Items
+        in: header
+        description: This header value specifies the maximum number of items to return. To request that all items be returned, set this header to 0. If you omit this header, or specify an incorrect value, up to 1000 items are returned by default.
+        required: false
+        schema:
+          type: integer
+      - name: X-IBM-Attributes
+        in: header
+        description: |
+          This header is optional.
+
+          - member: A request that only member names be returned. If you omit this header, it is set to "member".
+          - base: Setting the X-IBM-Attribute to base returns all of the basic attributes for the data set member being queried. These attributes are commonly found in the ISPF List Data set panel. The base key is mutually exclusive with member.
+          - ,total: The suffix ,total, can be added to request that the "totalRows" property is returned if more data set members than the maximum requested are available.
+        required: false
+        schema:
+          type: string
+      - name: X-IBM-Migrated-Recall
+        in: header
+        description: |
+          This header is optional; use it to specify how a migrated data set is handled. By default, a migrated data set is recalled synchronously. The following values may be specified too:
+
+          - wait: This is the default value. If the data set is migrated, wait for it to be recalled before processing the request.
+          - nowait: If the data set is migrated, request it to be recalled, but do not wait.
+          - error: If the data set is migrated, do not attempt to recall the data set.
+        required: false
+        schema:
+          type: string
+          enum:
+          - wait
+          - nowait
+          - error
+      - $ref: '#/components/parameters/IBMAsyncThreshold'
+      - $ref: '#/components/parameters/IBMResponseTimeout'
+      - $ref: '#/components/parameters/IBMTargetSystem'
+      - $ref: '#/components/parameters/IBMSessionLimitWait'
+      - $ref: '#/components/parameters/IBMRequestAccountNumber'
+      - $ref: '#/components/parameters/IBMRequestProcedure'
+      - $ref: '#/components/parameters/IBMRequestRegionSize'
+      responses:
+        '200':
+          description: |
+            On completion, the service returns an HTTP response, which includes a status code indicating whether your request completed. Status code 200 indicates success.
+
+            For a successful request, the HTTP response includes an array of data set members, each as one of the following types of JSON list document:
+          content:
+            application/json:
+              schema:
+                type: object
+                title: '  '
+                properties:
+                  returnedRows:
+                    type: integer
+                  JSONversion:
+                    type: integer
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      title: items
+                      properties:
+                        member:
+                          type: string
+              example:
+                items:
+                - member: CREATECD
+                - member: SPROCLA1
+                - member: TESTJCL
+                - member: WASACR
+                - member: WLMCD
+                - member: XRACFH
+                - member: XRACFHT
+                - member: XRACFH2
+                returnedRows: 8
+                JSONversion: 1
+          headers:
+            X-IBM-Txid:
+              description: This header returns the transaction id that was assigned by z/OSMF to the request. It can be useful for diagnostic purposes to identify z/OSMF log records relating to a failed transaction. This txid will also be logged in the TSO address space. It should not be used for other purposes; its format can change; and it may or may not be present in future releases.
+              schema:
+                type: string
+  /zosmf/restfiles/ds/{to-data-set-name}:
+    parameters:
+    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
+    put:
+      tags:
+      - Dataset APIs
+      summary: z/OS Data set utilities
+      description: 'You can use the Data set utilities to operate on data sets. Operations include: rename data set, copy data set, migrate data set, recall a migrated data set, delete a backup version of a data set.'
+      operationId: PutDataSetMemberUtilities_DatasetName
+      parameters:
+      - name: to-data-set-name
+        in: path
+        description: identifies the target data set name. This parameter is required and must consist of a fully qualified data set name. The length of the data set name that you specify on the request cannot exceed 44 characters.
+        required: true
+        schema:
+          type: string
+      - name: X-IBM-BPXK-AUTOCVT
+        in: header
+        description: |
+          This header is optional; use it to indicate how file auto conversion is handled when using the copy operation to copy text mode data sets to POSIX files, if you omit this header, the system default is taken.
+
+          - 'on' or 'all': The target file is a candidate for automatic conversion if its TXTFLAG is tagged TEXT and the source data set is type TEXT.
+          - 'off': The target file is not a candidate for automatic conversion
+        required: false
+        schema:
+          type: string
+          enum:
+          - 'on'
+          - all
+          - 'off'
+      - name: X-IBM-Migrated-Recall
+        in: header
+        description: |
+          This header is optional; use it to specify how a migrated data set is handled. By default, a migrated data set is recalled synchronously. The following values may be specified too:
+
+          - wait: This is the default value. If the data set is migrated, wait for it to be recalled before processing the request.
+          - nowait: If the data set is migrated, request it to be recalled, but do not wait.
+          - error: If the data set is migrated, do not attempt to recall the data set.
+        required: false
+        schema:
+          type: string
+          enum:
+          - wait
+          - nowait
+          - error
+      - $ref: '#/components/parameters/IBMAsyncThreshold'
+      - $ref: '#/components/parameters/IBMResponseTimeout'
+      - $ref: '#/components/parameters/IBMTargetSystem'
+      - $ref: '#/components/parameters/IBMSessionLimitWait'
+      - $ref: '#/components/parameters/IBMRequestAccountNumber'
+      - $ref: '#/components/parameters/IBMRequestProcedure'
+      - $ref: '#/components/parameters/IBMRequestRegionSize'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                request:
+                  type: string
+                  description: Indicates the function name.
+                  enum:
+                  - rename
+                  - copy
+                  - hmigrate
+                  - hrecall
+                  - hdelete
+                from-dataset:
+                  type: object
+                  description: The data set to rename or copy.
+                  title: from-dataset
+                  properties:
+                    dsn:
+                      type: string
+                      description: The source data set name. This is required
+                    member:
+                      type: string
+                      description: |
+                        If renaming a member this is the old member name. This is not required.
+
+                        If copying a member this is used to specify a member; "*" means all members. This is not required.
+                    volser:
+                      type: string
+                      description: |
+                        May be specified if dsn is not cataloged. This is not required.
+
+                        This property is only applicable for "copy" request.
+                    alias:
+                      type: boolean
+                      description: |
+                        if true, aliases are copied along with main member;if false (default), alias relationships are not maintained. This is not required.
+
+                        This property is only applicable for "copy" request.
+                from-file:
+                  type: object
+                  description: |
+                    The file to copy.
+
+                    You must choose either from-file or from-dataset.
+
+                    This property is only applicable for "copy" request.
+                  title: from-file
+                  properties:
+                    filename:
+                      type: string
+                      description: The absolute source filename. This is required.
+                    type:
+                      type: string
+                      description: One of "binary | executable | text". Default is text. This is not required.
+                      enum:
+                      - binary
+                      - executable
+                      - text
+                enq:
+                  type: string
+                  description: |
+                    This property is only applicable for "rename" or "copy" request.
+
+                    When you renaming the data set, enq for the "to" data set is only allowed for renaming members. Values may be SHRW or EXCLU. SHRW is the default or PDS members, EXCLU otherwise.
+
+                    when you copying the data set, and when from-dataset specified, this is the enqueue type for the "to" data set. Allowed values are: SHR, SHRW, EXCLU. SHRW is the default for PDS, EXCLU for sequential. The source data set is always enqueued via SHR.
+
+                    Note: When from-file is specified, the target dsn is opened with DISP=OLD (EXCLU) with one exception: if the target is a PDS and the from-file/type is text, the target PDS is enqueued SHRW. This is not required.
+                  enum:
+                  - SHR
+                  - SHRW
+                  - EXCLU
+                wait:
+                  type: boolean
+                  description: |
+                    If true then the function waits for completion of the request. If false (default) the request is queued.
+
+                    This property is only applicable for "hmigrate", "hrecall" or "hdelete" request.
+                purge:
+                  type: boolean
+                  description: |
+                    If true then the function uses the PURGE=YES on ARCHDEL request. If false (default) the function uses the PURGE=NO on ARCHDEL request.
+
+                    This property is only applicable for "hdelete" request.
+                replace:
+                  type: boolean
+                  description: |
+                    Applicable with from-dataset. When from-file specified,ignored unless from-file/type=text. if true, members in the target dataset are replaced. if false(default), like named members are not copied and an error is returned.
+
+                    This property is only applicable for "copy" request.
+              title: '    '
+              example:
+                request: rename
+                from-dataset:
+                  dsn: MY.OLD.DSN
+        description: |
+          A JSON request document (content-type=application/json, character-encoding=UTF-8) must be supplied in one of the following forms:
+
+          Note: The "to" data set must be a PDS if from-dataset/member is '*' or a <member-name> is specified on the URL. When from-dataset/member is a single member name and the member name is NOT specified on the URL, the 'to' data set is expected to be sequential.
+        required: true
+      responses:
+        '200':
+          description: On completion, the service returns an HTTP response, which includes a status code indicating whether your request completed. Status code 200 OK indicates success.
+          headers:
+            X-IBM-Txid:
+              description: This header returns the transaction id that was assigned by z/OSMF to the request. It can be useful for diagnostic purposes to identify z/OSMF log records relating to a failed transaction. This txid will also be logged in the TSO address space. It should not be used for other purposes; its format can change; and it may or may not be present in future releases.
+              schema:
+                type: string
+  /zosmf/restfiles/ds/{to-data-set-name}({member-name}):
+    parameters:
+    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
+    put:
+      tags:
+      - Dataset APIs
+      summary: z/OS Data set member utilities
+      description: 'You can use the Data set member utilities to operate on data set member. Operations include: rename member, copy member.'
+      operationId: PutDataSetMemberUtilities_DatasetNameMemberName
+      parameters:
+      - name: to-data-set-name
+        in: path
+        description: identifies the target data set name. This parameter is required and must consist of a fully qualified data set name. The length of the data set name that you specify on the request cannot exceed 44 characters.
+        required: true
+        schema:
+          type: string
+      - name: member-name
+        in: path
+        description: identifies the target PDS or PDSE member name.
+        required: true
+        schema:
+          type: string
+      - name: X-IBM-BPXK-AUTOCVT
+        in: header
+        description: |
+          This header is optional; use it to indicate how file auto conversion is handled when using the copy operation to copy text mode data sets to POSIX files, if you omit this header, the system default is taken.
+
+          - 'on' or 'all': The target file is a candidate for automatic conversion if its TXTFLAG is tagged TEXT and the source data set is type TEXT.
+          - 'off': The target file is not a candidate for automatic conversion
+        required: false
+        schema:
+          type: string
+          enum:
+          - 'on'
+          - all
+          - 'off'
+      - name: X-IBM-Migrated-Recall
+        in: header
+        description: |
+          This header is optional; use it to specify how a migrated data set is handled. By default, a migrated data set is recalled synchronously. The following values may be specified too:
+
+          - wait: This is the default value. If the data set is migrated, wait for it to be recalled before processing the request.
+          - nowait: If the data set is migrated, request it to be recalled, but do not wait.
+          - error: If the data set is migrated, do not attempt to recall the data set.
+        required: false
+        schema:
+          type: string
+          enum:
+          - wait
+          - nowait
+          - error
+      - $ref: '#/components/parameters/IBMAsyncThreshold'
+      - $ref: '#/components/parameters/IBMResponseTimeout'
+      - $ref: '#/components/parameters/IBMTargetSystem'
+      - $ref: '#/components/parameters/IBMSessionLimitWait'
+      - $ref: '#/components/parameters/IBMRequestAccountNumber'
+      - $ref: '#/components/parameters/IBMRequestProcedure'
+      - $ref: '#/components/parameters/IBMRequestRegionSize'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                request:
+                  type: string
+                  description: Indicates the function name.
+                  enum:
+                  - rename
+                  - copy
+                from-dataset:
+                  type: object
+                  description: The data set to rename or copy.
+                  title: from-dataset
+                  properties:
+                    dsn:
+                      type: string
+                      description: The source data set name. This is required
+                    member:
+                      type: string
+                      description: "If renaming a member this is the old member name. \n\nIf copying a member this is used to specify a member.\n"
+                    volser:
+                      type: string
+                      description: |
+                        May be specified if dsn is not cataloged. This is not required.
+
+                        This property is only applicable for "copy" request.
+                    alias:
+                      type: boolean
+                      description: |
+                        if true, aliases are copied along with main member;if false (default), alias relationships are not maintained. This is not required.
+
+                        This property is only applicable for "copy" request.
+                from-file:
+                  type: object
+                  description: |
+                    The file to copy.
+
+                    You must choose either from-file or from-dataset.
+
+                    This property is only applicable for "copy" request.
+                  title: from-file
+                  properties:
+                    type:
+                      type: string
+                      description: One of "binary | executable | text". Default is text. This is not required.
+                      enum:
+                      - binary
+                      - executable
+                      - text
+                enq:
+                  type: string
+                  description: |
+                    This property is only applicable for "rename" or "copy" request.
+
+                    When you renaming the data set, enq for the "to" data set is only allowed for renaming members. Values may be SHRW or EXCLU. SHRW is the default or PDS members, EXCLU otherwise.
+
+                    when you copying the data set, and when from-dataset specified, this is the enqueue type for the "to" data set. Allowed values are: SHR, SHRW, EXCLU. SHRW is the default for PDS, EXCLU for sequential. The source data set is always enqueued via SHR.
+
+                    Note: When from-file is specified, the target dsn is opened with DISP=OLD (EXCLU) with one exception: if the target is a PDS and the from-file/type is text, the target PDS is enqueued SHRW. This is not required.
+                  enum:
+                  - SHR
+                  - SHRW
+                  - EXCLU
+                replace:
+                  type: boolean
+                  description: |
+                    Applicable with from-dataset. When from-file specified,ignored unless from-file/type=text. if true, members in the target dataset are replaced. if false(default), like named members are not copied and an error is returned.
+
+                    This property is only applicable for "copy" request.
+              title: '      '
+              example:
+                request: rename
+                from-dataset:
+                  dsn: MY.OLD.DSN
+                  member: MYMEM1
+        description: |
+          A JSON request document (content-type=application/json, character-encoding=UTF-8) must be supplied in one of the following forms:
+
+          Note: The "to" data set must be a PDS if from-dataset/member is '*' or a <member-name> is specified on the URL. When from-dataset/member is a single member name and the member name is NOT specified on the URL, the 'to' data set is expected to be sequential.
+        required: true
+      responses:
+        '200':
+          description: On completion, the service returns an HTTP response, which includes a status code indicating whether your request completed. Status code 200 OK indicates success.
+          headers:
+            X-IBM-Txid:
+              description: This header returns the transaction id that was assigned by z/OSMF to the request. It can be useful for diagnostic purposes to identify z/OSMF log records relating to a failed transaction. This txid will also be logged in the TSO address space. It should not be used for other purposes; its format can change; and it may or may not be present in future releases.
+              schema:
+                type: string
+components:
+  securitySchemes:
+    basicAuth:
+      type: http
+      scheme: basic
+      description: |-
+        HTTP Basic authentication. IBM documents this as one way a client passes a z/OS user ID and password to z/OSMF. The captured swagger has no securityDefinitions. It models Basic authentication as a header parameter named Authorization only on POST /zosmf/services/authenticate. OpenAPI 3.0 says a header parameter named Authorization is ignored, so that parameter is not copied and this scheme is used instead. IBM also documents client certificates and, after a login, an LtpaToken2 cookie and a jwtToken cookie. Those alternatives are not separate schemes in this file. The captured DELETE /zosmf/services/authenticate description names the cookies.
+        https://www.ibm.com/docs/en/zos/3.1.0?topic=guide-using-zosmf-rest-services
+  parameters:
+    X-CSRF-ZOSMF-HEADER:
+      name: X-CSRF-ZOSMF-HEADER
+      in: header
+      description: |-
+        This header is required for both browser and non-browser applications. Set the header to any value or an empty string. For more information, see Allowing cross-site access to REST services.
+
+        Conversion note: the captured parameter is marked required: false, while its description says the header is required. These service files set required: true and place the header on every path. IBM documents X-CSRF-ZOSMF-HEADER as required for browser and non-browser applications when CSRF checking is enabled. IZUPRMxx CSRF_SWITCH defaults to ON; a site can set it to OFF.
+        https://www.ibm.com/docs/en/zos/3.1.0?topic=guide-using-zosmf-rest-services
+        https://www.ibm.com/docs/en/zos/3.1.0?topic=system-izuprmxx-reference-information
+      required: true
+      schema:
+        type: string
+    AcceptEncoding:
+      name: Accept-Encoding
+      in: header
+      description: "This header is optional. The HTTP header Accept-Encoding is a compression algorithm of request header. It is used to tell the server which encoding it supports. Then the server will respond in any of the supporting encoding formats. \n\n Note: Compression occurs only when the response content is bigger than 4096 bytes. This header can be used for all the Dataset APIs and File APIs.\n"
+      required: false
+      schema:
+        type: string
+    IBMAsyncThreshold:
+      name: X-IBM-Async-Threshold
+      in: header
+      description: This header can be added to a request to enable support for asynchronous responses with the HTTP status code 202 Accepted. This specifies the number of seconds that the client wishes to wait for a response before receiving a 202 Accepted response. This response includes a Location response header with the URL (excluding protocol, host, and port) that can be used with a subsequent GET method request to obtain the results from the original request. Each subsequent request includes its own X-IBM-Async-Threshold header if additional async responses are required. The value of this header must be an integer between 0 and 60 seconds. A value of 0 indicates that an async response is returned if the actual response is not immediately available. If X-IBM-Async-Threshold is specified, then X-IBM-Response-Timeout does not apply and is ignored. A DELETE method request can also be sent to the URL returned in an asynchronous response to abandon the original request and terminate the associated CEA TSO address space.
+      required: false
+      schema:
+        type: integer
+    IBMRequestAccountNumber:
+      name: X-IBM-Request-Acctnum
+      in: header
+      description: |
+        This header specifies the account number to be used for the TSO/E logon procedure that is used for the z/OS data set and file REST interface services. The valid value is a valid accounting number in your installation.
+
+        Note:
+        - If you do not use this header, the RESTAPI_FILE ACCT value specified in z/OSMF parmlib is used again as a TSO/E logon procedure account number.
+        - If you use this header, but specify a string with a length smaller than 1 or longer than 40, the request will fail. Otherwise, it will override the RESTAPI_FILE ACCT value specified in z/OSMF parmlib. This header takes effect just when creating a new TSO. If the request is reusing an existing TSO, this header is ignored.
+      required: false
+      schema:
+        type: string
+    IBMRequestProcedure:
+      name: X-IBM-Request-Proc
+      in: header
+      description: |
+        This header specifies the TSO procedure name that is used for the TSO/E logon procedure, which is used for the z/OS data set and file REST interfaces.
+
+        Note:
+        - If you do not use this header, the RESTAPI_FILE PROC value specified in z/OSMF parmlib is used again as a TSO/E logon procedure name.
+        - If you use this header and specify a string with a length smaller than 1 or longer than 8, the request fails. Otherwise, it overrides the RESTAPI_FILE PROC value specified in z/OSMF parmlib. This header only takes effect when you create a new TSO. If the request is reusing an existing TSO, this header is ignored.
+      required: false
+      schema:
+        type: string
+    IBMRequestRegionSize:
+      name: X-IBM-Request-Region
+      in: header
+      description: |
+        This header specifies the TSO region size that is used for the TSO/E logon procedure, which is used for the z/OS data set and file REST interfaces. The region size unit is K.
+
+        Note:
+        - If you do not use this header, the RESTAPI_FILE REGION value specified in z/OSMF parmlib is used again as a TSO/E logon procedure region size.
+        - If you use this header and specify an integer with a size smaller than 1 or longer than 2096128, the request fails. Otherwise, it overrides the RESTAPI_FILE REGION value specified in z/OSMF parmlib. If you set the value of this header to be less than 65536, the system defaults to TSO region size to 65536K. This header only takes effect when you create a new TSO. If the request is reusing an existing TSO, this header is ignored.
+      required: false
+      schema:
+        type: integer
+    IBMResponseTimeout:
+      name: X-IBM-Response-Timeout
+      in: header
+      description: |
+        This specifies the number of seconds that a TsoServlet request runs before a timeout occurs and an exception is returned to the client. This time does not include the time that can be required to start a new CEATSO address space. The default is 30 seconds, and the allowed range for this value is between 5 and 600 seconds. An invalid value supplied for this header is converted into the closest valid value and the request proceeds.
+
+        Note: This timeout does not affect any timeouts that may occur in the z/OSMF Websphere container or the REST service client.
+      required: false
+      schema:
+        type: integer
+    IBMSessionLimitWait:
+      name: X-IBM-Session-Limit-Wait
+      in: header
+      description: |
+        This header specifies the number of seconds that a request can wait for a CEA TSO address space to become available, if the maximum number of CEA TSO addresses spaces is reached. This header must specify a value from 0 to 120, meaning 0 to 120 seconds. The default is 0, which means that the request does not wait and an exception message is returned to the caller. If this header is not included in your request, or the header specifies an incorrect value, the default value of 0 is used.
+      required: false
+      schema:
+        type: integer
+    IBMTargetSystem:
+      name: X-IBM-Target-System
+      in: header
+      description: |
+        This header indicates the target system name(nick name) that the request you want to send to, where the system name (nickname) is defined in the local system's topology/system table.
+
+        And the target host must support single-sign-on using ltpa token.
+
+        If target system is the local system, then this header is ignored and the trigger does nothing.
+      required: false
+      schema:
+        type: string

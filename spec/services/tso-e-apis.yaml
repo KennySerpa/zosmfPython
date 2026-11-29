@@ -1,0 +1,815 @@
+# OpenAPI 3.0 view of one service tag from the z/OSMF REST document
+# captured at GET /zosmf/api/docs on 2026-11-28.
+# The server URL is a template. See README.md and spec/CHANGES.md.
+openapi: 3.0.3
+info:
+  title: 'z/OSMF REST APIs: TSO/E APIs'
+  version: 1.0.0
+  description: |-
+    TSO/E APIs operations from the z/OSMF REST document captured at GET /zosmf/api/docs on 2026-11-28.
+
+    The captured document's info.version is "1.0.0". That field is not a z/OSMF product version. The product release was not in the captured document. GET /zosmf/info can return zosmf_version, zosmf_full_version, and zos_version when the server sends them.
+
+    Which operations a system actually serves depends on the z/OSMF version, the PTF level, and which optional services the site has enabled.
+
+    The server URL is a template. Paths already include /zosmf, which is how the captured swagger published them. The captured swagger has no basePath.
+
+    Calls use HTTP Basic authentication. Send header X-CSRF-ZOSMF-HEADER on each request. IBM documents that header as required for browser and non-browser applications when CSRF checking is enabled. IZUPRMxx CSRF_SWITCH defaults to ON.
+    https://www.ibm.com/docs/en/zos/3.1.0?topic=guide-using-zosmf-rest-services
+    https://www.ibm.com/docs/en/zos/3.1.0?topic=system-izuprmxx-reference-information
+servers:
+- url: https://{host}:{port}
+  description: z/OSMF origin. Paths in this file already start with /zosmf, matching the captured swagger, which has no basePath. Substitute your host and HTTPS port. A gateway that inserts its own prefix is not encoded here; see AGENTS.md.
+  variables:
+    host:
+      default: zosmf.example.com
+      description: Your z/OSMF hostname or IP address. The default is a placeholder, not a live system.
+    port:
+      default: '443'
+      description: Your site's z/OSMF HTTPS port. The z/OS 3.1.0 IZUPRMxx documentation says HTTP_SSL_PORT defaults to 443 and that a site can override it. That statement is about the product documentation, not a version or port claim for the system that served the captured spec. https://www.ibm.com/docs/en/zos/3.1.0?topic=system-izuprmxx-reference-information
+tags:
+- name: TSO/E APIs
+  description: The captured tags array lists this tag and gives it no description. Operation summaries are copied onto each operation and listed in spec/INDEX.md. Which operations a system actually serves depends on the z/OSMF version, the PTF level, and which optional services the site has enabled.
+  externalDocs:
+    url: https://www.ibm.com/support/knowledgecenter/SSLTBW_2.3.0/com.ibm.zos.v2r3.izua700/izuprog_API_TSOServices.htm
+    description: z/OS TSO/E REST interface
+security:
+- basicAuth: []
+paths:
+  /zosmf/tsoApp/app/{servletKey}/{appKey}:
+    parameters:
+    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
+    get:
+      tags:
+      - TSO/E APIs
+      summary: Receive messages from an application
+      description: You can use this operation to receive messages from an application running in a TSO/E address space.
+      operationId: receiveMessageFromApp
+      parameters:
+      - name: servletKey
+        in: path
+        description: Identifies the TSO/E address space in which to start the application.
+        required: true
+        schema:
+          type: string
+      - name: appKey
+        in: path
+        description: Identifies the application to be started.
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: "On completion, the service returns an HTTP response, which includes a status code indicating whether your request completed. Status code 200 indicates success. A status code of 4nn or 5nn indicates that an error has occurred. \nThe response also includes a JSON object that contains the application response messages, or a timeout indication. \nNote that the API will attempt to receive both application and TSO/E response messages. If no messages are received in the time allotted, a timeout indication will be returned. \nAny TSO/E messages are prioritized over application messages. Typically, when a caller receives a TSO/E message while attempting to receive application messages, the caller processes the TSO/E messages, then attempts to retrieve the queued application messages."
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/appResponse'
+              example:
+                servletKey: ZOSMFT1-63-aaaeaaaf
+                ver: '0100'
+                appData: '...'
+                reused: false
+                timeout: false
+    post:
+      tags:
+      - TSO/E APIs
+      summary: Start an application in a TSO/E address space
+      description: You can use this operation to start an application in a TSO/E address space.
+      operationId: startAppinTSO
+      parameters:
+      - name: servletKey
+        in: path
+        description: Identifies the TSO/E address space in which to start the application.
+        required: true
+        schema:
+          type: string
+      - name: appKey
+        in: path
+        description: Identifies the application to be started.
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                startcmd:
+                  type: string
+              example:
+                startcmd: CONSOLE ACTIVATE,NAME(SELINAL)
+        description: To start an application in a TSO/E address space, your request must include a JSON object that contains the application start command, plus any input values that the application requires on start-up.
+        required: true
+      responses:
+        '200':
+          description: "On completion, the service returns an HTTP response, which includes a status code indicating whether your request completed. Status code 200 indicates success. A status code of 4nn or 5nn indicates that an error has occurred. \nThe response also includes a JSON object that contains the application response messages, or a timeout indication. \nNote that the API will attempt to read application and TSO/E response messages after the post request. If no messages are received in the time allotted, a timeout indication will be returned. Any TSO/E messages are prioritized over application messages. Typically, when a caller receives a TSO/E message while attempting to receive application messages, the caller processes the TSO/E messages, then attempts to retrieve the queued application messages."
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/appResponse'
+              example:
+                servletKey: ZOSMFT1-63-aaaeaaaf
+                ver: '0100'
+                appData: '...'
+                reused: false
+                timeout: false
+    put:
+      tags:
+      - TSO/E APIs
+      summary: Send messages to an application
+      description: You can use this operation to send messages to an application running in a TSO/E address space.
+      operationId: sendMessageToApp
+      parameters:
+      - name: servletKey
+        in: path
+        description: Identifies the TSO/E address space in which to start the application.
+        required: true
+        schema:
+          type: string
+      - name: appKey
+        in: path
+        description: Identifies the application to be started.
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          text/plain:
+            schema:
+              type: string
+              example: '{...}'
+        description: The application message string to be sent.
+        required: true
+      responses:
+        '200':
+          description: "On completion, the service returns an HTTP response, which includes a status code indicating whether your request completed. Status code 200 indicates success. A status code of 4nn or 5nn indicates that an error has occurred. \nThe response also includes a JSON object that contains the application response messages, or a timeout indication. \nNote that the API will attempt to read application and TSO/E response messages after the application input message is sent. If no messages are received in the time allotted, a timeout indication will be returned. \nAny TSO/E messages are prioritized over application messages. Typically, when a caller receives a TSO/E message while attempting to receive application messages, the caller processes the TSO/E messages, then attempts to retrieve the queued application messages."
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/appResponse'
+              example:
+                servletKey: ZOSMFT1-63-aaaeaaaf
+                ver: '0100'
+                appData: '...'
+                reused: false
+                timeout: false
+  /zosmf/tsoApp/tso:
+    parameters:
+    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
+    post:
+      tags:
+      - TSO/E APIs
+      summary: Start or reconnect to a TSO/E address space
+      description: You can use this operation to start a new TSO/E address space or to reconnect to a dormant TSO/E address space.
+      operationId: startTSOAdressSpace
+      parameters:
+      - name: proc
+        in: query
+        description: Name of the TSO/E logon procedure to use to log onto the TSO/E address space.
+        required: true
+        schema:
+          type: string
+      - name: chset
+        in: query
+        description: Character set to use for the caller’s TSO/E address space. This value is used by the applications running in the TSO/E address space to convert messages and responses from UTF-8 to EBCDIC. The default character set, which is 697 decimal, are used if zero is specified as the value.
+        required: true
+        schema:
+          type: integer
+          default: 697
+          minimum: 0
+      - name: cpage
+        in: query
+        description: Codepage to use for the caller’s TSO/E address space. This value is used by the applications running in the TSO/E address space to convert messages and responses from UTF-8 to EBCDIC. The default codepage, which is 1047 decimal, are used if zero is specified as the value.
+        required: true
+        schema:
+          type: integer
+          default: 1047
+          minimum: 0
+      - name: rows
+        in: query
+        description: Number of rows to be displayed on the screen. The default number of rows, which is 24, are used if zero is specified as the value.
+        required: true
+        schema:
+          type: integer
+          default: 24
+          minimum: 0
+      - name: cols
+        in: query
+        description: Number of columns to be displayed on the screen. The default number of columns, which is 80, are used if zero is specified as the value.
+        required: true
+        schema:
+          type: integer
+          default: 80
+          minimum: 0
+      - name: acct
+        in: query
+        description: TSO/E user account number.
+        required: true
+        schema:
+          type: string
+      - name: rsize
+        in: query
+        description: Region size to use for the TSO/E address space.
+        required: true
+        schema:
+          type: integer
+          minimum: 0
+      - name: ugrp
+        in: query
+        description: Name of the TSO/E user group.
+        required: false
+        schema:
+          type: string
+      - name: appsessid
+        in: query
+        description: Identifier that uniquely identifies the TSO/E address space. This parameter is optional when starting a new TSO/E address space, and it is required when reconnecting to an existing TSO/E address space. If an address space with the specified identifier does not exist, a new TSO/E address space is created and assigned the identifier specified.
+        required: false
+        schema:
+          type: string
+      - name: system
+        in: query
+        description: System on which the TSO/E address space is to be created or reconnected. Specify the system nickname. This parameter is optional; if not specified, the request is processed on the local system.
+        required: false
+        schema:
+          type: string
+      - name: apptag
+        in: query
+        description: "apptag identifies the application that is responsible for creating the TSO/E address space, it is used by CEA. The value of apptag must be from 2 to 8 characters and cannot start with a digit. Characters are A-Z, a-z, 0-9, case is significant. \nIt is an optional parameter, if it’s omitted, the default value is set to IZUTSOAP."
+        required: false
+        schema:
+          type: string
+      - name: runas
+        in: query
+        description: "runas identifies the surrogate user ID that is used to start TSO address space so that request submitter can run program in this TSO address space with the authority of the surrogate user. \nThe value must be a valid user ID"
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: "On completion, the service returns an HTTP response, which includes a status code indicating whether your request completed. Status code 200 indicates success. A status code of 4nn or 5nn indicates that an error has occurred. \nTThe response also includes a JSON object with additional information about the results of the request."
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  servletKey:
+                    type: string
+                  requestUser:
+                    type: string
+                  queueID:
+                    type: integer
+                    format: int32
+                    minimum: 0
+                  remoteSys:
+                    type: string
+                  ceatsoconn:
+                    type: string
+                  sessionID:
+                    type: string
+                  ver:
+                    type: string
+                  tsoData:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/tsoData'
+                  reused:
+                    type: boolean
+                  timeout:
+                    type: boolean
+                required:
+                - ceatsoconn
+                - queueID
+                - reused
+                - servletKey
+                - sessionID
+                - timeout
+                - tsoData
+                - ver
+              example:
+                servletKey: DEBUG46-P00-310-aaeoaaah
+                queueID: '458772'
+                remoteSys: P00
+                ceatsoconn: C3C5C1E8C3D6D5D5000000580000000100070014000004D800000021D7F0F0404040404000070014000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+                sessionID: '0x136'
+                ver: '0100'
+                tsoData:
+                - TSO MESSAGE:
+                    VERSION: '0100'
+                    DATA: IKJ56455I DEBUG46 LOGON IN PROGRESS AT 02:20:45 ON MARCH 13, 2019
+                - TSO MESSAGE:
+                    VERSION: '0100'
+                    DATA: '  '
+                - TSO PROMPT:
+                    VERSION: '0100'
+                    HIDDEN: 'FALSE'
+                reused: false
+                timeout: false
+  /zosmf/tsoApp/tso/ping/{servletKey}:
+    parameters:
+    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
+    put:
+      tags:
+      - TSO/E APIs
+      summary: Ping a TSO/E address space
+      description: |-
+        You can use this operation to ping a TSO/E address space. Doing so at regular intervals helps to ensure that the TSO/E address space remains active for the client. Otherwise, the server can end the TSO/E address space without warning.
+        Each TSO/E address space has an idle application time that the TSO/E address space services interface uses to determine whether the client application that is associated with the address space is active. If the idle application time is 10 minutes, the client application is considered to be inactive. In which case, the API ends all the TSO/E address spaces associated with the client application.
+        To prevent TSO/E address spaces from ending because of idle application time, callers can issue a ping request at least once every 5 minutes. Doing so informs the TSO/E address space services interface that the client application is still active, and causes the interface to reset the idle application time for all the TSO/E address spaces associated with the client application.
+      operationId: pingTSOAdressSpace
+      parameters:
+      - name: servletKey
+        in: path
+        description: Identifies the TSO/E address space for the service to ping.
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: "On completion, the service returns an HTTP response, which includes a status code indicating whether your request completed. Status code 200 indicates success. A status code of 4nn or 5nn indicates that an error has occurred. \nThe response also includes a JSON object that contains all the attributes in the JSON structure except the message data."
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  servletKey:
+                    type: string
+                  requestUser:
+                    type: string
+                  ver:
+                    type: string
+                  reused:
+                    type: boolean
+                  timeout:
+                    type: boolean
+              example:
+                servletKey: ZOSMFT1-39-aaawaaae
+                ver: '0100'
+                reused: false
+                timeout: false
+  /zosmf/tsoApp/tso/{servletKey}:
+    parameters:
+    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
+    get:
+      tags:
+      - TSO/E APIs
+      summary: Receive messages from a TSO/E address space
+      description: You can use this operation to receive messages from a TSO/E address space.
+      operationId: receiveTSOMessage
+      parameters:
+      - name: servletKey
+        in: path
+        description: Identifies the TSO/E address space from which to receive messages.
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: "On completion, the service returns an HTTP response, which includes a status code indicating whether your request completed. Status code 200 indicates success. A status code of 4nn or 5nn indicates that an error has occurred. \nThe response also includes a JSON object that contains the TSO/E response messages, or a timeout indication."
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  servletKey:
+                    type: string
+                  requestUser:
+                    type: string
+                  ver:
+                    type: string
+                  tsoData:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/tsoData'
+                  reused:
+                    type: boolean
+                  timeout:
+                    type: boolean
+              example:
+                servletKey: ZOSMFAD-71-aabcaaaf
+                ver: '0100'
+                tsoData:
+                - TSO MESSAGE:
+                    VERSION: '0100'
+                    DATA: --> LOGON proc version = 04/28/2011
+                - TSO MESSAGE:
+                    VERSION: '0100'
+                    DATA: '  '
+                - TSO MESSAGE:
+                    VERSION: '0100'
+                    DATA: --> System Name   = DCEIMGNE
+                - TSO MESSAGE:
+                    VERSION: '0100'
+                    DATA: --> System Suffix = NE
+                - TSO MESSAGE:
+                    VERSION: '0100'
+                    DATA: --> SYSPLEX Name  = CFCIMGNE
+                - TSO MESSAGE:
+                    VERSION: '0100'
+                    DATA: --> SYSRES Volume = SD1131
+                - TSO MESSAGE:
+                    VERSION: '0100'
+                    DATA: '  '
+                reused: false
+                timeout: false
+    put:
+      tags:
+      - TSO/E APIs
+      summary: Send messages to a TSO/E address space
+      description: You can use this operation to send TSO/E messages to a TSO/E address space.
+      operationId: sendTSOMessage
+      parameters:
+      - name: servletKey
+        in: path
+        description: Identifies the TSO/E address space to which the message will be sent.
+        required: true
+        schema:
+          type: string
+      - name: readreply
+        in: query
+        description: readreply is an optional parameter that indicates whether the service should send the message and immediately check for a response (default) or just send the message. To immediately check for a response, omit the parameter or set its value to true. Otherwise, set its value to false.
+        required: false
+        schema:
+          type: boolean
+          default: true
+      requestBody:
+        content:
+          text/plain:
+            schema:
+              type: string
+              example: '{"TSO RESPONSE":{"VERSION":"0100","DATA":"TIME"}}'
+        description: 'Your request must include a JSON format string that describes the message to be sent. The JSON format message has the following syntax: {"TSO RESPONSE":{"VERSION":"JSON-version","DATA":"data-value"}}, For example: {"TSO RESPONSE":{"VERSION":"0100","DATA":"TIME"}}. Note that the JSON format string should NOT include any extra space or line break.'
+        required: true
+      responses:
+        '200':
+          description: "On completion, the service returns an HTTP response, which includes a status code indicating whether your request completed. Status code 200 indicates success. A status code of 4nn or 5nn indicates that an error has occurred. \nThe response also includes a JSON object that contains the TSO/E response messages, or a timeout indication."
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  servletKey:
+                    type: string
+                  requestUser:
+                    type: string
+                  ver:
+                    type: string
+                  tsoData:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/tsoData'
+                  reused:
+                    type: boolean
+                  timeout:
+                    type: boolean
+              example:
+                servletKey: ZOSMFT1-63-aaaeaaaf
+                ver: '0100'
+                tsoData:
+                - TSO MESSAGE:
+                    VERSION: '0100'
+                    DATA: TIME-02:36:59 AM. CPU-00:00:00 SERVICE-2280 SESSION-00:00:01 MARCH 13,2019
+                - TSO MESSAGE:
+                    VERSION: '0100'
+                    DATA: 'READY '
+                - TSO PROMPT:
+                    VERSION: '0100'
+                    HIDDEN: 'FALSE'
+                reused: false
+                timeout: false
+    delete:
+      tags:
+      - TSO/E APIs
+      summary: End a TSO/E address space
+      description: You can use this operation to end a TSO/E address space or place it in a dormant state as a candidate for reconnection.
+      operationId: endTSOAddressSpace
+      parameters:
+      - name: servletKey
+        in: path
+        description: Identifies the TSO/E address space to which the message will be sent.
+        required: true
+        schema:
+          type: string
+      - name: tsoforcecancel
+        in: query
+        description: "tsoforcecancel is an optional parameter that indicates whether to use the CANCEL or LOGOFF command to end the TSO/E address space. The parameter can have one of the following values: \nTrue: The CANCEL command will be issued and the TSO/E address space will not be placed in a dormant state. \nFalse (default): The LOGOFF command will be issued. If the CEA reconnect feature is enabled in your installation, the TSO/E address space will be placed in a dormant state. Otherwise, the TSO/E session will end."
+        required: false
+        schema:
+          type: boolean
+          default: false
+      responses:
+        '200':
+          description: "On completion, the service returns an HTTP response, which includes a status code indicating whether your request completed. Status code 200 indicates success. A status code of 4nn or 5nn indicates that an error has occurred. \nThe response also includes a JSON object with additional information about the results of the request. "
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  servletKey:
+                    type: string
+                  requestUser:
+                    type: string
+                  ver:
+                    type: string
+                  reused:
+                    type: boolean
+                  timeout:
+                    type: boolean
+              example:
+                servletKey: ZOSMFT1-63-aaaeaaaf
+                ver: '0100'
+                reused: false
+                timeout: false
+  /zosmf/tsoApp/{version}/tso:
+    parameters:
+    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
+    get:
+      tags:
+      - TSO/E APIs
+      summary: Receive TSO/E command response
+      description: This API gets a response for the stateful TSO/E command. This means you set cmdState to stateful for a previous Issue command REST API.
+      operationId: receiveTsoCmdResponse
+      parameters:
+      - name: version
+        in: path
+        description: 'Identifies the version of the z/OSMF TSO/E REST Service. The following value is valid: v1.'
+        required: true
+        schema:
+          type: string
+          default: v1
+          enum:
+          - v1
+      - name: servletKey
+        in: query
+        description: A unique identifier for the servlet entry. It maps to the TSO/E address space in which the TSO/E stateful command is issued. You can get servletKey from the response of Issue TSO/E command API.
+        required: true
+        schema:
+          type: string
+      - name: maxWaitTime
+        in: query
+        description: "Specifies the maximum amount of time in seconds that the Get response API continues to get responses. The API will try to get as many responses as possible until a certain amount of time elapses or the TSO PROMPT is received. TSO PROMPT indicates that the TSO/E address space is ready for more input from the client. The input can either be a new command or the next part of the previous command. There's no further response for a TSO/E command after the TSO PROMPT is received. \nIf you do not specify the value for maxWaitTime, the API will get as many messages as possible until any of the following three things happen:\n  The TSO PROMPT is received.\n  The API returns no new response during the last 5 seconds.\n  30 seconds elapses. \nThe minimal value is 1 second. \nThe maximum value is 300, which means 5 mins."
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 300
+      - name: keyword
+        in: query
+        description: "Specifies a regular expression that you want to detect in the command response. \nFor example, suppose that you want to use a regular expression to find the phrase 'a regular' in the message 'This is a regular expression'. If you are not sure how many spaces exist between 'a' and 'regular' in the message, you can use following key: a[\\s]+regular"
+        required: false
+        schema:
+          type: string
+      - name: sourceCmd
+        in: query
+        description: "Specifies whether the API should return the TSO/E command which was issued previously by Issue command request. Case is not significant. \nY: Return tsoCmd in the response JSON. \nN: Do not return tsoCmd in the response JSON. This is the default."
+        required: false
+        schema:
+          type: string
+          default: N
+          enum:
+          - Y
+          - N
+      responses:
+        '200':
+          description: "On completion, the service returns an HTTP response, which includes a status code that indicates whether your request is complete. Status code 200 indicates success. A status code of 4nn or 5nn indicates an error. \nThe response also includes a JSON object that contains the TSO/E command response messages."
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  cmdResponse:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        message:
+                          type: string
+                          description: TSO/E command response message.
+                  tsoPromptReceived:
+                    type: string
+                    description: "Whether the TSO PROMPT sign is received in the command response: \nY, TSO PROMPT is received. \nN, TSO PROMPT is not received yet."
+                    enum:
+                    - Y
+                    - N
+                  keywordDetected:
+                    type: string
+                    description: "Result of the response detection request. Returned when keyword is specified. The values are: \nY, Matching record in the response was found. \nN, Matching record in the response was not found."
+                    enum:
+                    - Y
+                    - N
+                  sourceCmd:
+                    type: string
+                    description: The TSO/E command, which was issued by the Issue TSO/E command request previously. Returned when sourceCmd is Y.
+              example:
+                cmdResponse:
+                - message: 2 of 3
+                - message: 3 of 3
+                - message: 'READY '
+                tsoPromptReceived: Y
+        '500':
+          description: 'If a failure occurs, the response body contains a JSON object that describes the error. For detail information on the retrun code and error code, please refer to: https://www.ibm.com/support/knowledgecenter/SSLTBW_2.4.0/com.ibm.zos.v2r4.izua700/V2R4/zosmf/izua700/izuprog_API_TSOServices.htm'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TsoStatelessErrResponse'
+              example:
+                returnCode: '5'
+                reasonCode: '14'
+                description: Error happened when parsing tso response data.
+    put:
+      tags:
+      - TSO/E APIs
+      summary: Issue a TSO/E command and get response
+      description: You can use this operation to issue a TSO/E command and get correspond response.
+      operationId: IssueTSOCommand
+      parameters:
+      - name: version
+        in: path
+        description: 'Identifies the version of the z/OSMF TSO/E REST Service. The following value is valid: v1.'
+        required: true
+        schema:
+          type: string
+          default: v1
+          enum:
+          - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - tsoCmd
+              properties:
+                tsoCmd:
+                  type: string
+                  description: Specifies the command to issue.
+                system:
+                  type: string
+                  description: Name of the system in the same sysplex that the command is routed to. The default is the local system.
+                maxWaitTime:
+                  type: integer
+                  description: |-
+                    Specify the max amount of time in seconds, that the Issue command API will continue to get responses. The API tries to get as many responses as possible until the amount of time elapsed or until the TSO PROMPT is received. The TSO PROMPT indicates that the TSO address space is ready for more input from the client. The input can either be a new command or the next part of the previous command. After a TSO PROMPT is received, there is no further response for a TSO command.
+                     If you do not specify the value for maxWaitTime, the API will get as many messages as possible until any of the three things happen:
+                      The TSO PROMPT is received
+                      The API returns if there is no new response during last 5 seconds
+                      30 seconds elapses.
+                     The minimal value is 1 second.
+                     The maximum value is 300, which means 5 mins.
+                  minimum: 1
+                  maximum: 300
+                cmdState:
+                  type: string
+                  description: "Specify the state of the TSO/E command you want to issue: \nstateless: The tsoCmd is a stateless TSO/E command. You can use a single 'Issue TSO/E command REST API' to fulfil the request. Note that for stateless command, all the command responses are returned in the API response. You cannot perform any further action against the TSO/E address space which is used to issue the command. This is the default. For a single user, you can issue up to 45 stateless command APIs concurrently. Case is not significant. \nstateful: The tsoCmd is a stateful TSO/E command, which means you need to issue a series of TSO/E commands that are related to each other. You need to issue them one after another by the Issue command REST API. Case is not significant. \nThe address space serves these stateful commands, which are identified by the servletKey and kept alive for 10 minutes.  If there is no further Issue stateful command/get response request from the user during that time, the address space is released. \nFor a single user, you can issue up to 45 stateful command APIs concurrently. The API is differentiated by the servletKey. Even if you do not issue any stateful commands/get response API in the TSO/E address space identified by the servletKey, it is active for 10 minutes, and is counted as 1 of the 10 during those 10 minutes."
+                servletKey:
+                  type: string
+                  description: The unique identifier for a stateful TSO/E command entry. It maps to the TSO/E address space where the stateful TSO/E command is issued. You can get the servletKey from the response of the Issue TSO/E command API. The servletKey is only valid if you issued a stateful TSO/E command with Issue Command REST API previously, and for the first command of a serial of stateful TSO/E commands, you should not specify servletKey, you get the value of servletKey from the response JSON. The servletKey is invalid if you do not specify cmdState as stateful.
+                keyword:
+                  type: string
+                  description: "Specifies a regular expression that you want to detect in the command response. \nFor example, suppose that you want to use a regular expression to find the phrase 'a regular' in the message 'This is a regular expression'. If you are not sure how many spaces exist between 'a' and 'regular' in the message, you can use following key: a[\\s]+regular"
+                readReply:
+                  type: boolean
+                  description: readReply is an optional parameter that indicates whether the service should issue the command and immediately check for a response (default) or just issue the command. To immediately check for a response, omit the parameter or set its value to true. Otherwise, set its value to false.
+              example:
+                tsoCmd: TIME
+        description: The request content is expected to contain a JSON object.
+        required: true
+      responses:
+        '200':
+          description: "On completion, the service returns an HTTP response, which includes a status code that indicates whether your request is complete. Status code 200 indicates success. A status code of 4nn or 5nn indicates an error. \nThe response also includes a JSON object that contains the TSO/E command response messages."
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  cmdResponse:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        message:
+                          type: string
+                          description: TSO/E command response message.
+                  servletKey:
+                    type: string
+                    description: Unique identifier for the servlet entry. It maps to the TSO/E address space in which the TSO/E command is issued. The servletKey is returned only when cmdState is stateful.
+                  tsoPromptReceived:
+                    type: string
+                    description: "Whether the TSO PROMPT sign is received in the command response: \nY, TSO PROMPT is received. \nN, TSO PROMPT is not received yet."
+                    enum:
+                    - Y
+                    - N
+                  keywordDetected:
+                    type: string
+                    description: "The result of the response detection request. This is returned when the keyword is specified. The values are: \nY, Matching record in the response was found. \nN, Matching record in the response was not found."
+                    enum:
+                    - Y
+                    - N
+              example:
+                cmdResponse:
+                - message: IKJ56650I TIME-06:20:10 AM. CPU-00:00:00 SERVICE-587 SESSION-00:00:16 JANUARY 27,2021
+                - message: 'READY '
+                tsoPromptReceived: Y
+                servletKey: DEBUG48-78-aabeaaah
+        '500':
+          description: 'If a failure occurs, the response body contains a JSON object that describes the error. For detail information on the retrun code and error code, please refer to: https://www.ibm.com/support/knowledgecenter/SSLTBW_2.4.0/com.ibm.zos.v2r4.izua700/V2R4/zosmf/izua700/izuprog_API_TSOServices.htm'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TsoStatelessErrResponse'
+              example:
+                returnCode: '5'
+                reasonCode: '14'
+                description: Error happened when parsing TSO/E response data.
+components:
+  securitySchemes:
+    basicAuth:
+      type: http
+      scheme: basic
+      description: |-
+        HTTP Basic authentication. IBM documents this as one way a client passes a z/OS user ID and password to z/OSMF. The captured swagger has no securityDefinitions. It models Basic authentication as a header parameter named Authorization only on POST /zosmf/services/authenticate. OpenAPI 3.0 says a header parameter named Authorization is ignored, so that parameter is not copied and this scheme is used instead. IBM also documents client certificates and, after a login, an LtpaToken2 cookie and a jwtToken cookie. Those alternatives are not separate schemes in this file. The captured DELETE /zosmf/services/authenticate description names the cookies.
+        https://www.ibm.com/docs/en/zos/3.1.0?topic=guide-using-zosmf-rest-services
+  parameters:
+    X-CSRF-ZOSMF-HEADER:
+      name: X-CSRF-ZOSMF-HEADER
+      in: header
+      description: |-
+        This header is required for both browser and non-browser applications. Set the header to any value or an empty string. For more information, see Allowing cross-site access to REST services.
+
+        Conversion note: the captured parameter is marked required: false, while its description says the header is required. These service files set required: true and place the header on every path. IBM documents X-CSRF-ZOSMF-HEADER as required for browser and non-browser applications when CSRF checking is enabled. IZUPRMxx CSRF_SWITCH defaults to ON; a site can set it to OFF.
+        https://www.ibm.com/docs/en/zos/3.1.0?topic=guide-using-zosmf-rest-services
+        https://www.ibm.com/docs/en/zos/3.1.0?topic=system-izuprmxx-reference-information
+      required: true
+      schema:
+        type: string
+  schemas:
+    TsoStatelessErrResponse:
+      type: object
+      required:
+      - reason
+      - reasonCode
+      - returnCode
+      properties:
+        returnCode:
+          type: integer
+          format: int32
+          description: Identifies the category of error.
+        reasonCode:
+          type: integer
+          format: int32
+          description: Identifies the specific error.
+        reason:
+          type: string
+          description: Text that describes the cause of the error.
+    appResponse:
+      type: object
+      properties:
+        servletKey:
+          type: string
+        requestUser:
+          type: string
+        ver:
+          type: string
+        appData:
+          type: string
+          format: binary
+          description: Note that the appData is in binary, and there are no double quote around it.
+        reused:
+          type: boolean
+        timeout:
+          type: boolean
+    tsoData:
+      type: object
+      required:
+      - TSO MESSAGE
+      properties:
+        TSO MESSAGE:
+          $ref: '#/components/schemas/tsoMessage'
+        TSO PROMPT:
+          $ref: '#/components/schemas/tsoPrompt'
+    tsoMessage:
+      type: object
+      required:
+      - DATA
+      - VERSION
+      properties:
+        VERSION:
+          type: string
+          description: Message Version
+        DATA:
+          type: string
+          description: Message Data
+    tsoPrompt:
+      type: object
+      required:
+      - HIDDEN
+      - VERSION
+      properties:
+        VERSION:
+          type: string
+          description: Message Version
+        HIDDEN:
+          type: string
+          description: TRUE/FALSE
+      description: Indicates that the system requires a response from the client.

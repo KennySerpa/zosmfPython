@@ -1,0 +1,216 @@
+# OpenAPI 3.0 view of one service tag from the z/OSMF REST document
+# captured at GET /zosmf/api/docs on 2026-11-28.
+# The server URL is a template. See README.md and spec/CHANGES.md.
+openapi: 3.0.3
+info:
+  title: 'z/OSMF REST APIs: Software Service Instance Names'
+  version: 1.0.0
+  description: |-
+    Software Service Instance Names operations from the z/OSMF REST document captured at GET /zosmf/api/docs on 2026-11-28.
+
+    The captured document's info.version is "1.0.0". That field is not a z/OSMF product version. The product release was not in the captured document. GET /zosmf/info can return zosmf_version, zosmf_full_version, and zos_version when the server sends them.
+
+    Which operations a system actually serves depends on the z/OSMF version, the PTF level, and which optional services the site has enabled.
+
+    The server URL is a template. Paths already include /zosmf, which is how the captured swagger published them. The captured swagger has no basePath.
+
+    Calls use HTTP Basic authentication. Send header X-CSRF-ZOSMF-HEADER on each request. IBM documents that header as required for browser and non-browser applications when CSRF checking is enabled. IZUPRMxx CSRF_SWITCH defaults to ON.
+    https://www.ibm.com/docs/en/zos/3.1.0?topic=guide-using-zosmf-rest-services
+    https://www.ibm.com/docs/en/zos/3.1.0?topic=system-izuprmxx-reference-information
+servers:
+- url: https://{host}:{port}
+  description: z/OSMF origin. Paths in this file already start with /zosmf, matching the captured swagger, which has no basePath. Substitute your host and HTTPS port. A gateway that inserts its own prefix is not encoded here; see AGENTS.md.
+  variables:
+    host:
+      default: zosmf.example.com
+      description: Your z/OSMF hostname or IP address. The default is a placeholder, not a live system.
+    port:
+      default: '443'
+      description: Your site's z/OSMF HTTPS port. The z/OS 3.1.0 IZUPRMxx documentation says HTTP_SSL_PORT defaults to 443 and that a site can override it. That statement is about the product documentation, not a version or port claim for the system that served the captured spec. https://www.ibm.com/docs/en/zos/3.1.0?topic=system-izuprmxx-reference-information
+tags:
+- name: Software Service Instance Names
+  description: The captured tags array lists this tag and gives it no description. Operation summaries are copied onto each operation and listed in spec/INDEX.md. Which operations a system actually serves depends on the z/OSMF version, the PTF level, and which optional services the site has enabled.
+security:
+- basicAuth: []
+paths:
+  /zosmf/resource-mgmt/rest/1.0/ssin:
+    parameters:
+    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
+    get:
+      tags:
+      - Software Service Instance Names
+      summary: List Names
+      description: Takes query parameters specifying the criteria for the software services instance names to return.
+      operationId: ssinListNames
+      parameters:
+      - name: name
+        in: query
+        description: Name of the object for which SSINs should be obtained.
+        required: true
+        schema:
+          type: string
+      - name: registry-id
+        in: query
+        description: Identifier of the registry for which SSINs should be obtained.
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: The request succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Response_from_a_list_SSINs_request'
+        '400':
+          description: The request contained incorrect parameters.
+        '403':
+          description: The client does not have access rights to the content, i.e. they are unauthorized, so server is rejecting to give proper response.
+  /zosmf/resource-mgmt/rest/1.0/ssin/variable-name:
+    parameters:
+    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
+    post:
+      tags:
+      - Software Service Instance Names
+      summary: Create Variable Name
+      description: Takes JSON input specifying the fields to use to create the variable name.
+      operationId: ssinCreateVariableName
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Request_content_for_the_create_variable_name_request'
+        description: Request body.
+        required: true
+      responses:
+        '201':
+          description: The request succeeded and resulted in the creation of an object.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Response_from_a_create_variable_name_request'
+        '400':
+          description: The request contained incorrect parameters.
+        '403':
+          description: The client does not have access rights to the content, i.e. they are unauthorized, so server is rejecting to give proper response.
+  /zosmf/resource-mgmt/rest/1.0/unique-variable-names:
+    parameters:
+    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
+    post:
+      tags:
+      - Software Service Instance Names
+      summary: Create Unique Variable Names
+      description: Takes JSON input specifying the fields to use to create unique variable names.
+      operationId: ssinUniqueVariableNames
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Request_content_for_the_create_unique_variable_names_request'
+        description: Request body.
+        required: true
+      responses:
+        '201':
+          description: The request succeeded and resulted in the creation of an object.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Response_from_a_create_unique_variable_names_request'
+        '400':
+          description: The request contained incorrect parameters.
+        '403':
+          description: The client does not have access rights to the content, i.e. they are unauthorized, so server is rejecting to give proper response.
+components:
+  securitySchemes:
+    basicAuth:
+      type: http
+      scheme: basic
+      description: |-
+        HTTP Basic authentication. IBM documents this as one way a client passes a z/OS user ID and password to z/OSMF. The captured swagger has no securityDefinitions. It models Basic authentication as a header parameter named Authorization only on POST /zosmf/services/authenticate. OpenAPI 3.0 says a header parameter named Authorization is ignored, so that parameter is not copied and this scheme is used instead. IBM also documents client certificates and, after a login, an LtpaToken2 cookie and a jwtToken cookie. Those alternatives are not separate schemes in this file. The captured DELETE /zosmf/services/authenticate description names the cookies.
+        https://www.ibm.com/docs/en/zos/3.1.0?topic=guide-using-zosmf-rest-services
+  parameters:
+    X-CSRF-ZOSMF-HEADER:
+      name: X-CSRF-ZOSMF-HEADER
+      in: header
+      description: |-
+        This header is required for both browser and non-browser applications. Set the header to any value or an empty string. For more information, see Allowing cross-site access to REST services.
+
+        Conversion note: the captured parameter is marked required: false, while its description says the header is required. These service files set required: true and place the header on every path. IBM documents X-CSRF-ZOSMF-HEADER as required for browser and non-browser applications when CSRF checking is enabled. IZUPRMxx CSRF_SWITCH defaults to ON; a site can set it to OFF.
+        https://www.ibm.com/docs/en/zos/3.1.0?topic=guide-using-zosmf-rest-services
+        https://www.ibm.com/docs/en/zos/3.1.0?topic=system-izuprmxx-reference-information
+      required: true
+      schema:
+        type: string
+  schemas:
+    ListSsinEntryDTO:
+      type: object
+      required:
+      - provisioning-version
+      - provisioning-version-supported
+      - ssin
+      properties:
+        ssin:
+          type: string
+          description: Software service instance name
+        provisioning-version:
+          type: string
+          description: The provisioning version associated with the software service instance name object
+        provisioning-version-supported:
+          type: boolean
+          description: Indicates if the software service instance name object is supported by the currently running version of the software services provisioning software
+    Request_content_for_the_create_unique_variable_names_request:
+      type: object
+      required:
+      - quantity
+      properties:
+        prefix:
+          type: string
+          description: The prefix to be used when creating the variable names. If a prefix is not specified on the request, one is supplied by the service
+        quantity:
+          type: string
+          description: The number of names to be generated, 1-50
+      x-ibm-original-name: Request content for the create unique variable names request
+    Request_content_for_the_create_variable_name_request:
+      type: object
+      required:
+      - registry-id
+      - variable-prefix
+      properties:
+        variable-prefix:
+          type: string
+          description: The prefix to use to create the variable name
+        registry-id:
+          type: string
+          description: The ID of the software instance registry entry
+      x-ibm-original-name: Request content for the create variable name request
+    Response_from_a_create_unique_variable_names_request:
+      type: object
+      required:
+      - name-list
+      properties:
+        name-list:
+          type: array
+          description: The unique variable names that were created
+          items:
+            type: string
+      x-ibm-original-name: Response from a create unique variable names request
+    Response_from_a_create_variable_name_request:
+      type: object
+      required:
+      - name
+      properties:
+        name:
+          type: string
+          description: Variable name
+      x-ibm-original-name: Response from a create variable name request
+    Response_from_a_list_SSINs_request:
+      type: object
+      required:
+      - ssin-list
+      properties:
+        ssin-list:
+          type: array
+          description: Software service instance names
+          items:
+            $ref: '#/components/schemas/ListSsinEntryDTO'
+      x-ibm-original-name: Response from a list SSINs request

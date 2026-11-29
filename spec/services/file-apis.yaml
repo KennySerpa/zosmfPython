@@ -1,0 +1,802 @@
+# OpenAPI 3.0 view of one service tag from the z/OSMF REST document
+# captured at GET /zosmf/api/docs on 2026-11-28.
+# The server URL is a template. See README.md and spec/CHANGES.md.
+openapi: 3.0.3
+info:
+  title: 'z/OSMF REST APIs: File APIs'
+  version: 1.0.0
+  description: |-
+    File APIs operations from the z/OSMF REST document captured at GET /zosmf/api/docs on 2026-11-28.
+
+    The captured document's info.version is "1.0.0". That field is not a z/OSMF product version. The product release was not in the captured document. GET /zosmf/info can return zosmf_version, zosmf_full_version, and zos_version when the server sends them.
+
+    Which operations a system actually serves depends on the z/OSMF version, the PTF level, and which optional services the site has enabled.
+
+    The server URL is a template. Paths already include /zosmf, which is how the captured swagger published them. The captured swagger has no basePath.
+
+    Calls use HTTP Basic authentication. Send header X-CSRF-ZOSMF-HEADER on each request. IBM documents that header as required for browser and non-browser applications when CSRF checking is enabled. IZUPRMxx CSRF_SWITCH defaults to ON.
+    https://www.ibm.com/docs/en/zos/3.1.0?topic=guide-using-zosmf-rest-services
+    https://www.ibm.com/docs/en/zos/3.1.0?topic=system-izuprmxx-reference-information
+servers:
+- url: https://{host}:{port}
+  description: z/OSMF origin. Paths in this file already start with /zosmf, matching the captured swagger, which has no basePath. Substitute your host and HTTPS port. A gateway that inserts its own prefix is not encoded here; see AGENTS.md.
+  variables:
+    host:
+      default: zosmf.example.com
+      description: Your z/OSMF hostname or IP address. The default is a placeholder, not a live system.
+    port:
+      default: '443'
+      description: Your site's z/OSMF HTTPS port. The z/OS 3.1.0 IZUPRMxx documentation says HTTP_SSL_PORT defaults to 443 and that a site can override it. That statement is about the product documentation, not a version or port claim for the system that served the captured spec. https://www.ibm.com/docs/en/zos/3.1.0?topic=system-izuprmxx-reference-information
+tags:
+- name: File APIs
+  description: The captured tags array lists this tag and gives it no description. Operation summaries are copied onto each operation and listed in spec/INDEX.md. Which operations a system actually serves depends on the z/OSMF version, the PTF level, and which optional services the site has enabled.
+  externalDocs:
+    url: https://www.ibm.com/support/knowledgecenter/SSLTBW_2.3.0/com.ibm.zos.v2r3.izua700/IZUHPINFO_API_RESTFILES.htm
+    description: z/OS data set and file REST interface
+security:
+- basicAuth: []
+paths:
+  /zosmf/restfiles/fs:
+    parameters:
+    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
+    get:
+      tags:
+      - File APIs
+      summary: List the files and directories of a UNIX file path
+      description: You can use this operation to list the files and directories in a UNIX file path on a z/OS system.
+      operationId: GetListUNIXfiles
+      parameters:
+      - name: path
+        in: query
+        description: |
+          is a query parameter that specifies the directory containing the files and directories to be listed.
+
+          This parameter identifies the UNIX directory that contains the files and directories to be listed. This parameter is required and can consist of one or more directories in the hierarchical file system structure, or a fully qualified file name. A fully qualified file name, which consists of the name of each directory in the path to a file plus the file name itself, can be up to 1023 bytes long. You cannot use wildcard characters for this parameter.
+        required: true
+        schema:
+          type: string
+      - name: depth
+        in: query
+        description: |
+          The default is 0, in which case all subdirectories under path are listed without regard to depth. When depth > 1 subdirectories up to depth are listed. When depth = 1, only the files in 'path' are listed. The name field in the returned JSON document will contain the path of the entry relative to the 'path' query parameter.
+        required: false
+        schema:
+          type: integer
+      - name: limit
+        in: query
+        description: |
+          The limit parameter specifies the maximum number of items to return.
+
+          Notes: This option is the same as X-IBM-Max-Items, but is added as query parameter for convenience. If both limit and X-IBM-Max-Items are supplied, limit is used.
+        required: false
+        schema:
+          type: integer
+      - name: filesys
+        in: query
+        description: The default value for this parameter is same. When set to same, only the sub directories on the same file system as the path parameter are listed. If the value is all, then all sub directories under path are listed.
+        required: false
+        schema:
+          type: string
+      - name: symlinks
+        in: query
+        description: The default value for this parameter is follow. When using the follow value, symbolic links are followed. If the value is set to report, symbolic links are returned, but not followed.
+        required: false
+        schema:
+          type: string
+      - name: group
+        in: query
+        description: To access this parameter select entries that have a group owner of name. If name is an int value, select entries that have a group owner of GID.
+        required: false
+        schema:
+          type: string
+      - name: mtime
+        in: query
+        description: To access this parameter select entries that were modified with a value of number days ago. If a number is given without a sign (minus or plus sign), files modified exactly number of days ago are selected. If number is preceded with a plus sign, files modified more than number of days ago are selected. If number is preceded with a minus sign, files modified less than number of days ago are selected.
+        required: false
+        schema:
+          type: string
+      - name: name
+        in: query
+        description: To access this parameter select entries that match pattern according to the rules of fnmatch(). The supplied pattern is matched against the absolute path of the entry, with behavior similar to the find -name option.
+        required: false
+        schema:
+          type: string
+      - name: size
+        in: query
+        description: |
+          To access this parameter select files that are number long. If number does not include a suffix, the number of the file size in bytes. If number includes a suffix of K, the number size is in 1024 byte blocks; if M, the number size is 1048578 byte blocks, and if G the number size is 1073741824 byte blocks. If number is given without a plus or minus sign, files of the size matching number exactly are selected. If number is preceded with a plus sign, files larger than number are selected. If number is preceded with a minus sign, files smaller than number are selected.
+
+          If this parameter is specified, only regular files, see the type parameter, are checked.
+        required: false
+        schema:
+          type: integer
+      - name: perm
+        in: query
+        description: |
+          To access this parameter select entries whose permissions match the value octal_mask. If octal_mask is prefixed by a minus sign, then entries that have at least all of the bits set are present in octal_mask. Otherwise only select entries whose permission bits match octal_mask exactly.
+
+          Only the rightmost 12 bits (07777) of octal_mask are used.
+        required: false
+        schema:
+          type: string
+      - name: type
+        in: query
+        description: |
+          To access this parameter select entries based on type as follows: * c Character special file * d Directory * f Regular file * l Symbolic link * p FIFO (named pipe) * s Socket. If this parameter is specified with the size parameter, it must be set to 'f'. Sizes associated with all other types are unspecified
+        required: false
+        schema:
+          type: string
+      - name: user
+        in: query
+        description: To access this parameter select entries that have a user owner of name. If name is an int value, select entries that have a user owner of UID.
+        required: false
+        schema:
+          type: string
+      - name: X-IBM-Max-Items
+        in: header
+        description: This header value specifies the maximum number of items to return. To request that all items be returned, set this header to 0. If you omit this header, or specify an incorrect value, up to 1000 items are returned by default.
+        required: false
+        schema:
+          type: integer
+      - name: X-IBM-Lstat
+        in: header
+        description: If the value of this header is "true", an lstat() is performed on the path rather than stat() and a list containing one item is returned with the lstat results. For more information regarding lstat() and stat(), please refer to the z/OS XL C/C++ Runtime Library Reference.
+        required: false
+        schema:
+          type: boolean
+      - $ref: '#/components/parameters/IBMAsyncThreshold'
+      - $ref: '#/components/parameters/IBMResponseTimeout'
+      - $ref: '#/components/parameters/IBMTargetSystem'
+      - $ref: '#/components/parameters/IBMSessionLimitWait'
+      - $ref: '#/components/parameters/IBMRequestAccountNumber'
+      - $ref: '#/components/parameters/IBMRequestProcedure'
+      - $ref: '#/components/parameters/IBMRequestRegionSize'
+      responses:
+        '200':
+          description: For a successful request, the HTTP response includes an array of matching of UNIX files and directories, each as a JSON list document.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FileList'
+              example:
+                items:
+                - name: .
+                  mode: drwxrwxrwx
+                  size: 8192
+                  uid: 0
+                  user: WSADMIN
+                  gid: 1
+                  group: OMVSGRP
+                  mtime: '2015-11-24T02:12:04'
+                - name: ..
+                  mode: drwxr-xr-x
+                  size: 8192
+                  uid: 0
+                  user: WSADMIN
+                  gid: 1
+                  group: OMVSGRP
+                  mtime: '2015-09-15T02:38:29'
+                - name: .profile
+                  mode: -rwxrwxrwx
+                  size: 849
+                  uid: 0
+                  user: WSADMIN
+                  gid: 1
+                  group: OMVSGRP
+                  mtime: '2013-02-13T12:08:29'
+                - name: .sh_history
+                  mode: -rw-------
+                  size: 4662
+                  uid: 0
+                  user: WSADMIN
+                  gid: 1
+                  group: OMVSGRP
+                  mtime: '2013-06-06T18:09:28'
+                - name: myFile.txt
+                  mode: -rw-r--r--
+                  size: 20
+                  uid: 0
+                  user: WSADMIN
+                  gid: 1
+                  group: OMVSGRP
+                  mtime: '2015-11-24T02:12:04'
+                - name: profile.add
+                  mode: -rwxrwxrwx
+                  size: 888
+                  uid: 0
+                  user: WSADMIN
+                  gid: 1
+                  group: OMVSGRP
+                  mtime: '2013-05-07T11:23:08'
+                returnedRows: 6
+                totalRows: 6
+                JSONversion: 1
+          headers:
+            X-IBM-Txid:
+              description: This header returns the transaction id that was assigned by z/OSMF to the request. It can be useful for diagnostic purposes to identify z/OSMF log records relating to a failed transaction. This txid will also be logged in the TSO address space. It should not be used for other purposes; its format can change; and it may or may not be present in future releases.
+              schema:
+                type: string
+  /zosmf/restfiles/fs/{file-path-name}:
+    parameters:
+    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
+    put:
+      tags:
+      - File APIs
+      summary: z/OS UNIX file utilities
+      description: 'You can use the z/OS UNIX file utilities to operate on a Unix System Services file or directory. Operations include: chmod, chown, chtag, copy, extattr, getfacl, move, setfacl, link and unlink.'
+      operationId: PutUnixFileUtilities
+      parameters:
+      - name: file-path-name
+        in: path
+        description: identifies the UNIX file/directory to be the target of the operation. This is required and must consist of a fully qualified path and file/directory name.
+        required: true
+        schema:
+          type: string
+      - name: X-IBM-BPXK-AUTOCVT
+        in: header
+        description: |
+          This header is optional; use it to indicate how file auto conversion is handled when using the copy operation to copy text mode data sets to POSIX files, if you omit this header, the system default is taken.
+
+          - 'on' or 'all': The target file is a candidate for automatic conversion if its TXTFLAG is tagged TEXT and the source data set is type TEXT.
+          - 'off': The target file is not a candidate for automatic conversion
+        required: false
+        schema:
+          type: string
+          enum:
+          - 'on'
+          - all
+          - 'off'
+      - $ref: '#/components/parameters/IBMAsyncThreshold'
+      - $ref: '#/components/parameters/IBMResponseTimeout'
+      - $ref: '#/components/parameters/IBMTargetSystem'
+      - $ref: '#/components/parameters/IBMSessionLimitWait'
+      - $ref: '#/components/parameters/IBMRequestAccountNumber'
+      - $ref: '#/components/parameters/IBMRequestProcedure'
+      - $ref: '#/components/parameters/IBMRequestRegionSize'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                recursive:
+                  type: boolean
+                  description: |
+                    The default is false. When 'true', the file mode bits of the directory and all files in the file hierarchy below it are changed. (chmod -R or ln -R).
+
+                    This property is only applicable to "chmod", "chown" and "link" function.
+                from-dataset:
+                  type: object
+                  description: |
+                    You can use either from:file-or-directory or from-dataset.
+
+                    This property is only applicable to "copy" function.
+                  title: from-dataset
+                  properties: {}
+                overwrite:
+                  type: boolean
+                  description: |
+                    The default is true.
+
+                    This property is only applicable to "copy", "move" function.
+                use-commas:
+                  type: boolean
+                  description: |
+                    The default is 'false'. When true, displays each ACL entry,using commas to separate the ACL entries instead of newlines.
+
+                    This property is only applicable to "getfacl" function.
+                suppress-header:
+                  type: boolean
+                  description: |
+                    The default is 'false'. When true, the comment header (the first three lines of each file's output) is not to be displayed (getfacl -m).
+
+                    This property is only applicable to "getfacl" function.
+                suppress-baseacl:
+                  type: boolean
+                  description: |
+                    The default is 'false'. When true, displays only the extended ACL entries. Does not display the base ACL entries (getfacl -o).
+
+                    This property is only applicable to "getfacl" function.
+                abort:
+                  type: boolean
+                  description: |
+                    The default is false. When true, aborts processing if an error or warning occurs. See the setfacl command documentation for complete documentation on the errors and warnings (setfacl -a).
+
+                    This property is only applicable to "getfacl" function.
+                force:
+                  type: boolean
+                  description: |
+                    The default is false. When it is true, force links files and deletes any conflicting path names that do not have confirmation.
+
+                    This property is only applicable to the "link" function.
+              title: '           '
+              example:
+                request: move
+                from: /etc/inetd.conf
+        description: 'A JSON request document (content-type=application/json, character-encoding=UTF-8) must be supplied in one of the following forms:'
+        required: true
+      responses:
+        '200':
+          description: On completion, the service returns an HTTP response, which includes a status code indicating whether your request completed. Status code 200 OK indicates success.
+          headers:
+            X-IBM-Txid:
+              description: This header returns the transaction id that was assigned by z/OSMF to the request. It can be useful for diagnostic purposes to identify z/OSMF log records relating to a failed transaction. This txid will also be logged in the TSO address space. It should not be used for other purposes; its format can change; and it may or may not be present in future releases.
+              schema:
+                type: string
+  /zosmf/restfiles/fs/{filepath-name}:
+    parameters:
+    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
+    get:
+      tags:
+      - File APIs
+      summary: Retrieve the contents of a z/OS UNIX file
+      description: You can use this operation to retrieve the contents of a z/OS� UNIX System Services file.
+      operationId: GetReadUnixFile
+      parameters:
+      - name: filepath-name
+        in: path
+        description: identifies the UNIX file to be read. This parameter is required and must consist of a fully qualified path and file name.
+        required: true
+        schema:
+          type: string
+      - name: search
+        in: query
+        description: |
+          The file is searched for the first line that contains the string, without respect to case (by default).
+
+          Optionally, insensitive=false may be specified for case sensitive matching.
+
+          This parameter may not be specified with the research= parameter.
+        required: false
+        schema:
+          type: string
+      - name: research
+        in: query
+        description: |
+          The file is searched for the first line that matches the given extended regular expression.
+
+          This parameter may not be specified with the search= parameter.
+
+          Implementation note: the regcomp() C Library function with the REG_EXTENDED flag is used.
+        required: false
+        schema:
+          type: string
+      - name: insensitive
+        in: query
+        description: |
+          The default is 'true'. When 'true', searches (search and research) are case insensitive. For case sensitive searches, specify 'false'.
+        required: false
+        schema:
+          type: boolean
+      - name: maxreturnsize
+        in: query
+        description: |
+          This parameter may be specified only with search= or research=.
+          The value given is the maximum number of lines to return.
+          The default, if not specified, is 100.
+        required: false
+        schema:
+          type: integer
+      - name: If-None-Match
+        in: header
+        description: |
+          This header is optional; use it to specify the ETag token to be used to correlate this request with a previous request. If the data on the z/OS host has not changed since the ETag token was generated, z/OSMF returns a status of HTTP 304 Not Modified.
+
+          For an initial request to the resource, you can omit this header.
+        required: false
+        schema:
+          type: string
+      - name: Range
+        in: header
+        description: "This header is optional; use this header to retrieve a range of bytes from a file. This header is supported only when X-IBM-Data-Type=binary. Specify this range using the following:\n\nbytes=first-byte-pos \"-\" last-byte-pos\n\nThe first-byte-pos value is the byte-offset of the first byte in a range. The last-byte-pos value is the byte-offset of the last byte in the range. The byte positions specified are inclusive. Byte offsets start at zero. When last-byte-pos is not specified or is zero, the range extends to the end of the file. When the first-byte-pos is not specified, a tail range is returned. Comma separated ranges are not supported. For an initial request to the resource, you can omit this header.\n\nUsage notes: If the range cannot be satisfied, i.e. zero bytes are returned, then a status code of 416 is set.\n\nExamples (assuming a file with 10000 bytes): \n\nbytes=0-499 retrieves the first 500 bytes \n\nbytes=500-999 retrieves the second 500 bytes \n\nbytes=500- retrieves the final 9500 bytes \n\nbytes=-500 retrieves the final 500 bytes\n"
+        required: false
+        schema:
+          type: string
+      - name: X-IBM-Record-Range
+        in: header
+        description: |
+          Use this header to retrieve a range of records (lines delimited by '\n') from a file. You can specify this range using either of the following formats:
+
+          - SSS-EEE: Where SSS identifies the start record and EEE identifies the end record to be retrieved. Both values are relative offsets (0-based). When EEE is set to 0, records through the end of the file are retrieved. When SSS is omitted (i.e. -EEE), the final EEE records of the file are retrieved.
+          - SSS,NNN: Where SSS identifies the start record and NNN identifies the number of records to be retrieved.
+
+          Usage notes: If X-IBM-Record-Range is specified with Range an error is reported. If zero bytes are returned due to the range specified, status code 500 is returned.
+        required: false
+        schema:
+          type: string
+      - name: X-IBM-Data-Type
+        in: header
+        description: |
+          This header is optional; use it to indicate whether data conversion is to be performed on the returned data, as follows:
+
+          - When set to text, data conversion is performed. The data transfer process converts each record from EBCDIC to the charset specified on the "Content-Type" header of the request. If no charset is specified, the default is ISO8859-1.
+
+          A value "text;fileEncoding=[codepage]" may be used to select an alternate EBCDIC codepage.  The default is IBM-1047.
+          Note: an alternate file encoding may not be specified with the "research" query parameter.
+          - When set to binary, no data conversion is performed. The data transfer process returns each line of data as-is, without translation.
+
+          If you omit this header, the default is text; the response is converted.
+        required: false
+        schema:
+          type: string
+      - $ref: '#/components/parameters/IBMAsyncThreshold'
+      - $ref: '#/components/parameters/IBMResponseTimeout'
+      - $ref: '#/components/parameters/IBMTargetSystem'
+      - $ref: '#/components/parameters/IBMSessionLimitWait'
+      - $ref: '#/components/parameters/IBMRequestAccountNumber'
+      - $ref: '#/components/parameters/IBMRequestProcedure'
+      - $ref: '#/components/parameters/IBMRequestRegionSize'
+      - $ref: '#/components/parameters/AcceptEncoding'
+      responses:
+        '200':
+          description: |
+            On completion, the service returns an HTTP response, which includes a status code indicating whether your request completed. Status code 200 indicates success.
+
+            For a successful request, the HTTP response contains the following:
+
+            - Status code indicating that the request completed (status code 200)
+            - ETag that you can use on subsequent requests to test for changes to the resource
+            - Content-Length response header that specifies the amount of data that was returned (in bytes)
+            - A response body that contains the resource in plain text.
+          headers:
+            X-IBM-Txid:
+              description: This header returns the transaction id that was assigned by z/OSMF to the request. It can be useful for diagnostic purposes to identify z/OSMF log records relating to a failed transaction. This txid will also be logged in the TSO address space. It should not be used for other purposes; its format can change; and it may or may not be present in future releases.
+              schema:
+                type: string
+        '206':
+          description: Status code 206 indicates that a part of the file has been returned as a result of a Range header on the request. Accompanying this status code will be a Content-Range header in the form sss-eee/nnnnnn where sss-eee is the byte range that was actually returned and nnnnnn is the length of the file. This status is returned only for the standard range header, not the custom X-IBM-Record-Range header.
+          headers:
+            X-IBM-Txid:
+              description: This header returns the transaction id that was assigned by z/OSMF to the request. It can be useful for diagnostic purposes to identify z/OSMF log records relating to a failed transaction. This txid will also be logged in the TSO address space. It should not be used for other purposes; its format can change; and it may or may not be present in future releases.
+              schema:
+                type: string
+        '304':
+          description: Status code 304 indicates an unchanged file when a conditional get is performed (such as when using the If-None-Match header with an ETag from a previous response).
+          headers:
+            X-IBM-Txid:
+              description: This header returns the transaction id that was assigned by z/OSMF to the request. It can be useful for diagnostic purposes to identify z/OSMF log records relating to a failed transaction. This txid will also be logged in the TSO address space. It should not be used for other purposes; its format can change; and it may or may not be present in future releases.
+              schema:
+                type: string
+        '404':
+          description: For errors, the HTTP response includes error information as a JSON error report document.
+          content:
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/FileErrorReport'
+          headers:
+            X-IBM-Txid:
+              description: This header returns the transaction id that was assigned by z/OSMF to the request. It can be useful for diagnostic purposes to identify z/OSMF log records relating to a failed transaction. This txid will also be logged in the TSO address space. It should not be used for other purposes; its format can change; and it may or may not be present in future releases.
+              schema:
+                type: string
+        '416':
+          description: Status code 416 indicates that zero bytes have been returned due to the Range header on the request. This status is returned only for the standard range header, not the custom X-IBM-Record-Range header.
+          headers:
+            X-IBM-Txid:
+              description: This header returns the transaction id that was assigned by z/OSMF to the request. It can be useful for diagnostic purposes to identify z/OSMF log records relating to a failed transaction. This txid will also be logged in the TSO address space. It should not be used for other purposes; its format can change; and it may or may not be present in future releases.
+              schema:
+                type: string
+    post:
+      tags:
+      - File APIs
+      summary: Create a UNIX file or directory
+      description: You can use this operation to create a UNIX file or directory.
+      operationId: CreateUnixFile
+      parameters:
+      - name: filepath-name
+        in: path
+        description: is the name of the file or directory you are going to create.
+        required: true
+        schema:
+          type: string
+      - $ref: '#/components/parameters/IBMAsyncThreshold'
+      - $ref: '#/components/parameters/IBMResponseTimeout'
+      - $ref: '#/components/parameters/IBMTargetSystem'
+      - $ref: '#/components/parameters/IBMSessionLimitWait'
+      - $ref: '#/components/parameters/IBMRequestAccountNumber'
+      - $ref: '#/components/parameters/IBMRequestProcedure'
+      - $ref: '#/components/parameters/IBMRequestRegionSize'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                type:
+                  type: string
+                  description: |
+                    The request type. This field supports the values: directory or dir to create a directory. The value: file is supported to create a file.
+                mode:
+                  type: string
+                  description: |
+                    Specifies the file or directory permission bits to be used in creating the file or directory. The characters used to describe permissions are:
+
+                    - r: Permission to read the file
+                    - w: Permission to write on the file
+                    - x: Permission to execute the file
+                    - -: No permission
+
+                    An example would be: rwxrwxrwx
+
+                    The nine characters are in three groups of three; they describe the permissions on the file or directory. The first group of 3 describes owner permissions; the second describes group permissions; the third describes other (or world) permissions.
+              title: '          '
+              example:
+                type: file
+                mode: RWXRW-RW-
+        description: The request body to create a UNIX file or directory is shown in Request body to create a UNIX file or directory.
+        required: true
+      responses:
+        '201':
+          description: For a successful create request, 201 Created is returned instead of returning an array of matching data sets.
+          headers:
+            X-IBM-Txid:
+              description: This header returns the transaction id that was assigned by z/OSMF to the request. It can be useful for diagnostic purposes to identify z/OSMF log records relating to a failed transaction. This txid will also be logged in the TSO address space. It should not be used for other purposes; its format can change; and it may or may not be present in future releases.
+              schema:
+                type: string
+    put:
+      tags:
+      - File APIs
+      summary: Write data to a z/OS UNIX file
+      description: You can use this operation to write data to an existing z/OS� UNIX System Services file.
+      operationId: PutWriteUnixFile
+      parameters:
+      - name: filepath-name
+        in: path
+        description: identifies the UNIX file to which to write. This parameter is required and must consist of a fully qualified path and file name.
+        required: true
+        schema:
+          type: string
+      - name: If-Match
+        in: header
+        description: |
+          This header is optional; use it to specify the ETag to be used for correlating this request with a previous request on the same UNIX file. If the file has not changed since the ETag was generated, the request is processed. Otherwise, if the file has been modified, the request is failed with status code HTTP 412.
+
+          If you omit this header, the data is always written, regardless of whether the file is changed.
+        required: false
+        schema:
+          type: string
+      - name: X-IBM-Data-Type
+        in: header
+        description: "This header is optional; use it to indicate whether data conversion is to be performed on the data to be written, as follows:\n\n- text: When set to text, data conversion is performed. The data transfer process converts each byte from the charset specified on the \"Content-Type\" header of the request. If no charset is specified, the default is ISO8859-1. Line Feed characters are left intact. This is the default value.\n\nA value \"text;fileEncoding=[codepage]\" may be used to select an alternate EBCDIC target codepage.  The default is IBM-1047.\n\nA value \"text;crlf=true\" can be used to control whether each input text line is terminated with a carriage return line feed(CRLF), rather than a line feed(LF), which is the default.\n\n  Note: When set to 'text' and \"Content-Type\" is \"application/x-ibm-diff-e\", the input consists of commands in the same format as produced by the z/OS UNIX 'diff -e' command. These commands are used to add, replace and delete lines in the target data set. The following commands are supported:\n\n  a\n  c\n  d\n  s/.//\n  opt : g|<n>, g means global \n  n means search and replace <n> times\n  \n  Each command may be optionally preceded by a line or line range, as allowed by the z/OS UNIX 'ed' command. If an error is detected while processing a command,status code 500 is returned with an exception.\n- binary: When set to binary, no conversion is performed.\n\nIf you omit this header, the default is text; the data is converted.\n"
+        required: false
+        schema:
+          type: string
+          enum:
+          - text
+          - binary
+      - $ref: '#/components/parameters/IBMAsyncThreshold'
+      - $ref: '#/components/parameters/IBMResponseTimeout'
+      - $ref: '#/components/parameters/IBMTargetSystem'
+      - $ref: '#/components/parameters/IBMSessionLimitWait'
+      - $ref: '#/components/parameters/IBMRequestAccountNumber'
+      - $ref: '#/components/parameters/IBMRequestProcedure'
+      - $ref: '#/components/parameters/IBMRequestRegionSize'
+      requestBody:
+        content:
+          text/plain:
+            schema:
+              type: string
+        description: |
+          The data to write to the target data set. The data is interpreted according to the content-type as one of binary, text, record or 'diff -e' format according a combination of the "Content-Type" and the value of the X-IBM-Data-Type custom header, if present.
+        required: true
+      responses:
+        '204':
+          description: On completion, the service returns an HTTP response, which includes a status code indicating whether your request completed. Status code 204 indicates success.
+          headers:
+            X-IBM-Txid:
+              description: This header returns the transaction id that was assigned by z/OSMF to the request. It can be useful for diagnostic purposes to identify z/OSMF log records relating to a failed transaction. This txid will also be logged in the TSO address space. It should not be used for other purposes; its format can change; and it may or may not be present in future releases.
+              schema:
+                type: string
+    delete:
+      tags:
+      - File APIs
+      summary: Delete a UNIX file or directory
+      description: You can use this operation to delete a UNIX file or directory.
+      operationId: DeleteUnixFile
+      parameters:
+      - name: filepath-name
+        in: path
+        description: is the name of the file or directory you are going to delete.
+        required: true
+        schema:
+          type: string
+      - name: X-IBM-Option
+        in: header
+        description: An optional parameter for deleting a directory. If it is not specified, only the empty directory can be deleted. If it is specified as recursive, it means all the files and sub-directories will be deleted.
+        required: false
+        schema:
+          type: string
+      - $ref: '#/components/parameters/IBMAsyncThreshold'
+      - $ref: '#/components/parameters/IBMResponseTimeout'
+      - $ref: '#/components/parameters/IBMTargetSystem'
+      - $ref: '#/components/parameters/IBMSessionLimitWait'
+      - $ref: '#/components/parameters/IBMRequestAccountNumber'
+      - $ref: '#/components/parameters/IBMRequestProcedure'
+      - $ref: '#/components/parameters/IBMRequestRegionSize'
+      responses:
+        '204':
+          description: If the request is successfully executed, status code 204 indicates success and no content returned is returned.
+          headers:
+            X-IBM-Txid:
+              description: This header returns the transaction id that was assigned by z/OSMF to the request. It can be useful for diagnostic purposes to identify z/OSMF log records relating to a failed transaction. This txid will also be logged in the TSO address space. It should not be used for other purposes; its format can change; and it may or may not be present in future releases.
+              schema:
+                type: string
+components:
+  securitySchemes:
+    basicAuth:
+      type: http
+      scheme: basic
+      description: |-
+        HTTP Basic authentication. IBM documents this as one way a client passes a z/OS user ID and password to z/OSMF. The captured swagger has no securityDefinitions. It models Basic authentication as a header parameter named Authorization only on POST /zosmf/services/authenticate. OpenAPI 3.0 says a header parameter named Authorization is ignored, so that parameter is not copied and this scheme is used instead. IBM also documents client certificates and, after a login, an LtpaToken2 cookie and a jwtToken cookie. Those alternatives are not separate schemes in this file. The captured DELETE /zosmf/services/authenticate description names the cookies.
+        https://www.ibm.com/docs/en/zos/3.1.0?topic=guide-using-zosmf-rest-services
+  parameters:
+    X-CSRF-ZOSMF-HEADER:
+      name: X-CSRF-ZOSMF-HEADER
+      in: header
+      description: |-
+        This header is required for both browser and non-browser applications. Set the header to any value or an empty string. For more information, see Allowing cross-site access to REST services.
+
+        Conversion note: the captured parameter is marked required: false, while its description says the header is required. These service files set required: true and place the header on every path. IBM documents X-CSRF-ZOSMF-HEADER as required for browser and non-browser applications when CSRF checking is enabled. IZUPRMxx CSRF_SWITCH defaults to ON; a site can set it to OFF.
+        https://www.ibm.com/docs/en/zos/3.1.0?topic=guide-using-zosmf-rest-services
+        https://www.ibm.com/docs/en/zos/3.1.0?topic=system-izuprmxx-reference-information
+      required: true
+      schema:
+        type: string
+    AcceptEncoding:
+      name: Accept-Encoding
+      in: header
+      description: "This header is optional. The HTTP header Accept-Encoding is a compression algorithm of request header. It is used to tell the server which encoding it supports. Then the server will respond in any of the supporting encoding formats. \n\n Note: Compression occurs only when the response content is bigger than 4096 bytes. This header can be used for all the Dataset APIs and File APIs.\n"
+      required: false
+      schema:
+        type: string
+    IBMAsyncThreshold:
+      name: X-IBM-Async-Threshold
+      in: header
+      description: This header can be added to a request to enable support for asynchronous responses with the HTTP status code 202 Accepted. This specifies the number of seconds that the client wishes to wait for a response before receiving a 202 Accepted response. This response includes a Location response header with the URL (excluding protocol, host, and port) that can be used with a subsequent GET method request to obtain the results from the original request. Each subsequent request includes its own X-IBM-Async-Threshold header if additional async responses are required. The value of this header must be an integer between 0 and 60 seconds. A value of 0 indicates that an async response is returned if the actual response is not immediately available. If X-IBM-Async-Threshold is specified, then X-IBM-Response-Timeout does not apply and is ignored. A DELETE method request can also be sent to the URL returned in an asynchronous response to abandon the original request and terminate the associated CEA TSO address space.
+      required: false
+      schema:
+        type: integer
+    IBMRequestAccountNumber:
+      name: X-IBM-Request-Acctnum
+      in: header
+      description: |
+        This header specifies the account number to be used for the TSO/E logon procedure that is used for the z/OS data set and file REST interface services. The valid value is a valid accounting number in your installation.
+
+        Note:
+        - If you do not use this header, the RESTAPI_FILE ACCT value specified in z/OSMF parmlib is used again as a TSO/E logon procedure account number.
+        - If you use this header, but specify a string with a length smaller than 1 or longer than 40, the request will fail. Otherwise, it will override the RESTAPI_FILE ACCT value specified in z/OSMF parmlib. This header takes effect just when creating a new TSO. If the request is reusing an existing TSO, this header is ignored.
+      required: false
+      schema:
+        type: string
+    IBMRequestProcedure:
+      name: X-IBM-Request-Proc
+      in: header
+      description: |
+        This header specifies the TSO procedure name that is used for the TSO/E logon procedure, which is used for the z/OS data set and file REST interfaces.
+
+        Note:
+        - If you do not use this header, the RESTAPI_FILE PROC value specified in z/OSMF parmlib is used again as a TSO/E logon procedure name.
+        - If you use this header and specify a string with a length smaller than 1 or longer than 8, the request fails. Otherwise, it overrides the RESTAPI_FILE PROC value specified in z/OSMF parmlib. This header only takes effect when you create a new TSO. If the request is reusing an existing TSO, this header is ignored.
+      required: false
+      schema:
+        type: string
+    IBMRequestRegionSize:
+      name: X-IBM-Request-Region
+      in: header
+      description: |
+        This header specifies the TSO region size that is used for the TSO/E logon procedure, which is used for the z/OS data set and file REST interfaces. The region size unit is K.
+
+        Note:
+        - If you do not use this header, the RESTAPI_FILE REGION value specified in z/OSMF parmlib is used again as a TSO/E logon procedure region size.
+        - If you use this header and specify an integer with a size smaller than 1 or longer than 2096128, the request fails. Otherwise, it overrides the RESTAPI_FILE REGION value specified in z/OSMF parmlib. If you set the value of this header to be less than 65536, the system defaults to TSO region size to 65536K. This header only takes effect when you create a new TSO. If the request is reusing an existing TSO, this header is ignored.
+      required: false
+      schema:
+        type: integer
+    IBMResponseTimeout:
+      name: X-IBM-Response-Timeout
+      in: header
+      description: |
+        This specifies the number of seconds that a TsoServlet request runs before a timeout occurs and an exception is returned to the client. This time does not include the time that can be required to start a new CEATSO address space. The default is 30 seconds, and the allowed range for this value is between 5 and 600 seconds. An invalid value supplied for this header is converted into the closest valid value and the request proceeds.
+
+        Note: This timeout does not affect any timeouts that may occur in the z/OSMF Websphere container or the REST service client.
+      required: false
+      schema:
+        type: integer
+    IBMSessionLimitWait:
+      name: X-IBM-Session-Limit-Wait
+      in: header
+      description: |
+        This header specifies the number of seconds that a request can wait for a CEA TSO address space to become available, if the maximum number of CEA TSO addresses spaces is reached. This header must specify a value from 0 to 120, meaning 0 to 120 seconds. The default is 0, which means that the request does not wait and an exception message is returned to the caller. If this header is not included in your request, or the header specifies an incorrect value, the default value of 0 is used.
+      required: false
+      schema:
+        type: integer
+    IBMTargetSystem:
+      name: X-IBM-Target-System
+      in: header
+      description: |
+        This header indicates the target system name(nick name) that the request you want to send to, where the system name (nickname) is defined in the local system's topology/system table.
+
+        And the target host must support single-sign-on using ltpa token.
+
+        If target system is the local system, then this header is ignored and the trigger does nothing.
+      required: false
+      schema:
+        type: string
+  schemas:
+    FileErrorReport:
+      type: object
+      properties:
+        category:
+          type: integer
+          description: Error category. This field is integer data type.
+        rc:
+          type: integer
+          description: Return code. This field is integer data type.
+        reason:
+          type: integer
+          description: Reason code. This field is integer data type.
+        message:
+          type: string
+          description: Message that describes the error.
+        details:
+          type: string
+          description: (optional) Array of strings containing additional message details.
+        stack:
+          type: string
+          description: Stack trace of the exception.
+    FileList:
+      type: object
+      properties:
+        items:
+          type: array
+          description: JSON array of member entries containing the properties that follow in the remainder of this table.
+          items:
+            $ref: '#/components/schemas/UnixItem'
+        filename:
+          type: string
+          description: File name
+        returnedRows:
+          type: integer
+          description: Number of rows that were returned for this request.
+        moreRows:
+          type: boolean
+          description: Optional property; set to true when more rows can be returned.
+        totalRows:
+          type: integer
+          description: Total number of rows that match the request.
+    UnixItem:
+      type: object
+      properties:
+        name:
+          type: string
+          description: File or directory name.
+        mode:
+          type: string
+          description: indicating the permissions.
+        size:
+          type: integer
+          description: |
+            For regular files, the file's size in bytes. For other kinds of files, the value of this field is unspecified.
+        uid:
+          type: integer
+          description: |
+            The numeric user ID (UID) of the file's owner.
+        user:
+          type: string
+          description: |
+            The user name of the file's owner got by UID.
+        gid:
+          type: integer
+          description: |
+            The numeric group ID (GID) of the file's group.
+        group:
+          type: string
+          description: |
+            The group name of the file's group got by GID.
+        mtime:
+          type: string
+          description: The most recent time the contents of the file were changed.
+        target:
+          type: string
+          description: If the file is synlink, this indicates the really file/directory

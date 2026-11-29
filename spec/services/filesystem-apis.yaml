@@ -1,0 +1,377 @@
+# OpenAPI 3.0 view of one service tag from the z/OSMF REST document
+# captured at GET /zosmf/api/docs on 2026-11-28.
+# The server URL is a template. See README.md and spec/CHANGES.md.
+openapi: 3.0.3
+info:
+  title: 'z/OSMF REST APIs: Filesystem APIs'
+  version: 1.0.0
+  description: |-
+    Filesystem APIs operations from the z/OSMF REST document captured at GET /zosmf/api/docs on 2026-11-28.
+
+    The captured document's info.version is "1.0.0". That field is not a z/OSMF product version. The product release was not in the captured document. GET /zosmf/info can return zosmf_version, zosmf_full_version, and zos_version when the server sends them.
+
+    Which operations a system actually serves depends on the z/OSMF version, the PTF level, and which optional services the site has enabled.
+
+    The server URL is a template. Paths already include /zosmf, which is how the captured swagger published them. The captured swagger has no basePath.
+
+    Calls use HTTP Basic authentication. Send header X-CSRF-ZOSMF-HEADER on each request. IBM documents that header as required for browser and non-browser applications when CSRF checking is enabled. IZUPRMxx CSRF_SWITCH defaults to ON.
+    https://www.ibm.com/docs/en/zos/3.1.0?topic=guide-using-zosmf-rest-services
+    https://www.ibm.com/docs/en/zos/3.1.0?topic=system-izuprmxx-reference-information
+servers:
+- url: https://{host}:{port}
+  description: z/OSMF origin. Paths in this file already start with /zosmf, matching the captured swagger, which has no basePath. Substitute your host and HTTPS port. A gateway that inserts its own prefix is not encoded here; see AGENTS.md.
+  variables:
+    host:
+      default: zosmf.example.com
+      description: Your z/OSMF hostname or IP address. The default is a placeholder, not a live system.
+    port:
+      default: '443'
+      description: Your site's z/OSMF HTTPS port. The z/OS 3.1.0 IZUPRMxx documentation says HTTP_SSL_PORT defaults to 443 and that a site can override it. That statement is about the product documentation, not a version or port claim for the system that served the captured spec. https://www.ibm.com/docs/en/zos/3.1.0?topic=system-izuprmxx-reference-information
+tags:
+- name: Filesystem APIs
+  description: The captured tags array lists this tag and gives it no description. Operation summaries are copied onto each operation and listed in spec/INDEX.md. Which operations a system actually serves depends on the z/OSMF version, the PTF level, and which optional services the site has enabled.
+  externalDocs:
+    url: https://www.ibm.com/support/knowledgecenter/SSLTBW_2.3.0/com.ibm.zos.v2r3.izua700/IZUHPINFO_API_RESTFILES.htm
+    description: z/OS data set and file REST interface
+security:
+- basicAuth: []
+paths:
+  /zosmf/restfiles/mfs:
+    parameters:
+    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
+    get:
+      tags:
+      - Filesystem APIs
+      summary: List z/OS UNIX Filesystems
+      description: You can use the list z/OS UNIX filesystems operation to list all mounted filesystems, or the specific filesystem mounted at a given path, or the filesystem with a given Filesystem name.
+      operationId: GetListUnixFilesystems
+      parameters:
+      - name: path
+        in: query
+        description: This parameter identifies the UNIX directory that contains the files and directories to be listed. This parameter may not be specified if the 'fsname' parameter is specified. It can consist a directory or fully qualified path name in the UNIX file system structure. A fully qualified file name can be up to 1023 bytes long. You cannot use wildcard characters for this parameter.
+        required: false
+        schema:
+          type: string
+      - name: fsname
+        in: query
+        description: This parameter identifies the fully qualified filesystem name to be listed. For zFS filesystems, this is the data set name of the aggregate. This parameter may not be specified if the 'path' parameter is specified.
+        required: false
+        schema:
+          type: string
+      - name: X-IBM-MAX-Items
+        in: header
+        description: This header value specifies the maximum number of items to return. To request that all items be returned, set this header to 0. If you omit this header, or specify an incorrect value, up to 1000 items are returned by default.
+        required: false
+        schema:
+          type: integer
+      - $ref: '#/components/parameters/IBMAsyncThreshold'
+      - $ref: '#/components/parameters/IBMResponseTimeout'
+      - $ref: '#/components/parameters/IBMTargetSystem'
+      - $ref: '#/components/parameters/IBMSessionLimitWait'
+      - $ref: '#/components/parameters/IBMRequestAccountNumber'
+      - $ref: '#/components/parameters/IBMRequestProcedure'
+      - $ref: '#/components/parameters/IBMRequestRegionSize'
+      responses:
+        '200':
+          description: On completion, the service returns an HTTP response, which includes a status code indicating whether your request completed. Status code 200 OK indicates success.
+          content:
+            application/json:
+              example:
+                items:
+                - name: OMVS.USR.LOCAL.ZFS
+                  mountpoint: /usr/local
+                  fstname: ZFS
+                  status: active
+                  mode:
+                  - acl
+                  - synchonly
+                  dev: 52
+                  fstype: 1
+                  bsize: 1024
+                  bavail: 5615
+                  blocks: 9600
+                  sysname: SYSNAME1
+                  readibc: 2
+                  writeibc: 0
+                  diribc: 0
+                JSONversion: 1
+          headers:
+            X-IBM-Txid:
+              description: This header returns the transaction id that was assigned by z/OSMF to the request. It can be useful for diagnostic purposes to identify z/OSMF log records relating to a failed transaction. This txid will also be logged in the TSO address space. It should not be used for other purposes; its format can change; and it may or may not be present in future releases.
+              schema:
+                type: string
+        '404':
+          description: Status code 404 indicates that the specified filesystem was not found. A JSON response document with no filesystem items will be returned.
+  /zosmf/restfiles/mfs/zfs/{file-system-name}:
+    parameters:
+    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
+    post:
+      tags:
+      - Filesystem APIs
+      summary: Create z/OS UNIX zFS Filesystem
+      description: You can use this operation to create a z/OS UNIX zFS Filesystem.
+      operationId: PostCreateUnixzFsFilesystem
+      parameters:
+      - name: file-system-name
+        in: path
+        description: is the filesystem (for zFS, the aggregate name) of the file system to be created. This is also the VSAM linear data set name.
+        required: true
+        schema:
+          type: string
+      - name: timeout
+        in: query
+        description: |
+          The number of seconds to wait for the "zfsadm format" command to complete before timing out with Category/RC/REAS = 1/8/9 "Command timed out". The default if not specified is 20 seconds. If a greater value is used, the "X-IBM-Async-Threshold" header should be used to allow the application process long running transactions.
+        required: false
+        schema:
+          type: integer
+      - $ref: '#/components/parameters/IBMAsyncThreshold'
+      - $ref: '#/components/parameters/IBMResponseTimeout'
+      - $ref: '#/components/parameters/IBMTargetSystem'
+      - $ref: '#/components/parameters/IBMSessionLimitWait'
+      - $ref: '#/components/parameters/IBMRequestAccountNumber'
+      - $ref: '#/components/parameters/IBMRequestProcedure'
+      - $ref: '#/components/parameters/IBMRequestRegionSize'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                cylsPri:
+                  type: integer
+                  description: Defaults to 0. This property is required.
+                cylsSec:
+                  type: integer
+                  description: Defaults to 0. This property is not required.
+                JSONversion:
+                  type: integer
+                  description: This property is not required.
+              title: '            '
+              example:
+                cylsPri: 100
+                cylsSec: 10
+                volumes:
+                - ZFS001
+                - ZFS002
+                JSONversion: 1
+        description: Input content is a json document.
+        required: false
+      responses:
+        '201':
+          description: On completion, the service returns an HTTP response, which includes a status code indicating whether your request completed. Status code 201 OK indicates success.
+          headers:
+            X-IBM-Txid:
+              description: This header returns the transaction id that was assigned by z/OSMF to the request. It can be useful for diagnostic purposes to identify z/OSMF log records relating to a failed transaction. This txid will also be logged in the TSO address space. It should not be used for other purposes; its format can change; and it may or may not be present in future releases.
+              schema:
+                type: string
+    delete:
+      tags:
+      - Filesystem APIs
+      summary: Delete z/OS UNIX zFS Filesystem
+      description: You can use the delete z/OS UNIX zFS Filesystem operation to delete an existing zFS filesystem. Access Method Services are used to delete the filesystem linear data set. The file system must not be allocated (attached or mounted) for this operation to succeed.
+      operationId: DeleteUnixzFsFilesystem
+      parameters:
+      - name: file-system-name
+        in: path
+        description: is the filesystem (for zFS, the aggregate name) of the file system to be deleted. This is also the VSAM linear data set name.
+        required: true
+        schema:
+          type: string
+      - $ref: '#/components/parameters/IBMAsyncThreshold'
+      - $ref: '#/components/parameters/IBMResponseTimeout'
+      - $ref: '#/components/parameters/IBMTargetSystem'
+      - $ref: '#/components/parameters/IBMSessionLimitWait'
+      - $ref: '#/components/parameters/IBMRequestAccountNumber'
+      - $ref: '#/components/parameters/IBMRequestProcedure'
+      - $ref: '#/components/parameters/IBMRequestRegionSize'
+      responses:
+        '204':
+          description: On completion, the service returns an HTTP response, which includes a status code indicating whether your request completed. Status code 200 OK indicates success.
+          headers:
+            X-IBM-Txid:
+              description: This header returns the transaction id that was assigned by z/OSMF to the request. It can be useful for diagnostic purposes to identify z/OSMF log records relating to a failed transaction. This txid will also be logged in the TSO address space. It should not be used for other purposes; its format can change; and it may or may not be present in future releases.
+              schema:
+                type: string
+  /zosmf/restfiles/mfs/{file-system-name}:
+    parameters:
+    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
+    put:
+      tags:
+      - Filesystem APIs
+      summary: Mount/Unmount a UNIX file system
+      description: You can use this operation to mount/unmount a UNIX file system on a specified directory.
+      operationId: MountUnixFile
+      parameters:
+      - name: file-system-name
+        in: path
+        description: is the file system that you want to mount/unmount.
+        required: true
+        schema:
+          type: string
+      - $ref: '#/components/parameters/IBMAsyncThreshold'
+      - $ref: '#/components/parameters/IBMResponseTimeout'
+      - $ref: '#/components/parameters/IBMTargetSystem'
+      - $ref: '#/components/parameters/IBMSessionLimitWait'
+      - $ref: '#/components/parameters/IBMRequestAccountNumber'
+      - $ref: '#/components/parameters/IBMRequestProcedure'
+      - $ref: '#/components/parameters/IBMRequestRegionSize'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - action
+              properties:
+                action:
+                  type: string
+                  description: |
+                    - Mount: you are going to mount an UNIX file system on the specified directory.
+                    - Unmount
+                  enum:
+                  - mount
+                  - unmount
+                mount-point:
+                  type: string
+                  description: Specifies the mount point you will be using to mount. It is usually a directory.
+                fs-type:
+                  type: string
+                  description: Specifies the file system type that you are going to mount. The name must match the TYPE operand on a FILESYSTYPE statement in the BPXPRMxx parmlib member for the file system.
+                mode:
+                  type: string
+                  description: |+
+                    Specifies the mode you intend to mount to the file system:
+
+                    Support Value:
+
+                    - rdonly: read only
+                    - rdwr: read write
+                    - nosetuid: read only nosetuid
+                    - nosetuid rdonly: read only nosetuid
+                    - rdonly nosetuid: read only nosetuid
+                    - nosetuid rdwr: read write nosetuid
+                    - rdwr nosetuid: read write nosetuid
+
+                    Default value: rdonly
+
+                    Notes: only one space is allowed between nosetuid and rdonly or nosetuid and rdwr in the mode value. All the values are case insensitive
+
+                  enum:
+                  - rdonly
+                  - rdwr
+                  - nosetuid
+                  - nosetuid rdonly
+                  - rdonly nosetuid
+                  - nosetuid rdwr
+                  - rdwr nosetuid
+              title: '             '
+              example:
+                action: mount
+                mount-point: /u/jiahj
+                fs-type: HFS
+                mode: rdonly
+        description: Input content is a json document.
+        required: false
+      responses:
+        '204':
+          description: If the request is successfully executed, status code 204 indicates success and no content is returned.
+          headers:
+            X-IBM-Txid:
+              description: This header returns the transaction id that was assigned by z/OSMF to the request. It can be useful for diagnostic purposes to identify z/OSMF log records relating to a failed transaction. This txid will also be logged in the TSO address space. It should not be used for other purposes; its format can change; and it may or may not be present in future releases.
+              schema:
+                type: string
+components:
+  securitySchemes:
+    basicAuth:
+      type: http
+      scheme: basic
+      description: |-
+        HTTP Basic authentication. IBM documents this as one way a client passes a z/OS user ID and password to z/OSMF. The captured swagger has no securityDefinitions. It models Basic authentication as a header parameter named Authorization only on POST /zosmf/services/authenticate. OpenAPI 3.0 says a header parameter named Authorization is ignored, so that parameter is not copied and this scheme is used instead. IBM also documents client certificates and, after a login, an LtpaToken2 cookie and a jwtToken cookie. Those alternatives are not separate schemes in this file. The captured DELETE /zosmf/services/authenticate description names the cookies.
+        https://www.ibm.com/docs/en/zos/3.1.0?topic=guide-using-zosmf-rest-services
+  parameters:
+    X-CSRF-ZOSMF-HEADER:
+      name: X-CSRF-ZOSMF-HEADER
+      in: header
+      description: |-
+        This header is required for both browser and non-browser applications. Set the header to any value or an empty string. For more information, see Allowing cross-site access to REST services.
+
+        Conversion note: the captured parameter is marked required: false, while its description says the header is required. These service files set required: true and place the header on every path. IBM documents X-CSRF-ZOSMF-HEADER as required for browser and non-browser applications when CSRF checking is enabled. IZUPRMxx CSRF_SWITCH defaults to ON; a site can set it to OFF.
+        https://www.ibm.com/docs/en/zos/3.1.0?topic=guide-using-zosmf-rest-services
+        https://www.ibm.com/docs/en/zos/3.1.0?topic=system-izuprmxx-reference-information
+      required: true
+      schema:
+        type: string
+    IBMAsyncThreshold:
+      name: X-IBM-Async-Threshold
+      in: header
+      description: This header can be added to a request to enable support for asynchronous responses with the HTTP status code 202 Accepted. This specifies the number of seconds that the client wishes to wait for a response before receiving a 202 Accepted response. This response includes a Location response header with the URL (excluding protocol, host, and port) that can be used with a subsequent GET method request to obtain the results from the original request. Each subsequent request includes its own X-IBM-Async-Threshold header if additional async responses are required. The value of this header must be an integer between 0 and 60 seconds. A value of 0 indicates that an async response is returned if the actual response is not immediately available. If X-IBM-Async-Threshold is specified, then X-IBM-Response-Timeout does not apply and is ignored. A DELETE method request can also be sent to the URL returned in an asynchronous response to abandon the original request and terminate the associated CEA TSO address space.
+      required: false
+      schema:
+        type: integer
+    IBMRequestAccountNumber:
+      name: X-IBM-Request-Acctnum
+      in: header
+      description: |
+        This header specifies the account number to be used for the TSO/E logon procedure that is used for the z/OS data set and file REST interface services. The valid value is a valid accounting number in your installation.
+
+        Note:
+        - If you do not use this header, the RESTAPI_FILE ACCT value specified in z/OSMF parmlib is used again as a TSO/E logon procedure account number.
+        - If you use this header, but specify a string with a length smaller than 1 or longer than 40, the request will fail. Otherwise, it will override the RESTAPI_FILE ACCT value specified in z/OSMF parmlib. This header takes effect just when creating a new TSO. If the request is reusing an existing TSO, this header is ignored.
+      required: false
+      schema:
+        type: string
+    IBMRequestProcedure:
+      name: X-IBM-Request-Proc
+      in: header
+      description: |
+        This header specifies the TSO procedure name that is used for the TSO/E logon procedure, which is used for the z/OS data set and file REST interfaces.
+
+        Note:
+        - If you do not use this header, the RESTAPI_FILE PROC value specified in z/OSMF parmlib is used again as a TSO/E logon procedure name.
+        - If you use this header and specify a string with a length smaller than 1 or longer than 8, the request fails. Otherwise, it overrides the RESTAPI_FILE PROC value specified in z/OSMF parmlib. This header only takes effect when you create a new TSO. If the request is reusing an existing TSO, this header is ignored.
+      required: false
+      schema:
+        type: string
+    IBMRequestRegionSize:
+      name: X-IBM-Request-Region
+      in: header
+      description: |
+        This header specifies the TSO region size that is used for the TSO/E logon procedure, which is used for the z/OS data set and file REST interfaces. The region size unit is K.
+
+        Note:
+        - If you do not use this header, the RESTAPI_FILE REGION value specified in z/OSMF parmlib is used again as a TSO/E logon procedure region size.
+        - If you use this header and specify an integer with a size smaller than 1 or longer than 2096128, the request fails. Otherwise, it overrides the RESTAPI_FILE REGION value specified in z/OSMF parmlib. If you set the value of this header to be less than 65536, the system defaults to TSO region size to 65536K. This header only takes effect when you create a new TSO. If the request is reusing an existing TSO, this header is ignored.
+      required: false
+      schema:
+        type: integer
+    IBMResponseTimeout:
+      name: X-IBM-Response-Timeout
+      in: header
+      description: |
+        This specifies the number of seconds that a TsoServlet request runs before a timeout occurs and an exception is returned to the client. This time does not include the time that can be required to start a new CEATSO address space. The default is 30 seconds, and the allowed range for this value is between 5 and 600 seconds. An invalid value supplied for this header is converted into the closest valid value and the request proceeds.
+
+        Note: This timeout does not affect any timeouts that may occur in the z/OSMF Websphere container or the REST service client.
+      required: false
+      schema:
+        type: integer
+    IBMSessionLimitWait:
+      name: X-IBM-Session-Limit-Wait
+      in: header
+      description: |
+        This header specifies the number of seconds that a request can wait for a CEA TSO address space to become available, if the maximum number of CEA TSO addresses spaces is reached. This header must specify a value from 0 to 120, meaning 0 to 120 seconds. The default is 0, which means that the request does not wait and an exception message is returned to the caller. If this header is not included in your request, or the header specifies an incorrect value, the default value of 0 is used.
+      required: false
+      schema:
+        type: integer
+    IBMTargetSystem:
+      name: X-IBM-Target-System
+      in: header
+      description: |
+        This header indicates the target system name(nick name) that the request you want to send to, where the system name (nickname) is defined in the local system's topology/system table.
+
+        And the target host must support single-sign-on using ltpa token.
+
+        If target system is the local system, then this header is ignored and the trigger does nothing.
+      required: false
+      schema:
+        type: string
