@@ -1,0 +1,172 @@
+# OpenAPI 3.0 view of one service tag from the z/OSMF REST document
+# captured at GET /zosmf/api/docs on 2026-11-28.
+# The server URL is a template. See README.md and spec/CHANGES.md.
+openapi: 3.0.3
+info:
+  title: 'z/OSMF REST APIs: Information APIs'
+  version: 1.0.0
+  description: |-
+    Information APIs operations from the z/OSMF REST document captured at GET /zosmf/api/docs on 2026-11-28.
+
+    The captured document's info.version is "1.0.0". That field is not a z/OSMF product version. The product release was not in the captured document. GET /zosmf/info can return zosmf_version, zosmf_full_version, and zos_version when the server sends them.
+
+    Which operations a system actually serves depends on the z/OSMF version, the PTF level, and which optional services the site has enabled.
+
+    The server URL is a template. Paths already include /zosmf, which is how the captured swagger published them. The captured swagger has no basePath.
+
+    Calls use HTTP Basic authentication. Send header X-CSRF-ZOSMF-HEADER on each request. IBM documents that header as required for browser and non-browser applications when CSRF checking is enabled. IZUPRMxx CSRF_SWITCH defaults to ON.
+    https://www.ibm.com/docs/en/zos/3.1.0?topic=guide-using-zosmf-rest-services
+    https://www.ibm.com/docs/en/zos/3.1.0?topic=system-izuprmxx-reference-information
+servers:
+- url: https://{host}:{port}
+  description: z/OSMF origin. Paths in this file already start with /zosmf, matching the captured swagger, which has no basePath. Substitute your host and HTTPS port. A gateway that inserts its own prefix is not encoded here; see AGENTS.md.
+  variables:
+    host:
+      default: zosmf.example.com
+      description: Your z/OSMF hostname or IP address. The default is a placeholder, not a live system.
+    port:
+      default: '443'
+      description: Your site's z/OSMF HTTPS port. The z/OS 3.1.0 IZUPRMxx documentation says HTTP_SSL_PORT defaults to 443 and that a site can override it. That statement is about the product documentation, not a version or port claim for the system that served the captured spec. https://www.ibm.com/docs/en/zos/3.1.0?topic=system-izuprmxx-reference-information
+tags:
+- name: Information APIs
+  description: The captured tags array lists this tag and gives it no description. Operation summaries are copied onto each operation and listed in spec/INDEX.md. Which operations a system actually serves depends on the z/OSMF version, the PTF level, and which optional services the site has enabled.
+  externalDocs:
+    url: https://www.ibm.com/support/knowledgecenter/SSLTBW_2.3.0/com.ibm.zos.v2r3.izua700/izuprog_API_QueryService.htm
+    description: z/OSMF information retrieval service
+security:
+- basicAuth: []
+paths:
+  /zosmf/info:
+    parameters:
+    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
+    get:
+      tags:
+      - Information APIs
+      summary: Retrieve z/OSMF information
+      description: You can use this operation to retrieve information about z/OSMF on a particular z/OS system.
+      operationId: RetrievezOSMFinformation
+      responses:
+        '200':
+          description: On completion, the z/OSMF information retrieval service returns an HTTP response includes a JSON document containing the z/OSMF information.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Response_content_for_the_retrieve_zOSMF_information'
+              example:
+                zosmf_saf_realm: SAF-profile-prefix
+                zosmf_port: zosmf-server-port-number
+                zosmf_full_version: zosmf-release-level
+                plugins:
+                - pluginVersion: plugin-fmid-build-level
+                  pluginStatus: plugin-status
+                  pluginDefaultName: plugin-name
+                - pluginVersion: plugin-fmid-build-level
+                  pluginStatus: plugin-status
+                  pluginDefaultName: plugin-name
+                api_version: api-version
+                zos_version: zos-release
+                zosmf_version: zosmf-version
+                zosmf_hostname: host-system-URL
+        '400':
+          description: Request could not be processed because it contains a syntax error or an incorrect parameter.
+        '401':
+          description: 'Request could not be processed because the client is not authorized. '
+        '404':
+          description: Requested resource does not exist.
+        '500':
+          description: Server encountered an error that prevented it from completing the request.
+components:
+  securitySchemes:
+    basicAuth:
+      type: http
+      scheme: basic
+      description: |-
+        HTTP Basic authentication. IBM documents this as one way a client passes a z/OS user ID and password to z/OSMF. The captured swagger has no securityDefinitions. It models Basic authentication as a header parameter named Authorization only on POST /zosmf/services/authenticate. OpenAPI 3.0 says a header parameter named Authorization is ignored, so that parameter is not copied and this scheme is used instead. IBM also documents client certificates and, after a login, an LtpaToken2 cookie and a jwtToken cookie. Those alternatives are not separate schemes in this file. The captured DELETE /zosmf/services/authenticate description names the cookies.
+        https://www.ibm.com/docs/en/zos/3.1.0?topic=guide-using-zosmf-rest-services
+  parameters:
+    X-CSRF-ZOSMF-HEADER:
+      name: X-CSRF-ZOSMF-HEADER
+      in: header
+      description: |-
+        This header is required for both browser and non-browser applications. Set the header to any value or an empty string. For more information, see Allowing cross-site access to REST services.
+
+        Conversion note: the captured parameter is marked required: false, while its description says the header is required. These service files set required: true and place the header on every path. IBM documents X-CSRF-ZOSMF-HEADER as required for browser and non-browser applications when CSRF checking is enabled. IZUPRMxx CSRF_SWITCH defaults to ON; a site can set it to OFF.
+        https://www.ibm.com/docs/en/zos/3.1.0?topic=guide-using-zosmf-rest-services
+        https://www.ibm.com/docs/en/zos/3.1.0?topic=system-izuprmxx-reference-information
+      required: true
+      schema:
+        type: string
+  schemas:
+    Response_content_for_the_retrieve_zOSMF_information:
+      type: object
+      properties:
+        zosmf_saf_realm:
+          type: string
+          description: Realm associated with the system on which z/OSMF is installed. Usually, this is the sysplex name.
+        zosmf_port:
+          type: string
+          description: Port number for SSL encrypted traffic for the active instance of z/OSMF on the z/OS system.
+        zosmf_full_version:
+          type: string
+          description: Indicates the z/OSMF version, further qualified by a service level.
+        plugins:
+          type: array
+          description: Array of zero, one, or more elements that contain information about each of the installed z/OSMF plug-ins. If no plug-ins are installed, this area is empty.
+          items:
+            $ref: '#/components/schemas/Template_plugin_object'
+        api_version:
+          type: string
+          description: Version of the z/OSMF information retrieval service and the JSON object structure used for this request. The version sequence starts at 1, and is incremented if the service or the JSON structure changes.
+        zos_version:
+          type: string
+          description: |-
+            Indicates the z/OSMF level. The following values are valid:
+
+            - 04.24.00: Indicates that the z/OSMF level is V2R1.
+            - 04.25.00: Indicates that the z/OSMF level is V2R2.
+            - 04.26.00: Indicates that the z/OSMF level is V2R3.
+          enum:
+          - 04.24.00
+          - 04.25.00
+          - 04.26.00
+        zosmf_version:
+          type: string
+          description: |-
+            Indicates the z/OSMF level. The following values are valid:
+
+            - 24: Indicates that the z/OSMF level is V2R1.
+            - 25: Indicates that the z/OSMF level is V2R2.
+            - 26: Indicates that the z/OSMF level is V2R3.
+          enum:
+          - '24'
+          - '25'
+          - '26'
+        zosmf_hostname:
+          type: string
+          description: Indicates the hostname or IP address of the z/OS system on which z/OSMF is installed
+      x-ibm-original-name: Response content for the retrieve zOSMF information
+    Template_plugin_object:
+      type: object
+      properties:
+        pluginVersion:
+          type: string
+          description: Indicates the plug-in version (FMID) and build level.
+        pluginStatus:
+          type: string
+          description: |-
+            Indicates the status of the plug-in. The status is reported for IBM-supplied plug-ins only. For an external application, the status is blank. The following values are valid:
+
+            - ACTIVE: The plug-in is running.
+            - INSTALLED: The plug-in is installed, but not running.
+            - UNINSTALLED: The plug-in was installed in a previous z/OSMF configuration, but is not installed in the current configuration. This status can result when a plug-in is removed from z/OSMF.
+
+            After a plug-in is started, its status remains as ACTIVE, even if the plug-in is later stopped.
+          enum:
+          - ACTIVE
+          - INSTALLED
+          - UNINSTALLED
+          - ""
+        pluginDefaultName:
+          type: string
+          description: Indicates the plug-in name.
+      x-ibm-original-name: Template plugin object

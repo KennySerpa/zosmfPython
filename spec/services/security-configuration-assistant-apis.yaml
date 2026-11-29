@@ -1,0 +1,391 @@
+# OpenAPI 3.0 view of one service tag from the z/OSMF REST document
+# captured at GET /zosmf/api/docs on 2026-11-28.
+# The server URL is a template. See README.md and spec/CHANGES.md.
+openapi: 3.0.3
+info:
+  title: 'z/OSMF REST APIs: Security Configuration Assistant APIs'
+  version: 1.0.0
+  description: |-
+    Security Configuration Assistant APIs operations from the z/OSMF REST document captured at GET /zosmf/api/docs on 2026-11-28.
+
+    The captured document's info.version is "1.0.0". That field is not a z/OSMF product version. The product release was not in the captured document. GET /zosmf/info can return zosmf_version, zosmf_full_version, and zos_version when the server sends them.
+
+    Which operations a system actually serves depends on the z/OSMF version, the PTF level, and which optional services the site has enabled.
+
+    The server URL is a template. Paths already include /zosmf, which is how the captured swagger published them. The captured swagger has no basePath.
+
+    Calls use HTTP Basic authentication. Send header X-CSRF-ZOSMF-HEADER on each request. IBM documents that header as required for browser and non-browser applications when CSRF checking is enabled. IZUPRMxx CSRF_SWITCH defaults to ON.
+    https://www.ibm.com/docs/en/zos/3.1.0?topic=guide-using-zosmf-rest-services
+    https://www.ibm.com/docs/en/zos/3.1.0?topic=system-izuprmxx-reference-information
+servers:
+- url: https://{host}:{port}
+  description: z/OSMF origin. Paths in this file already start with /zosmf, matching the captured swagger, which has no basePath. Substitute your host and HTTPS port. A gateway that inserts its own prefix is not encoded here; see AGENTS.md.
+  variables:
+    host:
+      default: zosmf.example.com
+      description: Your z/OSMF hostname or IP address. The default is a placeholder, not a live system.
+    port:
+      default: '443'
+      description: Your site's z/OSMF HTTPS port. The z/OS 3.1.0 IZUPRMxx documentation says HTTP_SSL_PORT defaults to 443 and that a site can override it. That statement is about the product documentation, not a version or port claim for the system that served the captured spec. https://www.ibm.com/docs/en/zos/3.1.0?topic=system-izuprmxx-reference-information
+tags:
+- name: Security Configuration Assistant APIs
+  description: The captured tags array lists this tag and gives it no description. Operation summaries are copied onto each operation and listed in spec/INDEX.md. Which operations a system actually serves depends on the z/OSMF version, the PTF level, and which optional services the site has enabled.
+security:
+- basicAuth: []
+paths:
+  /zosmf/config/security/v1/provision:
+    parameters:
+    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
+    post:
+      tags:
+      - Security Configuration Assistant APIs
+      summary: Provision security resources defined in a post request body
+      description: Provision security resources defined in a post request body
+      operationId: scaProvisionResources
+      parameters:
+      - name: userid
+        in: query
+        description: Provision security resource for specified user ID.
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Input_object_of_a_security_action_for_an_array_of_security_resources'
+        description: Request body.
+        required: true
+      responses:
+        '200':
+          description: The request succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Output_object_of_a_security_action_for_an_array_of_security_resources'
+        '400':
+          description: The request contained a parameter error or is missing.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Output_object_of_an_error_response'
+        '403':
+          description: User is not logged on or is not allowed to access z/OSMF Security Configuration Assistant.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Output_object_of_an_error_response'
+        '500':
+          description: Internal Server Error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Output_object_of_an_error_response'
+  /zosmf/config/security/v1/provision/descriptor:
+    parameters:
+    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
+    post:
+      tags:
+      - Security Configuration Assistant APIs
+      summary: Provision security resources defined in a security descriptor file
+      description: Provision security resources defined in a security descriptor file
+      operationId: scaProvisionDescriptor
+      parameters:
+      - name: userid
+        in: query
+        description: Identifies the user ID to provision.
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Request_content_for_security_resource_file_validation_request'
+        description: Request body.
+        required: true
+      responses:
+        '200':
+          description: The request succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Output_object_of_a_security_action_for_an_array_of_security_resources'
+        '400':
+          description: The request contained a parameter error or is missing.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Output_object_of_an_error_response'
+        '403':
+          description: User is not logged on or is not allowed to access z/OSMF Security Configuration Assistant.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Output_object_of_an_error_response'
+        '500':
+          description: Internal Server Error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Output_object_of_an_error_response'
+  /zosmf/config/security/v1/validate:
+    parameters:
+    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
+    post:
+      tags:
+      - Security Configuration Assistant APIs
+      summary: Validate security resources defined in a post request body
+      description: Validate security resources defined in a post request body
+      operationId: scaValidateResources
+      parameters:
+      - name: userid
+        in: query
+        description: Identifies the user ID to validate.
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Input_object_of_a_security_action_for_an_array_of_security_resources'
+        description: Request body.
+        required: true
+      responses:
+        '200':
+          description: The request succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Output_object_of_a_security_action_for_an_array_of_security_resources'
+        '400':
+          description: The request contained a parameter error or is missing.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Output_object_of_an_error_response'
+        '403':
+          description: User is not logged on or is not allowed to access z/OSMF Security Configuration Assistant.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Output_object_of_an_error_response'
+        '500':
+          description: Internal Server Error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Output_object_of_an_error_response'
+  /zosmf/config/security/v1/validate/descriptor:
+    parameters:
+    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
+    post:
+      tags:
+      - Security Configuration Assistant APIs
+      summary: Validate security resources defined in a security descriptor file
+      description: Validate security resources defined in a security descriptor file
+      operationId: scaValidateDescriptor
+      parameters:
+      - name: userid
+        in: query
+        description: Identifies the user ID to validate.
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Request_content_for_security_resource_file_validation_request'
+        description: Request body.
+        required: true
+      responses:
+        '200':
+          description: The request succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Output_object_of_a_security_action_for_an_array_of_security_resources'
+        '400':
+          description: The request contained a parameter error or is missing.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Output_object_of_an_error_response'
+        '403':
+          description: User is not logged on or is not allowed to access z/OSMF Security Configuration Assistant.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Output_object_of_an_error_response'
+        '500':
+          description: Internal Server Error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Output_object_of_an_error_response'
+components:
+  securitySchemes:
+    basicAuth:
+      type: http
+      scheme: basic
+      description: |-
+        HTTP Basic authentication. IBM documents this as one way a client passes a z/OS user ID and password to z/OSMF. The captured swagger has no securityDefinitions. It models Basic authentication as a header parameter named Authorization only on POST /zosmf/services/authenticate. OpenAPI 3.0 says a header parameter named Authorization is ignored, so that parameter is not copied and this scheme is used instead. IBM also documents client certificates and, after a login, an LtpaToken2 cookie and a jwtToken cookie. Those alternatives are not separate schemes in this file. The captured DELETE /zosmf/services/authenticate description names the cookies.
+        https://www.ibm.com/docs/en/zos/3.1.0?topic=guide-using-zosmf-rest-services
+  parameters:
+    X-CSRF-ZOSMF-HEADER:
+      name: X-CSRF-ZOSMF-HEADER
+      in: header
+      description: |-
+        This header is required for both browser and non-browser applications. Set the header to any value or an empty string. For more information, see Allowing cross-site access to REST services.
+
+        Conversion note: the captured parameter is marked required: false, while its description says the header is required. These service files set required: true and place the header on every path. IBM documents X-CSRF-ZOSMF-HEADER as required for browser and non-browser applications when CSRF checking is enabled. IZUPRMxx CSRF_SWITCH defaults to ON; a site can set it to OFF.
+        https://www.ibm.com/docs/en/zos/3.1.0?topic=guide-using-zosmf-rest-services
+        https://www.ibm.com/docs/en/zos/3.1.0?topic=system-izuprmxx-reference-information
+      required: true
+      schema:
+        type: string
+  schemas:
+    Input_object_of_a_security_action_for_an_array_of_security_resources:
+      type: object
+      required:
+      - resourceItems
+      properties:
+        resourceItems:
+          type: array
+          description: 'Indicates the security resources to be validated for the specified user ID. Alias name: SecurityValidationItems'
+          items:
+            $ref: '#/components/schemas/Input_object_of_a_security_resource'
+      x-ibm-original-name: Input object of a security action for an array of security resources
+    Input_object_of_a_security_resource:
+      type: object
+      required:
+      - access
+      - resourceClass
+      - resourceProfile
+      properties:
+        resourceProfile:
+          type: string
+          example: IZUDFLT.ZOSMF.CONFIGURATION.SECURITY_ASSISTANT
+          description: 'Indicates the name of the security resource profile. A generic resource name and a variable in the name is not supported. Alias name: ResourceProfile'
+        resourceClass:
+          type: string
+          example: ZMFAPLA
+          description: 'Indicates the SAF resource class. Alias name: ResourceClass'
+        access:
+          type: string
+          example: READ
+          description: 'Indicates the level of access that is required to the security resource for the specified user ID or group ID. Alias name: LevelOfAccessRequired'
+          enum:
+          - READ
+          - UPDATE
+          - ALTER
+          - CONTROL
+      x-ibm-original-name: Input object of a security resource
+    Output_object_of_a_security_action_for_an_array_of_security_resources:
+      type: object
+      required:
+      - resourceItems
+      properties:
+        resourceItems:
+          type: array
+          description: 'Indicates the security resources to be validated for the specified user ID. Alias name: SecurityValidationItems'
+          items:
+            $ref: '#/components/schemas/Output_object_of_a_security_resource'
+      x-ibm-original-name: Output object of a security action for an array of security resources
+    Output_object_of_a_security_resource:
+      type: object
+      required:
+      - access
+      - resourceClass
+      - resourceProfile
+      properties:
+        resourceProfile:
+          type: string
+          example: IZUDFLT.ZOSMF.CONFIGURATION.SECURITY_ASSISTANT
+          description: 'Indicates the name of the security resource profile. A generic resource name and a variable in the name is not supported. Alias name: ResourceProfile'
+        resourceClass:
+          type: string
+          example: ZMFAPLA
+          description: 'Indicates the SAF resource class. Alias name: ResourceClass'
+        access:
+          type: string
+          example: READ
+          description: 'Indicates the level of access that is required to the security resource for the specified user ID or group ID. Alias name: LevelOfAccessRequired'
+          enum:
+          - READ
+          - UPDATE
+          - ALTER
+          - CONTROL
+        actionObjectId:
+          type: string
+          example: USERID
+          description: Indicates the object ID of this action, usually it's a user ID.
+        action:
+          type: string
+          example: validate
+          description: Indicates the action performed. Contained only in response.
+        validatedId:
+          type: string
+          example: only in response
+          description: Indicates the user ID or group ID that is used to validate the resource. Contained only in response.
+        status:
+          type: string
+          example: failed
+          description: Indicates the validation result. Contained only in response.
+          enum:
+          - passed
+          - failed
+          - unknown
+        additionalInfo:
+          type: string
+          example: The reason is ...
+          description: Indicates additional information. Contained only in response.
+      x-ibm-original-name: Output object of a security resource
+    Output_object_of_an_error_response:
+      type: object
+      required:
+      - additionalInfo
+      - httpStatus
+      - messageId
+      - messageText
+      - requestMethod
+      - requestUri
+      properties:
+        httpStatus:
+          type: integer
+          format: int32
+          example: xxx
+          description: http status
+        requestMethod:
+          type: string
+          example: POST
+          description: request method
+        requestUri:
+          type: string
+          example: /zosmf/config/security/v1/action
+          description: request uri
+        messageId:
+          type: string
+          example: IZUSA00xxE
+          description: massage ID
+        messageText:
+          type: string
+          example: 'IZUSA00xxE: ...'
+          description: message text
+        additionalInfo:
+          type: string
+          example: '...'
+          description: addition info
+      x-ibm-original-name: Output object of an error response
+    Request_content_for_security_resource_file_validation_request:
+      type: object
+      required:
+      - path
+      properties:
+        path:
+          type: string
+          example: /usr/lpp/zosmf/configuration/izu5655S28SM01.json
+          description: Absolute path of the existing security descriptor JSON file, which contains resources to be validated against the specified user ID query parameter.
+      x-ibm-original-name: Request content for security resource file validation request

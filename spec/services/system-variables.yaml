@@ -1,0 +1,283 @@
+# OpenAPI 3.0 view of one service tag from the z/OSMF REST document
+# captured at GET /zosmf/api/docs on 2026-11-28.
+# The server URL is a template. See README.md and spec/CHANGES.md.
+openapi: 3.0.3
+info:
+  title: 'z/OSMF REST APIs: System Variables'
+  version: 1.0.0
+  description: |-
+    System Variables operations from the z/OSMF REST document captured at GET /zosmf/api/docs on 2026-11-28.
+
+    The captured document's info.version is "1.0.0". That field is not a z/OSMF product version. The product release was not in the captured document. GET /zosmf/info can return zosmf_version, zosmf_full_version, and zos_version when the server sends them.
+
+    Which operations a system actually serves depends on the z/OSMF version, the PTF level, and which optional services the site has enabled.
+
+    The server URL is a template. Paths already include /zosmf, which is how the captured swagger published them. The captured swagger has no basePath.
+
+    Calls use HTTP Basic authentication. Send header X-CSRF-ZOSMF-HEADER on each request. IBM documents that header as required for browser and non-browser applications when CSRF checking is enabled. IZUPRMxx CSRF_SWITCH defaults to ON.
+    https://www.ibm.com/docs/en/zos/3.1.0?topic=guide-using-zosmf-rest-services
+    https://www.ibm.com/docs/en/zos/3.1.0?topic=system-izuprmxx-reference-information
+servers:
+- url: https://{host}:{port}
+  description: z/OSMF origin. Paths in this file already start with /zosmf, matching the captured swagger, which has no basePath. Substitute your host and HTTPS port. A gateway that inserts its own prefix is not encoded here; see AGENTS.md.
+  variables:
+    host:
+      default: zosmf.example.com
+      description: Your z/OSMF hostname or IP address. The default is a placeholder, not a live system.
+    port:
+      default: '443'
+      description: Your site's z/OSMF HTTPS port. The z/OS 3.1.0 IZUPRMxx documentation says HTTP_SSL_PORT defaults to 443 and that a site can override it. That statement is about the product documentation, not a version or port claim for the system that served the captured spec. https://www.ibm.com/docs/en/zos/3.1.0?topic=system-izuprmxx-reference-information
+tags:
+- name: System Variables
+  description: The captured tags array lists this tag and gives it no description. Operation summaries are copied onto each operation and listed in spec/INDEX.md. Which operations a system actually serves depends on the z/OSMF version, the PTF level, and which optional services the site has enabled.
+security:
+- basicAuth: []
+paths:
+  /zosmf/variables/rest/1.0/systems/{system-id}:
+    parameters:
+    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
+    get:
+      tags:
+      - System Variables
+      summary: Returns the requested system variables/symbols.
+      description: Retrieve system variables/symbols for the {sysplex.sysname} specified in the request
+      operationId: svGetVariables
+      parameters:
+      - name: system-id
+        in: path
+        description: Identifies the system in format sysplex-name.system-name. For system symbols, we only support local sysplex-name here.
+        required: true
+        schema:
+          type: string
+          default: local
+      - name: var-name
+        in: query
+        description: Variable name(s)/System symbol name(s).
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: array
+          items:
+            type: string
+      - name: source
+        in: query
+        description: Identify the var-name represents a zOSMF variable name or a system symbol name.
+        required: false
+        schema:
+          type: string
+          enum:
+          - variable
+          - symbol
+      responses:
+        '200':
+          description: The request succeeded. A response body is provided, which contains the results of the request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Content_for_the_create_or_update_system_variables_request'
+        '400':
+          description: The request contains incorrect parameters.
+        '404':
+          description: The requested resource does not exist.
+        '500':
+          description: The server encountered an error. See the response body for a JSON object with information about the error.
+    post:
+      tags:
+      - System Variables
+      summary: Create or update system variables
+      description: Adds/replaces one or more system variables specified in the request body
+      operationId: svCreateVariable
+      parameters:
+      - name: system-id
+        in: path
+        description: Identifies the system.
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Content_for_the_create_or_update_system_variables_request'
+        description: Request body
+        required: true
+      responses:
+        '204':
+          description: The request succeeded, but no content is available to be returned.
+        '400':
+          description: The request contains incorrect parameters.
+        '403':
+          description: The request cannot be processed because the client is not authorized. This status is returned if the request contained an incorrect user ID or password, or both. Or, the client did not authenticate to z/OSMF by using a valid WWW-Authenticate header.
+        '404':
+          description: The requested resource does not exist.
+        '500':
+          description: The server encountered an error. See the response body for a JSON object with information about the error.
+    delete:
+      tags:
+      - System Variables
+      summary: Delete system variables
+      description: Removes one or more system variables specified in the request body from the pool.
+      operationId: svDeleteVariable
+      parameters:
+      - name: system-id
+        in: path
+        description: Identifies the system.
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: string
+        description: Request body
+        required: true
+      responses:
+        '204':
+          description: The request succeeded, but no content is available to be returned.
+        '400':
+          description: The request contains incorrect parameters.
+        '403':
+          description: The request cannot be processed because the client is not authorized. This status is returned if the request contained an incorrect user ID or password, or both. Or, the client did not authenticate to z/OSMF by using a valid WWW-Authenticate header.
+        '404':
+          description: The requested resource does not exist.
+        '500':
+          description: The server encountered an error. See the response body for a JSON object with information about the error.
+  /zosmf/variables/rest/1.0/systems/{system-id}/actions/export:
+    parameters:
+    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
+    post:
+      tags:
+      - System Variables
+      summary: Export system variables
+      description: request to export system variables to a file, written in a CSV format that can be used for import
+      operationId: svExportVariables
+      parameters:
+      - name: system-id
+        in: path
+        description: Identifies the system.
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Request_content_for_the_export_system_variables_request'
+        description: Request body
+        required: true
+      responses:
+        '204':
+          description: The request succeeded, but no content is available to be returned.
+        '400':
+          description: The request contains incorrect parameters.
+        '404':
+          description: The requested resource does not exist.
+        '500':
+          description: The server encountered an error. See the response body for a JSON object with information about the error.
+  /zosmf/variables/rest/1.0/systems/{system-id}/actions/import:
+    parameters:
+    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
+    post:
+      tags:
+      - System Variables
+      summary: Import system variables
+      description: Imports a set of variables from a CSV file.
+      operationId: svImportVariables
+      parameters:
+      - name: system-id
+        in: path
+        description: Identifies the system.
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Request_content_for_the_import_system_variables_request'
+        description: Request body
+        required: true
+      responses:
+        '204':
+          description: The request succeeded, but no content is available to be returned.
+        '400':
+          description: The request contains incorrect parameters.
+        '403':
+          description: The request cannot be processed because the client is not authorized. This status is returned if the request contained an incorrect user ID or password, or both. Or, the client did not authenticate to z/OSMF by using a valid WWW-Authenticate header.
+        '404':
+          description: The requested resource does not exist.
+        '500':
+          description: The server encountered an error. See the response body for a JSON object with information about the error.
+components:
+  securitySchemes:
+    basicAuth:
+      type: http
+      scheme: basic
+      description: |-
+        HTTP Basic authentication. IBM documents this as one way a client passes a z/OS user ID and password to z/OSMF. The captured swagger has no securityDefinitions. It models Basic authentication as a header parameter named Authorization only on POST /zosmf/services/authenticate. OpenAPI 3.0 says a header parameter named Authorization is ignored, so that parameter is not copied and this scheme is used instead. IBM also documents client certificates and, after a login, an LtpaToken2 cookie and a jwtToken cookie. Those alternatives are not separate schemes in this file. The captured DELETE /zosmf/services/authenticate description names the cookies.
+        https://www.ibm.com/docs/en/zos/3.1.0?topic=guide-using-zosmf-rest-services
+  parameters:
+    X-CSRF-ZOSMF-HEADER:
+      name: X-CSRF-ZOSMF-HEADER
+      in: header
+      description: |-
+        This header is required for both browser and non-browser applications. Set the header to any value or an empty string. For more information, see Allowing cross-site access to REST services.
+
+        Conversion note: the captured parameter is marked required: false, while its description says the header is required. These service files set required: true and place the header on every path. IBM documents X-CSRF-ZOSMF-HEADER as required for browser and non-browser applications when CSRF checking is enabled. IZUPRMxx CSRF_SWITCH defaults to ON; a site can set it to OFF.
+        https://www.ibm.com/docs/en/zos/3.1.0?topic=guide-using-zosmf-rest-services
+        https://www.ibm.com/docs/en/zos/3.1.0?topic=system-izuprmxx-reference-information
+      required: true
+      schema:
+        type: string
+  schemas:
+    Content_for_the_create_or_update_system_variables_request:
+      type: object
+      required:
+      - system-variable-list
+      properties:
+        system-variable-list:
+          type: array
+          description: List of variables to be added or updated to the system variable pool
+          items:
+            $ref: '#/components/schemas/System_variables_object'
+      x-ibm-original-name: Content for the create or update system variables request
+    Request_content_for_the_export_system_variables_request:
+      type: object
+      required:
+      - variables-export-file
+      properties:
+        variables-export-file:
+          type: string
+          description: Path to the file to contain the exported system variables. The file must be accessible to the authenticated user
+        overwrite:
+          type: boolean
+          description: Indicates whether or not the file should be written to if it already exists
+      x-ibm-original-name: Request content for the export system variables request
+    Request_content_for_the_import_system_variables_request:
+      type: object
+      required:
+      - variables-import-file
+      properties:
+        variables-import-file:
+          type: string
+          description: Path to the CSV-formatted file containing the variables to import
+      x-ibm-original-name: Request content for the import system variables request
+    System_variables_object:
+      type: object
+      required:
+      - description
+      - name
+      - value
+      properties:
+        name:
+          type: string
+          description: Descriptive name for the variable
+        value:
+          type: string
+          description: Value for the variable
+        description:
+          type: string
+          description: Description of the variable
+      x-ibm-original-name: System variables object

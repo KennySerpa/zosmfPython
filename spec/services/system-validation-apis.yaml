@@ -1,0 +1,230 @@
+# OpenAPI 3.0 view of one service tag from the z/OSMF REST document
+# captured at GET /zosmf/api/docs on 2026-11-28.
+# The server URL is a template. See README.md and spec/CHANGES.md.
+openapi: 3.0.3
+info:
+  title: 'z/OSMF REST APIs: System Validation APIs'
+  version: 1.0.0
+  description: |-
+    System Validation APIs operations from the z/OSMF REST document captured at GET /zosmf/api/docs on 2026-11-28.
+
+    The captured document's info.version is "1.0.0". That field is not a z/OSMF product version. The product release was not in the captured document. GET /zosmf/info can return zosmf_version, zosmf_full_version, and zos_version when the server sends them.
+
+    Which operations a system actually serves depends on the z/OSMF version, the PTF level, and which optional services the site has enabled.
+
+    The server URL is a template. Paths already include /zosmf, which is how the captured swagger published them. The captured swagger has no basePath.
+
+    Calls use HTTP Basic authentication. Send header X-CSRF-ZOSMF-HEADER on each request. IBM documents that header as required for browser and non-browser applications when CSRF checking is enabled. IZUPRMxx CSRF_SWITCH defaults to ON.
+    https://www.ibm.com/docs/en/zos/3.1.0?topic=guide-using-zosmf-rest-services
+    https://www.ibm.com/docs/en/zos/3.1.0?topic=system-izuprmxx-reference-information
+servers:
+- url: https://{host}:{port}
+  description: z/OSMF origin. Paths in this file already start with /zosmf, matching the captured swagger, which has no basePath. Substitute your host and HTTPS port. A gateway that inserts its own prefix is not encoded here; see AGENTS.md.
+  variables:
+    host:
+      default: zosmf.example.com
+      description: Your z/OSMF hostname or IP address. The default is a placeholder, not a live system.
+    port:
+      default: '443'
+      description: Your site's z/OSMF HTTPS port. The z/OS 3.1.0 IZUPRMxx documentation says HTTP_SSL_PORT defaults to 443 and that a site can override it. That statement is about the product documentation, not a version or port claim for the system that served the captured spec. https://www.ibm.com/docs/en/zos/3.1.0?topic=system-izuprmxx-reference-information
+tags:
+- name: System Validation APIs
+  description: The captured tags array lists this tag and gives it no description. Operation summaries are copied onto each operation and listed in spec/INDEX.md. Which operations a system actually serves depends on the z/OSMF version, the PTF level, and which optional services the site has enabled.
+security:
+- basicAuth: []
+paths:
+  /zosmf/services/systems/v1/validation/plex:
+    parameters:
+    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
+    get:
+      tags:
+      - System Validation APIs
+      summary: Validate the system information of the local plex in the System table
+      description: You can use this operation to validate the system information of the local plex in the system table.
+      operationId: ValidatePlex
+      parameters:
+      - name: validationType
+        in: query
+        description: 'Types of statuses to validate for the selected systems. To validate multiple statuses, provide multiple ‘validationType’ parameters, for example, validationType=URLConnectivity&validationType=SSO. If no validationType is provided, all eligible statuses are validated. Eligible status types: - URLConnectivity (z/OSMF connectivity) - SSO (SSO enablement) - MVSSystem(Jesplex members status) - LocalSystemDefinition(Whether it exists in the system table)'
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: array
+          items:
+            type: string
+            enum:
+            - ALL
+            - URLConnectivity
+            - SSO
+            - MVSSystem
+            - LocalSystemDefinition
+      responses:
+        '200':
+          description: On completion, the service returns an HTTP response which includes a JSON document that contains the validation results.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Response_content_for_system_validation'
+              example:
+                LocalSystemDefinition:
+                  result: Failed
+                  validationType: LocalSystemDefinition
+                  message: 'IZUG460E: The local system definition is not found in the system table. You can add the local system definition through the Discover action.'
+                systems:
+                  SYSA:
+                  - result: Successful
+                    validationType: URLConnectivity
+                    message: ''
+                  SYSB:
+                  - result: n/a
+                    validationType: SSO
+                    message: ''
+        '400':
+          description: Request could not be processed because it contains a syntax error or an incorrect parameter.
+        '401':
+          description: 'Request could not be processed because the client is not authorized. '
+        '404':
+          description: Requested resource does not exist.
+        '500':
+          description: Server encountered an error that prevented it from completing the request.
+  /zosmf/services/systems/v1/validation/system:
+    parameters:
+    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
+    get:
+      tags:
+      - System Validation APIs
+      summary: Validate the system information in the System table
+      description: You can use this operation to validate the system information in the system table.
+      operationId: ValidateSystem
+      parameters:
+      - name: system
+        in: query
+        description: The nicknames of the selected systems to be validated. To validate multiple systems, provide multiple system parameters, for example, system=SYSA&system=SYSB. If no system provided, then validate LocalSystemDefinition.
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: array
+          items:
+            type: string
+      - name: validationType
+        in: query
+        description: 'Types of statuses to validate for the selected systems. To validate multiple statuses, provide multiple ‘validationType’ parameters, for example, validationType=URLConnectivity&validationType=SSO. If no validationType is provided, all eligible statuses are validated. Eligible status types: - URLConnectivity (z/OSMF connectivity) - SSO (SSO enablement) - MVSSystem(Jesplex members status) - LocalSystemDefinition(Whether it exists in the system table)'
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: array
+          items:
+            type: string
+            enum:
+            - ALL
+            - URLConnectivity
+            - SSO
+            - MVSSystem
+            - LocalSystemDefinition
+      responses:
+        '200':
+          description: On completion, the service returns an HTTP response that includes a JSON document which contains the validation results.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Response_content_for_system_validation'
+              example:
+                LocalSystemDefinition:
+                  result: Failed
+                  validationType: LocalSystemDefinition
+                  message: 'IZUG460E: The local system definition is not found in system table. You can add the local system definition through the Discover action.'
+                systems:
+                  SYSA:
+                  - result: Successful
+                    validationType: URLConnectivity
+                    message: ''
+                  SYSB:
+                  - result: n/a
+                    validationType: SSO
+                    message: ''
+        '400':
+          description: Request could not be processed because it contains a syntax error or an incorrect parameter.
+        '401':
+          description: Request could not be processed because the client is not authorized.
+        '404':
+          description: Requested resource does not exist.
+        '500':
+          description: Server encountered an error that prevented it from completing the request.
+components:
+  securitySchemes:
+    basicAuth:
+      type: http
+      scheme: basic
+      description: |-
+        HTTP Basic authentication. IBM documents this as one way a client passes a z/OS user ID and password to z/OSMF. The captured swagger has no securityDefinitions. It models Basic authentication as a header parameter named Authorization only on POST /zosmf/services/authenticate. OpenAPI 3.0 says a header parameter named Authorization is ignored, so that parameter is not copied and this scheme is used instead. IBM also documents client certificates and, after a login, an LtpaToken2 cookie and a jwtToken cookie. Those alternatives are not separate schemes in this file. The captured DELETE /zosmf/services/authenticate description names the cookies.
+        https://www.ibm.com/docs/en/zos/3.1.0?topic=guide-using-zosmf-rest-services
+  parameters:
+    X-CSRF-ZOSMF-HEADER:
+      name: X-CSRF-ZOSMF-HEADER
+      in: header
+      description: |-
+        This header is required for both browser and non-browser applications. Set the header to any value or an empty string. For more information, see Allowing cross-site access to REST services.
+
+        Conversion note: the captured parameter is marked required: false, while its description says the header is required. These service files set required: true and place the header on every path. IBM documents X-CSRF-ZOSMF-HEADER as required for browser and non-browser applications when CSRF checking is enabled. IZUPRMxx CSRF_SWITCH defaults to ON; a site can set it to OFF.
+        https://www.ibm.com/docs/en/zos/3.1.0?topic=guide-using-zosmf-rest-services
+        https://www.ibm.com/docs/en/zos/3.1.0?topic=system-izuprmxx-reference-information
+      required: true
+      schema:
+        type: string
+  schemas:
+    Response_content_for_system_validation:
+      type: object
+      properties:
+        LocalSystemDefinition:
+          allOf:
+          - $ref: '#/components/schemas/Template_single_validation_result_object'
+          description: |
+            Result for the local system definition. The captured 200 example includes this property.
+            The captured schema did not. The query description says that omitting system validates LocalSystemDefinition.
+        systems:
+          type: object
+          description: |
+            Validation results keyed by system nickname. The captured schema declared an array of objects with nickname and validationResults.
+            The captured 200 example is a map from nickname to an array of single results.
+          additionalProperties:
+            type: array
+            items:
+              $ref: '#/components/schemas/Template_single_validation_result_object'
+      x-ibm-original-name: Response content for system validation
+    Template_single_validation_result_object:
+      type: object
+      properties:
+        validationType:
+          type: string
+          description: Validation type.
+          enum:
+          - URLConnectivity
+          - SSO
+          - MVSSystem
+          - LocalSystemDefinition
+        result:
+          type: string
+          description: Validation result of this specific validation type.
+          enum:
+          - Successful
+          - Failed
+          - n/a
+        message:
+          type: string
+          description: Detailed message of the validation result.
+      x-ibm-original-name: Template single validation result object
+    Template_system_validation_results_object:
+      type: object
+      properties:
+        nickname:
+          type: string
+          description: The nickname of the system.
+        validationResults:
+          type: array
+          description: All of the validation results from the one system.
+          items:
+            $ref: '#/components/schemas/Template_single_validation_result_object'
+      x-ibm-original-name: Template system validation results object

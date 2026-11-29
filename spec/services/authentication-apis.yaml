@@ -1,0 +1,189 @@
+# OpenAPI 3.0 view of one service tag from the z/OSMF REST document
+# captured at GET /zosmf/api/docs on 2026-11-28.
+# The server URL is a template. See README.md and spec/CHANGES.md.
+openapi: 3.0.3
+info:
+  title: 'z/OSMF REST APIs: Authentication APIs'
+  version: 1.0.0
+  description: |-
+    Authentication APIs operations from the z/OSMF REST document captured at GET /zosmf/api/docs on 2026-11-28.
+
+    The captured document's info.version is "1.0.0". That field is not a z/OSMF product version. The product release was not in the captured document. GET /zosmf/info can return zosmf_version, zosmf_full_version, and zos_version when the server sends them.
+
+    Which operations a system actually serves depends on the z/OSMF version, the PTF level, and which optional services the site has enabled.
+
+    The server URL is a template. Paths already include /zosmf, which is how the captured swagger published them. The captured swagger has no basePath.
+
+    Calls use HTTP Basic authentication. Send header X-CSRF-ZOSMF-HEADER on each request. IBM documents that header as required for browser and non-browser applications when CSRF checking is enabled. IZUPRMxx CSRF_SWITCH defaults to ON.
+    https://www.ibm.com/docs/en/zos/3.1.0?topic=guide-using-zosmf-rest-services
+    https://www.ibm.com/docs/en/zos/3.1.0?topic=system-izuprmxx-reference-information
+servers:
+- url: https://{host}:{port}
+  description: z/OSMF origin. Paths in this file already start with /zosmf, matching the captured swagger, which has no basePath. Substitute your host and HTTPS port. A gateway that inserts its own prefix is not encoded here; see AGENTS.md.
+  variables:
+    host:
+      default: zosmf.example.com
+      description: Your z/OSMF hostname or IP address. The default is a placeholder, not a live system.
+    port:
+      default: '443'
+      description: Your site's z/OSMF HTTPS port. The z/OS 3.1.0 IZUPRMxx documentation says HTTP_SSL_PORT defaults to 443 and that a site can override it. That statement is about the product documentation, not a version or port claim for the system that served the captured spec. https://www.ibm.com/docs/en/zos/3.1.0?topic=system-izuprmxx-reference-information
+tags:
+- name: Authentication APIs
+  description: The captured tags array lists this tag and gives it no description. Operation summaries are copied onto each operation and listed in spec/INDEX.md. Which operations a system actually serves depends on the z/OSMF version, the PTF level, and which optional services the site has enabled.
+  externalDocs:
+    url: https://www.ibm.com/support/knowledgecenter/SSLTBW_2.4.0/com.ibm.zos.v2r4.izua700/IZUHPINFO_RESTServices.htm
+    description: Authentication services
+security:
+- basicAuth: []
+paths:
+  /zosmf/services/authenticate:
+    parameters:
+    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
+    post:
+      tags:
+      - Authentication APIs
+      summary: Login z/OSMF server
+      description: You can use the POST method to login z/OSMF server and obtain authentication tokens. This service creates both a JSON Web Token or/and an LTPA token and returns it to the user. The user can then include a token in the header on subsequent requests to the z/OSMF REST services API. The tokens remain valid until they expire or the DELETE method is used to delete the tokens.
+      operationId: LoginzOSMFServer
+      responses:
+        '200':
+          description: On successful completion, this service creates a JSON Web Token or/and an LTPA token and returns it to the user.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthenticationResponse'
+              example:
+                returnCode: '0'
+                reasonCode: '0'
+                message: Success
+        '401':
+          description: 'Request could not be processed because the client is not authorized. '
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthenticationResponse'
+              example:
+                returnCode: '8'
+                reasonCode: '1'
+                message: Login failed. Check if the user ID and password you use for the Basic Auth is correct, and if the user ID has the required SAF permissions.
+        '500':
+          description: Server encountered an error that prevented it from completing the request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthenticationResponse'
+              example:
+                returnCode: '4'
+                reasonCode: '1'
+                message: Login failed. The Basic Auth information in the request header is incorrect.
+    put:
+      tags:
+      - Authentication APIs
+      summary: Change user's Password
+      description: You can use the PUT method to change a user's password.
+      operationId: ChangeUserPassword
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                userID:
+                  type: string
+                  description: User ID.
+                oldPwd:
+                  type: string
+                  description: The old password or passphrase for the User ID.
+                newPwd:
+                  type: string
+                  description: The new password or passphrase for the User ID. Note that if the oldPwd is a password, the newPwd must be a password, vice versa.
+              example:
+                userID: ZOSMFT1
+                oldPwd: ZOSMFT1
+                newPwd: NEWZOSM
+        description: To start an application in a TSO/E address space, your request must include a JSON object that contains the application start command, plus any input values that the application requires on start-up.
+        required: true
+      responses:
+        '200':
+          description: On successful completion, the user's password or passphrase is changed from oldPwd to newPwd successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthenticationResponse'
+              example:
+                returnCode: '0'
+                reasonCode: '0'
+                message: Success
+        '400':
+          description: Request could not be processed because it contains a syntax error or an incorrect parameter.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthenticationResponse'
+              example:
+                returnCode: '4'
+                reasonCode: '21'
+                message: The value of userID can’t be null.
+        '500':
+          description: Server encountered an error that prevented it from completing the request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthenticationResponse'
+              example:
+                returnCode: '8'
+                reasonCode: '2'
+                message: Change password failed. Check if the user ID and oldPwd you provide is correct.
+    delete:
+      tags:
+      - Authentication APIs
+      summary: Logout z/OSMF server
+      description: You can use the DELETE method to logout z/OSMF server and delete the user's authentication tokens (JSON Web Tokens and LTPA tokens). You can use the DELETE method to logout z/OSMF server and delete the user's authentication tokens (JSON Web Tokens and LTPA tokens). Note that your request cookie must include the valid LtpaToken2 or/and jwtToken.
+      operationId: LogoutzOSMFServer
+      responses:
+        '204':
+          description: User logout z/OSMF server successfully, the authentication tokens of this user is deleted.
+        '401':
+          description: 'Request could not be processed because the client is not authorized. '
+        '500':
+          description: Server encountered an error that prevented it from completing the request.
+components:
+  securitySchemes:
+    basicAuth:
+      type: http
+      scheme: basic
+      description: |-
+        HTTP Basic authentication. IBM documents this as one way a client passes a z/OS user ID and password to z/OSMF. The captured swagger has no securityDefinitions. It models Basic authentication as a header parameter named Authorization only on POST /zosmf/services/authenticate. OpenAPI 3.0 says a header parameter named Authorization is ignored, so that parameter is not copied and this scheme is used instead. IBM also documents client certificates and, after a login, an LtpaToken2 cookie and a jwtToken cookie. Those alternatives are not separate schemes in this file. The captured DELETE /zosmf/services/authenticate description names the cookies.
+        https://www.ibm.com/docs/en/zos/3.1.0?topic=guide-using-zosmf-rest-services
+  parameters:
+    X-CSRF-ZOSMF-HEADER:
+      name: X-CSRF-ZOSMF-HEADER
+      in: header
+      description: |-
+        This header is required for both browser and non-browser applications. Set the header to any value or an empty string. For more information, see Allowing cross-site access to REST services.
+
+        Conversion note: the captured parameter is marked required: false, while its description says the header is required. These service files set required: true and place the header on every path. IBM documents X-CSRF-ZOSMF-HEADER as required for browser and non-browser applications when CSRF checking is enabled. IZUPRMxx CSRF_SWITCH defaults to ON; a site can set it to OFF.
+        https://www.ibm.com/docs/en/zos/3.1.0?topic=guide-using-zosmf-rest-services
+        https://www.ibm.com/docs/en/zos/3.1.0?topic=system-izuprmxx-reference-information
+      required: true
+      schema:
+        type: string
+  schemas:
+    AuthenticationResponse:
+      type: object
+      required:
+      - message
+      - reasonCode
+      - returnCode
+      properties:
+        returnCode:
+          type: integer
+          format: int32
+          description: Identifies the category of errors.
+        reasonCode:
+          type: integer
+          format: int32
+          description: Identifies the specific errors.
+        message:
+          type: string
+          description: Describes the text information of the login result.

@@ -1,0 +1,1589 @@
+# OpenAPI 3.0 view of one service tag from the z/OSMF REST document
+# captured at GET /zosmf/api/docs on 2026-11-28.
+# The server URL is a template. See README.md and spec/CHANGES.md.
+openapi: 3.0.3
+info:
+  title: 'z/OSMF REST APIs: Jobs APIs'
+  version: 1.0.0
+  description: |-
+    Jobs APIs operations from the z/OSMF REST document captured at GET /zosmf/api/docs on 2026-11-28.
+
+    The captured document's info.version is "1.0.0". That field is not a z/OSMF product version. The product release was not in the captured document. GET /zosmf/info can return zosmf_version, zosmf_full_version, and zos_version when the server sends them.
+
+    Which operations a system actually serves depends on the z/OSMF version, the PTF level, and which optional services the site has enabled.
+
+    The server URL is a template. Paths already include /zosmf, which is how the captured swagger published them. The captured swagger has no basePath.
+
+    Calls use HTTP Basic authentication. Send header X-CSRF-ZOSMF-HEADER on each request. IBM documents that header as required for browser and non-browser applications when CSRF checking is enabled. IZUPRMxx CSRF_SWITCH defaults to ON.
+    https://www.ibm.com/docs/en/zos/3.1.0?topic=guide-using-zosmf-rest-services
+    https://www.ibm.com/docs/en/zos/3.1.0?topic=system-izuprmxx-reference-information
+servers:
+- url: https://{host}:{port}
+  description: z/OSMF origin. Paths in this file already start with /zosmf, matching the captured swagger, which has no basePath. Substitute your host and HTTPS port. A gateway that inserts its own prefix is not encoded here; see AGENTS.md.
+  variables:
+    host:
+      default: zosmf.example.com
+      description: Your z/OSMF hostname or IP address. The default is a placeholder, not a live system.
+    port:
+      default: '443'
+      description: Your site's z/OSMF HTTPS port. The z/OS 3.1.0 IZUPRMxx documentation says HTTP_SSL_PORT defaults to 443 and that a site can override it. That statement is about the product documentation, not a version or port claim for the system that served the captured spec. https://www.ibm.com/docs/en/zos/3.1.0?topic=system-izuprmxx-reference-information
+tags:
+- name: Jobs APIs
+  description: The captured tags array lists this tag and gives it no description. Operation summaries are copied onto each operation and listed in spec/INDEX.md. Which operations a system actually serves depends on the z/OSMF version, the PTF level, and which optional services the site has enabled.
+  externalDocs:
+    url: https://www.ibm.com/support/knowledgecenter/SSLTBW_2.4.0/com.ibm.zos.v2r4.izua700/IZUHPINFO_API_RESTJOBS.htm
+    description: z/OS jobs REST interface
+security:
+- basicAuth: []
+paths:
+  /zosmf/restjobs/jobs:
+    parameters:
+    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
+    get:
+      tags:
+      - Jobs APIs
+      summary: List the jobs for an owner, prefix or job ID
+      description: You can use this operation to list the jobs for an owner, prefix, or job ID.
+      operationId: GetListJobs
+      parameters:
+      - name: owner
+        in: query
+        description: |
+          User ID of the job owner whose jobs are being queried; the default is the z/OS user ID. Folded to uppercase; cannot exceed eight characters.
+
+          Wildcard characters are permitted in the owner and prefix query parameter values. Use an asterisk (*) for multiple characters, and a question mark (?) for a single character.
+        required: false
+        schema:
+          type: string
+      - name: prefix
+        in: query
+        description: |
+          Job name prefix; defaults is *. Folded to uppercase; cannot exceed eight characters.
+
+          Wildcard characters are permitted in the owner and prefix query parameter values. Use an asterisk (*) for multiple characters, and a question mark (?) for a single character.
+        required: false
+        schema:
+          type: string
+          default: '*'
+      - name: jobid
+        in: query
+        description: Job ID. Folded to uppercase; cannot exceed eight characters. This query parameter is mutually exclusive with user-correlator.
+        required: false
+        schema:
+          type: string
+      - name: max-jobs
+        in: query
+        description: Maximum number of jobs returned. The value must be between 1 and 1000, inclusive. If this parameter is not specified, or is specified incorrectly, the default value of 1000 is used.
+        required: false
+        schema:
+          type: string
+          default: '1000'
+      - name: user-correlator
+        in: query
+        description: |
+          The user portion of the job correlator. This value is 1 to 32 characters in length, where the first character must be uppercase alphabetic (A-Z) or special ($, #, @). The remaining characters (up to 31) can be any combination of uppercase alphabetic, numeric (0-9), or special. Blank characters are not supported.
+          This query parameter is mutually exclusive with jobid.
+
+          This value is processed by the JES2 subsystem only; the JES3 subsystem does not process the correlator and, instead, indicates zero job matches. For a system with JES3 as the primary subsystem, and one or more JES2 secondary subsystems, the primary JES3 subsystem does not process the correlator, however, the JES2 secondary subsystems can process the correlator.'
+        required: false
+        schema:
+          type: string
+      - name: exec-data
+        in: query
+        description: "This optional parameter specifies whether to return execution data about the job, if execution data is available. This parameter is a string value and is case-insensitive. Valid values are: \n- Y(or y) \n- N(or n) \n\nFor example: exec-data=Y \n\nThe following execution data is returned for each job:\n- exec-system: System name of the z/OS system on which the job ran (up to 8 characters).\n- exec-member: Member name of the z/OS system on which the job ran (up to 8 characters).\n- exec-submitted: Time when the job was submitted to run (the input end time).\n- exec-started: Time when job execution started.\n- exec-ended: Time when job execution ended.\n\nTimestamps are presented in the usual JSON UTC format: \"yyyy-mm-ddThh:mm:ss.mmmZ\". \n\nBy default, execution data for up to 100 jobs is returned. If this parameter is specified, its value overrides the max-jobs value, which defaults to 1000. If you set max-jobs to less than 100, the max- jobs value is used. Otherwise, the default of 100 is used."
+        required: false
+        schema:
+          type: string
+          default: N
+          enum:
+          - Y
+          - y
+          - N
+          - n
+      - name: status
+        in: query
+        description: "You can use this optional parameter to limit the returned data to only jobs that are currently active. This parameter is case-insensitive. \n\nThe following values are valid: \n\n- status=ACTIVE or status=active \n\nIf you omit this parameter, the response includes data for both active and inactive jobs. \n\nIf you set this parameter to an incorrect value, the parameter is ignored and the default is used."
+        required: false
+        schema:
+          type: string
+          enum:
+          - ACTIVE
+          - active
+      - name: X-IBM-Target-System
+        in: header
+        description: This header indicates the target system for this request, where the target system name (nick name) is defined in the Systems table of the local system. The target host must support single-sign-on using an LTPA token. If target system is the local system, this header is ignored and has no effect.
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: On completion, the z/OS jobs REST interface returns an HTTP response with an array of matching jobs, each as a JSON job document.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Job'
+              example:
+              - jobid: JOB00023
+                jobname: TESTJOB2
+                owner: IBMUSER
+                status: OUTPUT
+                type: JOB
+                class: A
+                retcode: CC 0000
+                url: https://host:port/zosmf/restjobs/jobs/TESTJOB2/JOB00023
+                files-url: https://host:port/zosmf/restjobs/jobs/TESTJOB2/JOB00023/files
+              - jobid: JOB00024
+                jobname: TESTJOB3
+                owner: IBMUSER
+                status: OUTPUT
+                type: JOB
+                class: A
+                retcode: ABEND S000
+                url: https://host:port/zosmf/restjobs/jobs/TESTJOB3/JOB00024
+                files-url: https://host:port/zosmf/restjobs/jobs/TESTJOB3/JOB00024/files
+    put:
+      tags:
+      - Jobs APIs
+      summary: Submit a job
+      description: You can use this operation to submit a job to run on z/OS.
+      operationId: PutSubmitJob
+      parameters:
+      - name: X-IBM-Intrdr-Class
+        in: header
+        description: A single character that specifies the internal reader class; the default is A. This value defines the default message class (MSGCLASS) for the job.
+        required: false
+        schema:
+          type: string
+      - name: X-IBM-Intrdr-Recfm
+        in: header
+        description: |
+          A single character that specifies the internal reader record format: F or V.
+          When submitting a job from a data set, you can omit this header. Otherwise, this value must match the record format of the data set.
+
+          When not submitting a job from a data set, if you omit this header or specify a value other than F or V, the default of F is used.
+        required: false
+        schema:
+          type: string
+      - name: X-IBM-Intrdr-Lrecl
+        in: header
+        description: |
+          An integer value specifying the internal reader logical record length (LRECL).
+          When submitting a job from a data set, you can omit this header. Otherwise, this value must match the LRECL of the data set.
+
+          When not submitting a job from a data set, if you omit this header or specify a non-integer value, the default of 80 is used.
+        required: false
+        schema:
+          type: integer
+      - name: X-IBM-Intrdr-Mode
+        in: header
+        description: |
+          A keyword that specifies the format of the input job: TEXT, RECORD, or BINARY.
+          When submitting a job from a data set, you can omit this header. Otherwise, this value must be set to RECORD.
+
+          When not submitting a job from a data set, observe the following rules:
+          - If you omit this header, the TEXT keyword is used by default.
+          - If you specify the BINARY keyword, the X-IBM-Intrdr-Recfm header must be omitted or set to F (the default).
+          - If you specify the RECORD keyword or BINARY keyword, you must set Content-Type to application/octet-stream.
+        required: false
+        schema:
+          type: string
+      - name: X-IBM-User-Correlator
+        in: header
+        description: |
+          Specifies the user portion of the job correlator. In z/OS, a job correlator can be used to associate each job with a unique 64-character value, which provides you with a means to query a job in the system and track it through execution.
+          A job correlator consists of a 31-byte system-defined portion and a colon character (:), followed by a 32-byte user portion. The system-defined portion contains the following values:
+          - 8-byte job ID
+          - 8-byte MAS name for the system on which the job resides
+          - 8-byte sequence value
+          - 7-bytes of reserved space.
+
+          Following the system value is the colon character (:) separator and the second string: an optional 32-character user-defined value (the user portion). This value is 1 - 32 characters in length, where the first character must be uppercase alphabetic (A-Z) or special ($, #, @). The remaining characters (up to 31) can be any combination of uppercase alphabetic, numeric (0-9), or special. Blank characters are not supported.
+
+          If specified, the user portion is combined with the system portion, producing the full job correlator that will be returned in the job-correlator property of the JSON job document. If the user portion is not specified, the returned job correlator is the 32-byte system value, ending with the colon (:).
+
+          If this header is specified when JES3 is the primary job entry subsystem, an error will result and no job is submitted.
+
+          For more information on the job correlator, see z/OS JES2 Commands.
+        required: false
+        schema:
+          type: string
+      - name: X-IBM-JCL-Symbol-name
+        in: header
+        description: |
+          Specifies the name and value for a JCL symbol. The symbol name is included in the header, at the name position. The characters following 'X-IBM-JCL-Symbol-' up to the colon separator (:) form the symbol name. The data following the colon specifies the value for the symbol.
+          A symbol name is 1 - 8 characters, where the first character must be uppercase alphabetic (A-Z) or special ($, #, @). The remaining characters (up to 7) can be any combination of uppercase alphabetic, numeric (0-9), or special.
+
+          A symbol value is limited to 255 characters. Multiple symbol names and values can be specified, up to a limit of 128.
+
+          Example: X-IBM-JCL-Symbol-MBR: ABC specifies symbol name MBR with value ABC. Specifying this custom header and submitting a job that uses //MYDD DSN=MY.DATASET(&MBR.),DISP=SHR in the JCL will cause ABC to be substituted as the member name.
+
+          If this header is specified when JES3 is the primary job entry subsystem, an error will result and no job will be submitted.
+
+          For more information on JCL symbols, see z/OS MVS JCL Reference.
+        required: false
+        schema:
+          type: string
+      - name: X-IBM-Notification-URL
+        in: header
+        description: 'Specifies a destination URL for receiving an HTTP POST when the job is no longer eligible for execution (that is, when the job reaches the output queue or purge queue). The notification is in the form of a JSON document (Content-Type: application/json), which contains job status information. For the contents of the JSON document, see Job completed document.'
+        required: false
+        schema:
+          type: string
+      - name: X-IBM-Notification-Options
+        in: header
+        description: "Specifies the events of a submitted job. This header consists of a JSON string with a single property called events. The value of the events property is a list of strings that indicates the job events which trigger HTTP POSTs. If any of the job events happen, the destination URL specified in X-IBM-Notification-URL receives an HTTP POST. Valid event types are ready, active, and complete and are case-insensitive. The maximum number of characters is 4096. If no values or invalid event types are provided, an exception occurs.\n\n- Ready - Job is ready for execution. \n- Active - Job started execution. \n- Complete - Job completed execution. \n\nThis header is only valid if you are using JES2 EDS for job notifications over HTTP. It will not take effect if you are using the Common Information Model (CIM) jobs indication provider. \n\nIf this header is specified, the header X-IBM-Notification-URL must also be specified, otherwise it is ignored. \n\nExample: X-IBM-Notification-Options: {\"events\": [\"active\", \"ready\",\"complete\"]}"
+        required: false
+        schema:
+          type: string
+      - name: X-IBM-Target-System
+        in: header
+        description: This header indicates the target system for this request, where the target system name (nick name) is defined in the Systems table of the local system. The target host must support single-sign-on using an LTPA token. If target system is the local system, this header is ignored and has no effect.
+        required: false
+        schema:
+          type: string
+      - name: X-IBM-Intrdr-File-Encoding
+        in: header
+        description: This optional header specifies that the EBCDIC code page is to be used for encoding the data that is written to the internal reader. If not specified, the default is IBM-1047. This header is ignored when optional header X-IBM-Intrdr-Mode is set to RECORD or BINARY.
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          text/plain:
+            schema:
+              type: string
+              example: |
+                //TESTJOBX JOB (),MSGCLASS=H
+                // EXEC PGM=IEFBR14
+          application/json:
+            schema:
+              type: string
+              example: |
+                //TESTJOBX JOB (),MSGCLASS=H
+                // EXEC PGM=IEFBR14
+          application/octet-stream:
+            schema:
+              type: string
+              example: |
+                //TESTJOBX JOB (),MSGCLASS=H
+                // EXEC PGM=IEFBR14
+        description: |
+          To submit a job, you can include the job JCL in the HTTP request itself, or you can have the request refer to a job that resides in a data set or UNIX file. Here, you include a JSON document ("Content-Type: application/json" with the HTTP request. The JSON document contains the property "file":"< file-name >" where < file-name > identifies the data set or UNIX file that contains the job to be submitted.
+
+          Use the JSON document to identify the data set or UNIX file containing the job to be submitted, as follows:
+          - For a data set, specify the qualified data set name, prefixing the data set name with two leading forward slash characters ("//").
+            If not fully qualified, the current z/OSMF user ID is prefixed to the data set name. Supported data set types include sequential data sets and members of partitioned data sets.
+
+            Data sets must be catalogued.
+
+          - For a z/OS UNIX file, specify the absolute path name of the file.
+            Codepage conversion is not performed on the contents of the file.
+
+          For a migrated data set, this operation does not cause the data set to be retrieved, unless you specify otherwise. To request that a data set be recalled without waiting, you can specify the "recall" property with the value "yesnowait" to the input JSON document. Unique error responses are provided when a migrated data set is requested to be recalled without waiting and for when a migrated data set is not requested to be recalled. In both cases, no job is submitted. If you have asked for a recall, without waiting, when you try the submit again, you should do so without adding the "recall" property to the JSON document or by changing the "recall" property to the value "no".
+        required: true
+      responses:
+        '201':
+          description: On completion, the z/OS jobs REST interface returns an HTTP response with a JSON job document. For the contents, see Job document.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+  /zosmf/restjobs/jobs/{correlator}:
+    parameters:
+    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
+    get:
+      tags:
+      - Jobs APIs
+      summary: Obtain status of a job
+      description: You can use this operation to obtain the status of a batch job on z/OS®.
+      operationId: GetJobStatusByCorrelator
+      parameters:
+      - name: correlator
+        in: path
+        description: 'identifies the job for which status is requested. To use a job correlator on this request, specify the full job correlator for the job: The 31-byte system portion, a semicolon, and the user portion (up to 32 bytes). The correlator can be one that you have obtained from the "job-correlator" property in a returned JSON job document.'
+        required: true
+        schema:
+          type: string
+      - name: step-data
+        in: query
+        description: is an optional parameter that indicates whether the service will return information about each step in the job that has completed, such as the step name, step number, and completion code. To return the step data for completed steps, set the value for this parameter to Y. Otherwise, omit the parameter or set its value to N (default). Note that if a step is run multiple times, duplicate data for that step might be included in the response.
+        required: false
+        schema:
+          type: string
+          default: N
+          enum:
+          - Y
+          - N
+      - name: exec-data
+        in: query
+        description: "This optional parameter specifies whether to return execution data about the job, if execution data is available. This parameter is a string value and is case-insensitive. Valid values are: \n- Y(or y) \n- N(or n) \n\nFor example: exec-data=Y \n\nThe following execution data is returned for each job:\n- exec-system: System name of the z/OS system on which the job ran (up to 8 characters).\n- exec-member: Member name of the z/OS system on which the job ran (up to 8 characters).\n- exec-submitted: Time when the job was submitted to run (the input end time).\n- exec-started: Time when job execution started.\n- exec-ended: Time when job execution ended.\n\nTimestamps are presented in the usual JSON UTC format: \"yyyy-mm-ddThh:mm:ss.mmmZ\"."
+        required: false
+        schema:
+          type: string
+          default: N
+          enum:
+          - Y
+          - y
+          - N
+          - n
+      - name: X-IBM-Target-System
+        in: header
+        description: This header indicates the target system for this request, where the target system name (nick name) is defined in the Systems table of the local system. The target host must support single-sign-on using an LTPA token. If target system is the local system, this header is ignored and has no effect.
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: On completion, the z/OS jobs REST interface returns an HTTP response with a JSON job document. For the contents, see Job document.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+              example:
+                jobid: STC00052
+                jobname: BLSJPRMI
+                subsystem: JES2
+                owner: IBMUSER
+                status: OUTPUT
+                type: STC
+                class: STC
+                retcode: CC 0000
+                url: https://host:port/zosmf/restjobs/jobs/S0000052SY1.....CE35BDE8.......%3A
+                files-url: https://host:port/zosmf/restjobs/jobs/S0000052SY1.....CE35BDE8.......%3A/files
+                job-correlator: 'S0000052SY1.....CE35BDE8.......:'
+                phase: 20
+                phase-name: Job is on the hard copy queue
+    put:
+      tags:
+      - Jobs APIs
+      summary: Hold, release, cancel a job, or change the job class
+      description: |
+        For a job that has been submitted to run on z/OS, but not yet selected for processing, you can use this to hold the job. When held, a job is not be eligible for selection.
+
+        For a job that has been held from execution on z/OS, you can use this operation to release the job. When released, a job is made eligible for selection to execute.
+
+        You can use this operation to cancel a job on z/OS.
+
+        You can use this operation to change the class of a job on z/OS.
+      operationId: holdOrReleaseJobByCorrelator
+      parameters:
+      - name: correlator
+        in: path
+        description: 'identifies the job to be held, released, canceled, or for which the class is to be changed. To use a job correlator on this request, specify the full job correlator for the job: The 31-byte system portion, a semicolon, and the user portion (up to 32 bytes). The correlator can be one that you have obtained from the "job-correlator" property in a returned JSON job document.'
+        required: true
+        schema:
+          type: string
+      - name: X-IBM-Target-System
+        in: header
+        description: This header indicates the target system for this request, where the target system name (nick name) is defined in the Systems table of the local system. The target host must support single-sign-on using an LTPA token. If target system is the local system, this header is ignored and has no effect.
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                request:
+                  type: string
+                  description: Indicates a request to hold, release, cancel a job.
+                  enum:
+                  - hold
+                  - release
+                  - cancel
+                class:
+                  type: string
+                  description: Indicates a request to change the job class to the value < new_job_class >.
+                version:
+                  type: string
+                  description: Specifies the version of the service to be used, either 1.0 or 2.0.
+                  enum:
+                  - '1.0'
+                  - '2.0'
+              title: '               '
+              example:
+                request: hold
+                version: '2.0'
+        description: |
+          HTTP request with JSON document containing the following properties: request, class, version.
+
+          To request asynchronous processing for this service (the default), set the "version" property to 1.0 or omit the property from the request. To request synchronous processing, set "version" to 2.0. If so, the system will attempt to process the request synchronously, if such processing is supported on the target JES subsystem.
+        required: true
+      responses:
+        '200':
+          description: Indicates that the synchronous request was processed successfully. This status, however, does not mean that the operation was successful. To determine the success of the operation, check the "status" property in the JSON job feedback document for a value of 0 (zero). See Job feedback document.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobFeedback'
+        '202':
+          description: For an asynchronous request, the caller receives only the HTTP status code 202 ACCEPTED. To determine whether the request was successful, the caller can issue the service described in Obtain the status of a job.
+    delete:
+      tags:
+      - Jobs APIs
+      summary: Cancel a job and purge its output
+      description: You can use this operation to cancel a job and purge its output.
+      operationId: DeletePurgeJobByCorrelator
+      parameters:
+      - name: correlator
+        in: path
+        description: |-
+          identifies the job to be canceled.
+
+          To use a job correlator on this request, specify the full job correlator for the job: The 31-byte system portion, a semicolon, and the user portion (up to 32 bytes). The correlator can be one that you have obtained from the "job-correlator" property in a returned JSON job document.
+        required: true
+        schema:
+          type: string
+      - name: X-IBM-Job-Modify-Version
+        in: header
+        description: |
+          Use this header to specify whether the request is to be processed asynchronously or synchronously, as follows:
+
+          - 1.0: Specifies that the request is to be processed asynchronously. In response, the caller receives an HTTP status code of 202 Accepted, with no indication of the success or failure of the request. To verify that the initial request was performed, the caller can issue the service described in Obtain the status of a job.
+          - 2.0: Specifies that the request is to be processed synchronously. In response, the caller receives an HTTP status code, which indicates the results of the request. For a successful request, the caller also receives the JSON job feedback document, which includes details about the job that was cancelled.
+
+          If this header is omitted, the request is processed asynchronously by default.
+
+          Synchronous processing is supported for JES2 only. On systems running JES3, the z/OS jobs REST interface services must run asynchronously.
+        required: false
+        schema:
+          type: string
+      - name: X-IBM-Target-System
+        in: header
+        description: This header indicates the target system for this request, where the target system name (nick name) is defined in the Systems table of the local system. The target host must support single-sign-on using an LTPA token. If target system is the local system, this header is ignored and has no effect.
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Indicates that the synchronous request was processed successfully. This status, however, does not mean that the operation was successful. To determine the success of the operation, check the "status" property in the JSON job feedback document for a value of 0 (zero). See Job feedback document.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobFeedback'
+        '202':
+          description: For an asynchronous request, the caller receives only the HTTP status code 202 ACCEPTED. To determine whether the request was successful, the caller can issue the service described in Obtain the status of a job.
+  /zosmf/restjobs/jobs/{correlator}/files:
+    parameters:
+    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
+    get:
+      tags:
+      - Jobs APIs
+      summary: List spool files for a job
+      description: You can use this operation to list the spool files for a batch job on z/OS.
+      operationId: GetListSpoolFilesByCorrelator
+      parameters:
+      - name: correlator
+        in: path
+        description: |-
+          identifies the job for which the spool files are to be listed. Use either the job name and job ID combination or the job correlator to identify the job.
+
+          To use a job correlator on this request, specify the full job correlator for the job: The 31-byte system portion, a semicolon, and the user portion (up to 32 bytes). The correlator can be one that you have obtained from the "job-correlator" property in a returned JSON job document.
+        required: true
+        schema:
+          type: string
+      - name: X-IBM-Target-System
+        in: header
+        description: This header indicates the target system for this request, where the target system name (nick name) is defined in the Systems table of the local system. The target host must support single-sign-on using an LTPA token. If target system is the local system, this header is ignored and has no effect.
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: On completion, the z/OS jobs REST interface returns an HTTP response with an array of zero or more JSON job file documents. For the contents, see Job file document.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/JobFile'
+              example:
+              - jobid: JOB00023
+                jobname: TESTJOB1
+                id: 1
+                stepname: JESE
+                class: H
+                ddname: JESMSGLG
+                record-count: 14
+                byte-count: 1200
+                records-url: https://host:port/zosmf/restjobs/jobs/TESTJOB1/JOB00023/1/records
+              - jobid: JOB00023
+                jobname: TESTJOB1
+                id: 2
+                stepname: JESE
+                class: H
+                ddname: JESJCL
+                record-count: 10
+                byte-count: 526
+                records-url: https://host:port/zosmf/restjobs/jobs/TESTJOB1/JOB00023/2/records
+              - jobid: JOB00023
+                jobname: TESTJOB1
+                id: 3
+                stepname: JESE
+                class: H
+                ddname: JESYSMSG
+                record-count: 14
+                byte-count: 1255
+                records-url: https://host:port/zosmf/restjobs/jobs/TESTJOB1/JOB00023/3/records
+              - jobid: JOB00023
+                jobname: TESTJOB1
+                id: 4
+                stepname: STEP57
+                procstep: COMPILE
+                class: H
+                ddname: SYSUT1
+                record-count: 6
+                byte-count: 741
+                records-url: https://host:port/zosmf/restjobs/jobs/TESTJOB1/JOB00023/4/records
+              - jobid: JOB00023
+                jobname: TESTJOB1
+                id: 5
+                stepname: STEP57
+                procstep: COMPILE
+                class: A
+                ddname: SYSPRINT
+                record-count: 3
+                byte-count: 209
+                records-url: https://host:port/zosmf/restjobs/jobs/TESTJOB1/JOB00023/5/records
+  /zosmf/restjobs/jobs/{correlator}/files/JCL/records:
+    parameters:
+    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
+    get:
+      tags:
+      - Jobs APIs
+      summary: Retrieve the JCL for the specified job
+      description: You can use this service to retrieve the JCL that was used to submit the job.
+      operationId: RetrieveJobJCLByCorrelator
+      parameters:
+      - name: correlator
+        in: path
+        description: 'identifies the job for which status is requested. To use a job correlator on this request, specify the full job correlator for the job: The 31-byte system portion, a semicolon, and the user portion (up to 32 bytes). The correlator can be one that you have obtained from the "job-correlator" property in a returned JSON job document.'
+        required: true
+        schema:
+          type: string
+      - name: X-IBM-Record-Range
+        in: header
+        description: |
+          Use this header to retrieve a range of records from a spool file. You can specify this range using either of the following formats:
+
+          - SSS-EEE: where SSS identifies the start record and EEE identifies the end record to be retrieved. Both values are relative offsets (0-based). When EEE is set to 0, records through the end of the spool file are retrieved.
+          - SSS,NNN: where SSS identifies the start record and NNN identifies the number of records to be retrieved.
+        required: false
+        schema:
+          type: string
+      - name: mode
+        in: query
+        description: |-
+          You can specify translation for the returned data through the mode parameter. The following values are valid for mode:
+
+          - text: The z/OS jobs REST interface translates records from the server codepage to the client codepage and returns the records with Content-Type: plain/text. Trailing spaces are removed and newline characters are used as record separators. This value is the default if you omit the mode parameter.
+          - binary: The z/OS jobs REST interface performs no translation and returns the records with Content-Type: application/octet-stream.
+          - record: The z/OS jobs REST interface performs no translation and returns the records with Content-Type: application/octet-stream. The z/OS jobs REST interface prefixes each record with a 4-byte (big endian) length.
+
+          Specifying the mode parameter with any other value, or no value, results in the default: mode=text.
+          When mode=text, the following query parameters can be used to further qualify the request. These parameters are ignored if mode is set to record or binary.
+          - fileEncoding
+          - search
+          - research
+          - insensitive
+          - maxreturnsize
+        required: false
+        schema:
+          type: string
+          default: text
+          enum:
+          - text
+          - binary
+          - record
+      - name: fileEncoding
+        in: query
+        description: Specifies an alternative code page (EBCDIC) for the spool file on z/OS; the encoded text is converted to the client's request encoding. If not specified, the default code page is IBM-1047.
+        required: false
+        schema:
+          type: string
+      - name: search
+        in: query
+        description: |-
+          The spool file is searched for the first record that contains the string, without respect to case (by default). Optionally, insensitive=false can be specified for case-sensitive matching. By default, up to 100 matching records are returned. To specify a different limit, include the maxreturnsize query parameter with your search.
+          This parameter cannot be used with the research parameter.
+        required: false
+        schema:
+          type: string
+      - name: research
+        in: query
+        description: |-
+          The spool file is searched for the first record that matches the given extended regular expression. For example, research=A|B finds A or B. By default, the search is case-insensitive. To search for case- sensitive matches, specify the research parameter with the query parameter insensitive=false.
+          By default, up to 100 matching records are returned. To specify a different limit, include the maxreturnsize query parameter with your search.
+          This parameter cannot be used with the search parameter.
+        required: false
+        schema:
+          type: string
+      - name: insensitive
+        in: query
+        description: When 'true', searches (search and research) are case-insensitive. For case-sensitive searches, specify 'false'. The default is 'true'.
+        required: false
+        schema:
+          type: boolean
+      - name: maxreturnsize
+        in: query
+        description: This parameter is used with the search and research parameters to specify the maximum number of records to return. If not specified, the default is 100, meaning that up to 100 matching records can be returned by default.
+        required: false
+        schema:
+          type: integer
+      - name: X-IBM-Target-System
+        in: header
+        description: This header indicates the target system for this request, where the target system name (nick name) is defined in the Systems table of the local system. The target host must support single-sign-on using an LTPA token. If target system is the local system, this header is ignored and has no effect.
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: On completion, the z/OS jobs REST interface returns an HTTP response with content type defined by the mode query parameter.
+          content:
+            application/json:
+              schema:
+                type: string
+            text/plain:
+              schema:
+                type: string
+              example: |-
+                //TESTJOBJ JOB (),MSGCLASS=H
+                // EXEC PGM=IEFBR14
+        '400':
+          description: For errors, z/OS jobs REST interface returns an appropriate HTTP status code and error information as a JSON error report document. See Error report document.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobsErrorReport'
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/JobsErrorReport'
+  /zosmf/restjobs/jobs/{correlator}/files/{nnn}/records:
+    parameters:
+    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
+    get:
+      tags:
+      - Jobs APIs
+      summary: Retrieve contents of a spool file
+      description: You can use this operation to retrieve the contents of a job spool file on z/OS.
+      operationId: RetrieveSpoolFileContentsByCorrelator
+      parameters:
+      - name: correlator
+        in: path
+        description: 'identifies the job for which status is requested. To use a job correlator on this request, specify the full job correlator for the job: The 31-byte system portion, a semicolon, and the user portion (up to 32 bytes). The correlator can be one that you have obtained from the "job-correlator" property in a returned JSON job document.'
+        required: true
+        schema:
+          type: string
+      - name: nnn
+        in: path
+        description: is the ID for the spool file from which the contents are to be retrieved.
+        required: true
+        schema:
+          type: string
+      - name: X-IBM-Record-Range
+        in: header
+        description: |
+          Use this header to retrieve a range of records from a spool file. You can specify this range using either of the following formats:
+
+          - SSS-EEE: where SSS identifies the start record and EEE identifies the end record to be retrieved. Both values are relative offsets (0-based). When EEE is set to 0, records through the end of the spool file are retrieved.
+          - SSS,NNN: where SSS identifies the start record and NNN identifies the number of records to be retrieved.
+        required: false
+        schema:
+          type: string
+      - name: mode
+        in: query
+        description: |-
+          You can specify translation for the returned data through the mode parameter. The following values are valid for mode:
+
+          - text: The z/OS jobs REST interface translates records from the server codepage to the client codepage and returns the records with Content-Type: plain/text. Trailing spaces are removed and newline characters are used as record separators. This value is the default if you omit the mode parameter.
+          - binary: The z/OS jobs REST interface performs no translation and returns the records with Content-Type: application/octet-stream.
+          - record: The z/OS jobs REST interface performs no translation and returns the records with Content-Type: application/octet-stream. The z/OS jobs REST interface prefixes each record with a 4-byte (big endian) length.
+
+          Specifying the mode parameter with any other value, or no value, results in the default: mode=text.
+          When mode=text, the following query parameters can be used to further qualify the request. These parameters are ignored if mode is set to record or binary.
+          - fileEncoding
+          - search
+          - research
+          - insensitive
+          - maxreturnsize
+        required: false
+        schema:
+          type: string
+          default: text
+          enum:
+          - text
+          - binary
+          - record
+      - name: fileEncoding
+        in: query
+        description: Specifies an alternative code page (EBCDIC) for the spool file on z/OS; the encoded text is converted to the client's request encoding. If not specified, the default code page is IBM-1047.
+        required: false
+        schema:
+          type: string
+      - name: search
+        in: query
+        description: |-
+          The spool file is searched for the first record that contains the string, without respect to case (by default). Optionally, insensitive=false can be specified for case-sensitive matching. By default, up to 100 matching records are returned. To specify a different limit, include the maxreturnsize query parameter with your search.
+          This parameter cannot be used with the research parameter.
+        required: false
+        schema:
+          type: string
+      - name: research
+        in: query
+        description: |-
+          The spool file is searched for the first record that matches the given extended regular expression. For example, research=A|B finds A or B. By default, the search is case-insensitive. To search for case- sensitive matches, specify the research parameter with the query parameter insensitive=false.
+          By default, up to 100 matching records are returned. To specify a different limit, include the maxreturnsize query parameter with your search.
+          This parameter cannot be used with the search parameter.
+        required: false
+        schema:
+          type: string
+      - name: insensitive
+        in: query
+        description: When 'true', searches (search and research) are case-insensitive. For case-sensitive searches, specify 'false'. The default is 'true'.
+        required: false
+        schema:
+          type: boolean
+      - name: maxreturnsize
+        in: query
+        description: This parameter is used with the search and research parameters to specify the maximum number of records to return. If not specified, the default is 100, meaning that up to 100 matching records can be returned by default.
+        required: false
+        schema:
+          type: integer
+      - name: X-IBM-Target-System
+        in: header
+        description: This header indicates the target system for this request, where the target system name (nick name) is defined in the Systems table of the local system. The target host must support single-sign-on using an LTPA token. If target system is the local system, this header is ignored and has no effect.
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: On completion, the z/OS jobs REST interface returns an HTTP response with content type defined by the mode query parameter.
+          content:
+            application/json:
+              schema:
+                type: string
+            text/plain:
+              schema:
+                type: string
+              example: "                  J E S 2 J O B L O G -- S Y S T E M E I M G  -- N O D E  D C E I M G W V \n                                                                                                  \n15.49.11 JOB00239 ---- MONDAY,    14 JAN 2013 ----                                                \n15.49.11 JOB00239  IRR010I  USERID IBMUSER  IS ASSIGNED TO THIS JOB.                              \n15.49.11 JOB00239  ICH70001I IBMUSER  LAST ACCESS AT 15:48:25 ON MONDAY, JANUARY 14, 2013         \n15.49.11 JOB00239  $HASP373 INSTALL  STARTED - INIT 2    - CLASS A - SYS EIMG                     \n15.49.11 JOB00239  IEF403I INSTALL - STARTED - TIME=15.49.11                                      \n15.49.16 JOB00239  IEF404I INSTALL - ENDED - TIME=15.49.16                                        \n15.49.16 JOB00239  $HASP395 INSTALL  ENDED                                                        \n------ JES2 JOB STATISTICS ------                                                                 \n  14 JAN 2013 JOB EXECUTION DATE                                                                  \n           71 CARDS READ                                                                          \n          287 SYSOUT PRINT RECORDS                                                                \n            0 SYSOUT PUNCH RECORDS                                                                \n           13 SYSOUT SPOOL KBYTES                                                                 \n         0.08 MINUTES EXECUTION TIME"
+        '400':
+          description: For errors, z/OS jobs REST interface returns an appropriate HTTP status code and error information as a JSON error report document. See Error report document.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobsErrorReport'
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/JobsErrorReport'
+  /zosmf/restjobs/jobs/{jobname}/{jobid}:
+    parameters:
+    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
+    get:
+      tags:
+      - Jobs APIs
+      summary: Obtain status of a job
+      description: You can use this operation to obtain the status of a batch job on z/OS®.
+      operationId: GetJobStatus
+      parameters:
+      - name: jobname
+        in: path
+        description: identifies the job for which status is requested. Use either the job name and job ID combination or the job correlator to identify the job.
+        required: true
+        schema:
+          type: string
+      - name: jobid
+        in: path
+        description: identifies the job for which status is requested. Use either the job name and job ID combination or the job correlator to identify the job.
+        required: true
+        schema:
+          type: string
+      - name: step-data
+        in: query
+        description: is an optional parameter that indicates whether the service will return information about each step in the job that has completed, such as the step name, step number, and completion code. To return the step data for completed steps, set the value for this parameter to Y. Otherwise, omit the parameter or set its value to N (default). Note that if a step is run multiple times, duplicate data for that step might be included in the response.
+        required: false
+        schema:
+          type: string
+          default: N
+          enum:
+          - Y
+          - N
+      - name: exec-data
+        in: query
+        description: "This optional parameter specifies whether to return execution data about the job, if execution data is available. This parameter is a string value and is case-insensitive. Valid values are: \n- Y(or y) \n- N(or n) \n\nFor example: exec-data=Y \n\nThe following execution data is returned for each job:\n- exec-system: System name of the z/OS system on which the job ran (up to 8 characters).\n- exec-member: Member name of the z/OS system on which the job ran (up to 8 characters).\n- exec-submitted: Time when the job was submitted to run (the input end time).\n- exec-started: Time when job execution started.\n- exec-ended: Time when job execution ended.\n\nTimestamps are presented in the usual JSON UTC format: \"yyyy-mm-ddThh:mm:ss.mmmZ\"."
+        required: false
+        schema:
+          type: string
+          default: N
+          enum:
+          - Y
+          - y
+          - N
+          - n
+      - name: X-IBM-Target-System
+        in: header
+        description: This header indicates the target system for this request, where the target system name (nick name) is defined in the Systems table of the local system. The target host must support single-sign-on using an LTPA token. If target system is the local system, this header is ignored and has no effect.
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: On completion, the z/OS jobs REST interface returns an HTTP response with a JSON job document. For the contents, see Job document.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+              example:
+                jobid: STC00052
+                jobname: BLSJPRMI
+                subsystem: JES2
+                owner: IBMUSER
+                status: OUTPUT
+                type: STC
+                class: STC
+                retcode: CC 0000
+                url: https://host:port/zosmf/restjobs/jobs/S0000052SY1.....CE35BDE8.......%3A
+                files-url: https://host:port/zosmf/restjobs/jobs/S0000052SY1.....CE35BDE8.......%3A/files
+                job-correlator: 'S0000052SY1.....CE35BDE8.......:'
+                phase: 20
+                phase-name: Job is on the hard copy queue
+                exec-system: SY1
+                exec-member: SY1
+                exec-submitted: '2018-11-03T09:05:15.000Z'
+                exec-started: '2018-11-03T09:05:18.010Z'
+                exec-ended: '2018-11-03T09:05:25.332Z'
+    put:
+      tags:
+      - Jobs APIs
+      summary: Hold, release, cancel a job, or change the job class
+      description: |
+        For a job that has been submitted to run on z/OS, but not yet selected for processing, you can use this to hold the job. When held, a job is not be eligible for selection.
+
+        For a job that has been held from execution on z/OS, you can use this operation to release the job. When released, a job is made eligible for selection to execute.
+
+        You can use this operation to cancel a job on z/OS.
+
+        You can use this operation to change the class of a job on z/OS.
+      operationId: holdOrReleaseJob
+      parameters:
+      - name: jobname
+        in: path
+        description: identifies the job to be held, released, canceled, or for which the class is to be changed. Use either the job name and job ID combination or the job correlator to identify the job.
+        required: true
+        schema:
+          type: string
+      - name: jobid
+        in: path
+        description: identifies the job to be held, released, canceled, or for which the class is to be changed. Use either the job name and job ID combination or the job correlator to identify the job.
+        required: true
+        schema:
+          type: string
+      - name: X-IBM-Target-System
+        in: header
+        description: This header indicates the target system for this request, where the target system name (nick name) is defined in the Systems table of the local system. The target host must support single-sign-on using an LTPA token. If target system is the local system, this header is ignored and has no effect.
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                request:
+                  type: string
+                  description: Indicates a request to hold, release, cancel a job.
+                  enum:
+                  - hold
+                  - release
+                  - cancel
+                class:
+                  type: string
+                  description: Indicates a request to change the job class to the value < new_job_class >.
+                version:
+                  type: string
+                  description: |-
+                    Specifies the version of the service to be used, either 1.0 or 2.0.
+                    To request asynchronous processing for this service, set the "version" property to 1.0. To request synchronous processing (the default), set "version" to 2.0 or omit the property from the request. If so, the system will attempt to process the request synchronously, if such processing is supported on the target JES subsystem.
+                  enum:
+                  - '1.0'
+                  - '2.0'
+              title: '              '
+              example:
+                request: hold
+                version: '2.0'
+        description: |
+          HTTP request with JSON document containing the following properties: request, class, version.
+
+          To request asynchronous processing for this service (the default), set the "version" property to 1.0 or omit the property from the request. To request synchronous processing, set "version" to 2.0. If so, the system will attempt to process the request synchronously, if such processing is supported on the target JES subsystem.
+        required: true
+      responses:
+        '200':
+          description: Indicates that the synchronous request was processed successfully. This status, however, does not mean that the operation was successful. To determine the success of the operation, check the "status" property in the JSON job feedback document for a value of 0 (zero). See Job feedback document.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobFeedback'
+        '202':
+          description: For an asynchronous request, the caller receives only the HTTP status code 202 ACCEPTED. To determine whether the request was successful, the caller can issue the service described in Obtain the status of a job.
+    delete:
+      tags:
+      - Jobs APIs
+      summary: Cancel a job and purge its output
+      description: You can use this operation to cancel a job and purge its output.
+      operationId: DeletePurgeJob
+      parameters:
+      - name: jobname
+        in: path
+        description: identifies the job to be canceled. Use either the job name and job ID combination or the job correlator to identify the job.
+        required: true
+        schema:
+          type: string
+      - name: jobid
+        in: path
+        description: identifies the job to be canceled. Use either the job name and job ID combination or the job correlator to identify the job.
+        required: true
+        schema:
+          type: string
+      - name: X-IBM-Job-Modify-Version
+        in: header
+        description: |
+          Use this header to specify whether the request is to be processed asynchronously or synchronously, as follows:
+
+          - 1.0: Specifies that the request is to be processed asynchronously. In response, the caller receives an HTTP status code of 202 Accepted, with no indication of the success or failure of the request. To verify that the initial request was performed, the caller can issue the service described in Obtain the status of a job.
+          - 2.0: Specifies that the request is to be processed synchronously. In response, the caller receives an HTTP status code, which indicates the results of the request. For a successful request, the caller also receives the JSON job feedback document, which includes details about the job that was cancelled.
+
+          If this header is omitted, the request is processed asynchronously by default.
+
+          Synchronous processing is supported for JES2 only. On systems running JES3, the z/OS jobs REST interface services must run asynchronously.
+        required: false
+        schema:
+          type: string
+      - name: X-IBM-Target-System
+        in: header
+        description: This header indicates the target system for this request, where the target system name (nick name) is defined in the Systems table of the local system. The target host must support single-sign-on using an LTPA token. If target system is the local system, this header is ignored and has no effect.
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Indicates that the synchronous request was processed successfully. This status, however, does not mean that the operation was successful. To determine the success of the operation, check the "status" property in the JSON job feedback document for a value of 0 (zero). See Job feedback document.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobFeedback'
+        '202':
+          description: For an asynchronous request, the caller receives only the HTTP status code 202 ACCEPTED. To determine whether the request was successful, the caller can issue the service described in Obtain the status of a job.
+  /zosmf/restjobs/jobs/{jobname}/{jobid}/files:
+    parameters:
+    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
+    get:
+      tags:
+      - Jobs APIs
+      summary: List spool files for a job
+      description: You can use this operation to list the spool files for a batch job on z/OS.
+      operationId: GetListSpoolFiles
+      parameters:
+      - name: jobname
+        in: path
+        description: identifies the job for which the spool files are to be listed. Use either the job name and job ID combination or the job correlator to identify the job.
+        required: true
+        schema:
+          type: string
+      - name: jobid
+        in: path
+        description: identifies the job for which the spool files are to be listed. Use either the job name and job ID combination or the job correlator to identify the job.
+        required: true
+        schema:
+          type: string
+      - name: X-IBM-Target-System
+        in: header
+        description: This header indicates the target system for this request, where the target system name (nick name) is defined in the Systems table of the local system. The target host must support single-sign-on using an LTPA token. If target system is the local system, this header is ignored and has no effect.
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: On completion, the z/OS jobs REST interface returns an HTTP response with an array of zero or more JSON job file documents. For the contents, see Job file document.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/JobFile'
+              example:
+              - jobid: JOB00023
+                jobname: TESTJOB1
+                id: 1
+                stepname: JESE
+                class: H
+                ddname: JESMSGLG
+                record-count: 14
+                byte-count: 1200
+                records-url: https://host:port/zosmf/restjobs/jobs/TESTJOB1/JOB00023/1/records
+              - jobid: JOB00023
+                jobname: TESTJOB1
+                id: 2
+                stepname: JESE
+                class: H
+                ddname: JESJCL
+                record-count: 10
+                byte-count: 526
+                records-url: https://host:port/zosmf/restjobs/jobs/TESTJOB1/JOB00023/2/records
+              - jobid: JOB00023
+                jobname: TESTJOB1
+                id: 3
+                stepname: JESE
+                class: H
+                ddname: JESYSMSG
+                record-count: 14
+                byte-count: 1255
+                records-url: https://host:port/zosmf/restjobs/jobs/TESTJOB1/JOB00023/3/records
+              - jobid: JOB00023
+                jobname: TESTJOB1
+                id: 4
+                stepname: STEP57
+                procstep: COMPILE
+                class: H
+                ddname: SYSUT1
+                record-count: 6
+                byte-count: 741
+                records-url: https://host:port/zosmf/restjobs/jobs/TESTJOB1/JOB00023/4/records
+              - jobid: JOB00023
+                jobname: TESTJOB1
+                id: 5
+                stepname: STEP57
+                procstep: COMPILE
+                class: A
+                ddname: SYSPRINT
+                record-count: 3
+                byte-count: 209
+                records-url: https://host:port/zosmf/restjobs/jobs/TESTJOB1/JOB00023/5/records
+  /zosmf/restjobs/jobs/{jobname}/{jobid}/files/JCL/records:
+    parameters:
+    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
+    get:
+      tags:
+      - Jobs APIs
+      summary: Retrieve the JCL for the specified job
+      description: You can use this service to retrieve the JCL that was used to submit the job.
+      operationId: RetrieveJobJCL
+      parameters:
+      - name: jobname
+        in: path
+        description: identifies the job to be used for the request. Use either the job name and job ID combination or the job correlator to identify the job.
+        required: true
+        schema:
+          type: string
+      - name: jobid
+        in: path
+        description: identifies the job to be used for the request. Use either the job name and job ID combination or the job correlator to identify the job.
+        required: true
+        schema:
+          type: string
+      - name: X-IBM-Record-Range
+        in: header
+        description: |
+          Use this header to retrieve a range of records from a spool file. You can specify this range using either of the following formats:
+
+          - SSS-EEE: where SSS identifies the start record and EEE identifies the end record to be retrieved. Both values are relative offsets (0-based). When EEE is set to 0, records through the end of the spool file are retrieved.
+          - SSS,NNN: where SSS identifies the start record and NNN identifies the number of records to be retrieved.
+        required: false
+        schema:
+          type: string
+      - name: mode
+        in: query
+        description: |-
+          You can specify translation for the returned data through the mode parameter. The following values are valid for mode:
+
+          - text: The z/OS jobs REST interface translates records from the server codepage to the client codepage and returns the records with Content-Type: plain/text. Trailing spaces are removed and newline characters are used as record separators. This value is the default if you omit the mode parameter.
+          - binary: The z/OS jobs REST interface performs no translation and returns the records with Content-Type: application/octet-stream.
+          - record: The z/OS jobs REST interface performs no translation and returns the records with Content-Type: application/octet-stream. The z/OS jobs REST interface prefixes each record with a 4-byte (big endian) length.
+
+          Specifying the mode parameter with any other value, or no value, results in the default: mode=text.
+          When mode=text, the following query parameters can be used to further qualify the request. These parameters are ignored if mode is set to record or binary.
+          - fileEncoding
+          - search
+          - research
+          - insensitive
+          - maxreturnsize
+        required: false
+        schema:
+          type: string
+          default: text
+          enum:
+          - text
+          - binary
+          - record
+      - name: fileEncoding
+        in: query
+        description: Specifies an alternative code page (EBCDIC) for the spool file on z/OS; the encoded text is converted to the client's request encoding. If not specified, the default code page is IBM-1047.
+        required: false
+        schema:
+          type: string
+      - name: search
+        in: query
+        description: |-
+          The spool file is searched for the first record that contains the string, without respect to case (by default). Optionally, insensitive=false can be specified for case-sensitive matching. By default, up to 100 matching records are returned. To specify a different limit, include the maxreturnsize query parameter with your search.
+          This parameter cannot be used with the research parameter.
+        required: false
+        schema:
+          type: string
+      - name: research
+        in: query
+        description: |-
+          The spool file is searched for the first record that matches the given extended regular expression. For example, research=A|B finds A or B. By default, the search is case-insensitive. To search for case- sensitive matches, specify the research parameter with the query parameter insensitive=false.
+          By default, up to 100 matching records are returned. To specify a different limit, include the maxreturnsize query parameter with your search.
+          This parameter cannot be used with the search parameter.
+        required: false
+        schema:
+          type: string
+      - name: insensitive
+        in: query
+        description: When 'true', searches (search and research) are case-insensitive. For case-sensitive searches, specify 'false'. The default is 'true'.
+        required: false
+        schema:
+          type: boolean
+      - name: maxreturnsize
+        in: query
+        description: This parameter is used with the search and research parameters to specify the maximum number of records to return. If not specified, the default is 100, meaning that up to 100 matching records can be returned by default.
+        required: false
+        schema:
+          type: integer
+      - name: X-IBM-Target-System
+        in: header
+        description: This header indicates the target system for this request, where the target system name (nick name) is defined in the Systems table of the local system. The target host must support single-sign-on using an LTPA token. If target system is the local system, this header is ignored and has no effect.
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: On completion, the z/OS jobs REST interface returns an HTTP response with content type defined by the mode query parameter.
+          content:
+            application/json:
+              schema:
+                type: string
+            text/plain:
+              schema:
+                type: string
+              example: |-
+                //TESTJOBJ JOB (),MSGCLASS=H
+                // EXEC PGM=IEFBR14
+        '400':
+          description: For errors, z/OS jobs REST interface returns an appropriate HTTP status code and error information as a JSON error report document. See Error report document.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobsErrorReport'
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/JobsErrorReport'
+  /zosmf/restjobs/jobs/{jobname}/{jobid}/files/{nnn}/records:
+    parameters:
+    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
+    get:
+      tags:
+      - Jobs APIs
+      summary: Retrieve contents of a spool file
+      description: You can use this operation to retrieve the contents of a job spool file on z/OS.
+      operationId: RetrieveSpoolFileContents
+      parameters:
+      - name: jobname
+        in: path
+        description: identifies the job to be used for the request. Use either the job name and job ID combination or the job correlator to identify the job.
+        required: true
+        schema:
+          type: string
+      - name: jobid
+        in: path
+        description: identifies the job to be used for the request. Use either the job name and job ID combination or the job correlator to identify the job.
+        required: true
+        schema:
+          type: string
+      - name: nnn
+        in: path
+        description: is the ID for the spool file from which the contents are to be retrieved.
+        required: true
+        schema:
+          type: string
+      - name: X-IBM-Record-Range
+        in: header
+        description: |
+          Use this header to retrieve a range of records from a spool file. You can specify this range using either of the following formats:
+
+          - SSS-EEE: where SSS identifies the start record and EEE identifies the end record to be retrieved. Both values are relative offsets (0-based). When EEE is set to 0, records through the end of the spool file are retrieved.
+          - SSS,NNN: where SSS identifies the start record and NNN identifies the number of records to be retrieved.
+        required: false
+        schema:
+          type: string
+      - name: mode
+        in: query
+        description: |-
+          You can specify translation for the returned data through the mode parameter. The following values are valid for mode:
+
+          - text: The z/OS jobs REST interface translates records from the server codepage to the client codepage and returns the records with Content-Type: plain/text. Trailing spaces are removed and newline characters are used as record separators. This value is the default if you omit the mode parameter.
+          - binary: The z/OS jobs REST interface performs no translation and returns the records with Content-Type: application/octet-stream.
+          - record: The z/OS jobs REST interface performs no translation and returns the records with Content-Type: application/octet-stream. The z/OS jobs REST interface prefixes each record with a 4-byte (big endian) length.
+
+          Specifying the mode parameter with any other value, or no value, results in the default: mode=text.
+          When mode=text, the following query parameters can be used to further qualify the request. These parameters are ignored if mode is set to record or binary.
+          - fileEncoding
+          - search
+          - research
+          - insensitive
+          - maxreturnsize
+        required: false
+        schema:
+          type: string
+          default: text
+          enum:
+          - text
+          - binary
+          - record
+      - name: fileEncoding
+        in: query
+        description: Specifies an alternative code page (EBCDIC) for the spool file on z/OS; the encoded text is converted to the client's request encoding. If not specified, the default code page is IBM-1047.
+        required: false
+        schema:
+          type: string
+      - name: search
+        in: query
+        description: |-
+          The spool file is searched for the first record that contains the string, without respect to case (by default). Optionally, insensitive=false can be specified for case-sensitive matching. By default, up to 100 matching records are returned. To specify a different limit, include the maxreturnsize query parameter with your search.
+          This parameter cannot be used with the research parameter.
+        required: false
+        schema:
+          type: string
+      - name: research
+        in: query
+        description: |-
+          The spool file is searched for the first record that matches the given extended regular expression. For example, research=A|B finds A or B. By default, the search is case-insensitive. To search for case- sensitive matches, specify the research parameter with the query parameter insensitive=false.
+          By default, up to 100 matching records are returned. To specify a different limit, include the maxreturnsize query parameter with your search.
+          This parameter cannot be used with the search parameter.
+        required: false
+        schema:
+          type: string
+      - name: insensitive
+        in: query
+        description: When 'true', searches (search and research) are case-insensitive. For case-sensitive searches, specify 'false'. The default is 'true'.
+        required: false
+        schema:
+          type: boolean
+      - name: maxreturnsize
+        in: query
+        description: This parameter is used with the search and research parameters to specify the maximum number of records to return. If not specified, the default is 100, meaning that up to 100 matching records can be returned by default.
+        required: false
+        schema:
+          type: integer
+      - name: X-IBM-Target-System
+        in: header
+        description: This header indicates the target system for this request, where the target system name (nick name) is defined in the Systems table of the local system. The target host must support single-sign-on using an LTPA token. If target system is the local system, this header is ignored and has no effect.
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: On completion, the z/OS jobs REST interface returns an HTTP response with content type defined by the mode query parameter.
+          content:
+            application/json:
+              schema:
+                type: string
+            text/plain:
+              schema:
+                type: string
+              example: "                  J E S 2 J O B L O G -- S Y S T E M E I M G  -- N O D E  D C E I M G W V \n                                                                                                  \n15.49.11 JOB00239 ---- MONDAY,    14 JAN 2013 ----                                                \n15.49.11 JOB00239  IRR010I  USERID IBMUSER  IS ASSIGNED TO THIS JOB.                              \n15.49.11 JOB00239  ICH70001I IBMUSER  LAST ACCESS AT 15:48:25 ON MONDAY, JANUARY 14, 2013         \n15.49.11 JOB00239  $HASP373 INSTALL  STARTED - INIT 2    - CLASS A - SYS EIMG                     \n15.49.11 JOB00239  IEF403I INSTALL - STARTED - TIME=15.49.11                                      \n15.49.16 JOB00239  IEF404I INSTALL - ENDED - TIME=15.49.16                                        \n15.49.16 JOB00239  $HASP395 INSTALL  ENDED                                                        \n------ JES2 JOB STATISTICS ------                                                                 \n  14 JAN 2013 JOB EXECUTION DATE                                                                  \n           71 CARDS READ                                                                          \n          287 SYSOUT PRINT RECORDS                                                                \n            0 SYSOUT PUNCH RECORDS                                                                \n           13 SYSOUT SPOOL KBYTES                                                                 \n         0.08 MINUTES EXECUTION TIME"
+        '400':
+          description: For errors, z/OS jobs REST interface returns an appropriate HTTP status code and error information as a JSON error report document. See Error report document.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobsErrorReport'
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/JobsErrorReport'
+components:
+  securitySchemes:
+    basicAuth:
+      type: http
+      scheme: basic
+      description: |-
+        HTTP Basic authentication. IBM documents this as one way a client passes a z/OS user ID and password to z/OSMF. The captured swagger has no securityDefinitions. It models Basic authentication as a header parameter named Authorization only on POST /zosmf/services/authenticate. OpenAPI 3.0 says a header parameter named Authorization is ignored, so that parameter is not copied and this scheme is used instead. IBM also documents client certificates and, after a login, an LtpaToken2 cookie and a jwtToken cookie. Those alternatives are not separate schemes in this file. The captured DELETE /zosmf/services/authenticate description names the cookies.
+        https://www.ibm.com/docs/en/zos/3.1.0?topic=guide-using-zosmf-rest-services
+  parameters:
+    X-CSRF-ZOSMF-HEADER:
+      name: X-CSRF-ZOSMF-HEADER
+      in: header
+      description: |-
+        This header is required for both browser and non-browser applications. Set the header to any value or an empty string. For more information, see Allowing cross-site access to REST services.
+
+        Conversion note: the captured parameter is marked required: false, while its description says the header is required. These service files set required: true and place the header on every path. IBM documents X-CSRF-ZOSMF-HEADER as required for browser and non-browser applications when CSRF checking is enabled. IZUPRMxx CSRF_SWITCH defaults to ON; a site can set it to OFF.
+        https://www.ibm.com/docs/en/zos/3.1.0?topic=guide-using-zosmf-rest-services
+        https://www.ibm.com/docs/en/zos/3.1.0?topic=system-izuprmxx-reference-information
+      required: true
+      schema:
+        type: string
+  schemas:
+    Job:
+      type: object
+      properties:
+        jobid:
+          type: string
+          description: Job ID.
+        jobname:
+          type: string
+          description: Job name.
+        subsystem:
+          type: string
+          description: The primary or secondary JES subsystem. If this value is null, the job was processed by the primary subsystem.
+        owner:
+          type: string
+          description: The z/OS® user ID associated with the job.
+        status:
+          type: string
+          description: |
+            Job status. One of the following values:
+
+            - INPUT: Job is in input processing.
+            - ACTIVE: Job is running.
+            - OUTPUT: Job is on the hardcopy output queue.
+
+            If this value is null, the job status could not be determined.
+          enum:
+          - INPUT
+          - ACTIVE
+          - OUTPUT
+        type:
+          type: string
+          description: |
+            Job type. One of the following values:
+
+            - JOB: Batch job.
+            - STC: Started task.
+            - TSU: TSO/E user.
+          enum:
+          - JOB
+          - STC
+          - TSU
+        class:
+          type: string
+          description: Job execution class.
+        retcode:
+          type: string
+          description: |
+            Job completion code. One of the following values:
+
+            - ABENDUnnnn: Job ended with the user abend code nnnn.
+            - ABEND Sxxx: Job ended with the system abend code xxx.
+            - CANCELED: Job was canceled.
+            - CC nnnn: Job ended with the completion code nnnn.
+            - CONV ABEND: Converter ended abnormally when processing the job.
+            - CONV ERROR: Converter error when processing the job.
+            - JCL ERROR: Job encountered a JCL error.
+            - SEC ERROR: Job failed a security check.
+            - SYS FAIL: System failure.
+
+            If this value is null, the job has not yet completed.
+        url:
+          type: string
+          description: Resource URL based on original HTTP request.
+        files-url:
+          type: string
+          description: Resource URL for listing the spool files for the job.
+        job-correlator:
+          type: string
+          description: Job correlator. If this value is null, the job was submitted to JES3.
+        phase:
+          type: string
+          description: Job phase. Provides a numeric indicator of the current state of the job.
+        phase-name:
+          type: string
+          description: Job phase name. Provides a text description of the specific phase of the job.
+        step-data:
+          type: array
+          description: Step data information. Provides information about each step in the job, such as the step name, step number, and completion code. For more details, see Job step data document.
+          items:
+            $ref: '#/components/schemas/JobStepData'
+        exec-system:
+          type: string
+          description: System name of the z/OS system on which the job ran (up to 8 characters).
+        exec-member:
+          type: string
+          description: Member name of the z/OS system on which the job ran (up to 8 characters).
+        exec-submitted:
+          type: string
+          description: Time when the job was submitted to run (the input end time).
+        exec-started:
+          type: string
+          description: Time when job execution started.
+        exec-ended:
+          type: string
+          description: Time when job execution ended.
+        reason-not-running:
+          type: string
+          description: Text identifying one or more reasons why the job is not running.
+    JobFeedback:
+      type: object
+      properties:
+        jobid:
+          type: string
+          description: Job ID.
+        jobname:
+          type: string
+          description: Job name.
+        original-jobid:
+          type: string
+          description: Original job ID. If the job was processed on another system, this value represents the original job identifier that was assigned when the job was submitted on the host system. If the target system cannot assign the original job identifier, the target system assigns a new ID to the job, which is indicated as "jobid" in this document.
+        owner:
+          type: string
+          description: z/OS user ID associated with the job.
+        member:
+          type: string
+          description: JES2 multi-access spool (MAS) member name.
+        sysname:
+          type: string
+          description: z/OS system name.
+        job-correlator:
+          type: string
+          description: Job correlator. If this value is null, the job was submitted to JES3.
+        status:
+          type: integer
+          description: job processing status. If set to zero (0), the request was processed successfully. Otherwise, there was an error. See the message property for a description of the error.
+        internal-code:
+          type: string
+          description: If job processing status indicates an error (a value other than 0), this property contains the internal service routine return code. Otherwise, this property is omitted.
+        message:
+          type: string
+          description: If job processing status indicates an error (a value other than 0), this property contains a description of the error. Otherwise, this property is omitted.
+    JobFile:
+      type: object
+      properties:
+        jobname:
+          type: string
+          description: Job name.
+        recfm:
+          type: string
+          description: |
+            Record format of the file. The first character of the returned string is one of the following:
+
+            - F: Fixed length records
+            - V: Variable length records
+            - U: Undefined length records.
+
+            One or more subsequent characters might also be present in the returned string (in this order):
+
+            - B: File has blocked records
+            - S: File has standard records (if fixed length format) or spanned records (if variable length format)
+            - M: File has machine print-control characters
+            - A: File has ASA (ANSI) print-control characters.
+
+            Generally, the B (blocked) and S (standard or spanned) characters are not present for JES spool files. Also, the M (machine) and A (ASA) characters are mutually exclusive.
+        byte-count:
+          type: integer
+          description: Number of bytes on spool consumed by the spool file. The value can be zero (0).
+        record-count:
+          type: integer
+          description: Number of records in the spool file. The value can be zero (0).
+        job-correlator:
+          type: string
+          description: Job correlator. If this value is null, the job was submitted to JES3.
+        class:
+          type: string
+          description: Class assigned to the spool file.
+        jobid:
+          type: string
+          description: Job ID.
+        id:
+          type: integer
+          description: Data set number (key).
+        ddname:
+          type: string
+          description: DDNAME for the data set creation.
+        records-url:
+          type: string
+          description: Resource URL for retrieving the spool file contents for the job.
+        lrecl:
+          type: integer
+          description: Specifies the length, in bytes, for fixed-length records and the maximum length for variable-length records.
+        subsystem:
+          type: string
+          description: The primary or secondary JES subsystem. If the value is null, the job was processed by the primary subsystem.
+        stepname:
+          type: string
+          description: Step name for the step that created this data set. The value can be null.
+        procstep:
+          type: string
+          description: Procedure name for the step that created this data set. The value can be null.
+    JobStepData:
+      type: object
+      properties:
+        active:
+          type: boolean
+          description: Value is set to true if the step is running. Otherwise, the value is false.
+        smfid:
+          type: string
+          description: The SMF ID of the system where the step is running.
+        step-number:
+          type: integer
+          description: Step number.
+        selected-time:
+          type: string
+          description: Date and time the step started running.Not returned if the step is active.
+        owner:
+          type: string
+          description: The z/OS user ID associated with the job.
+        program-name:
+          type: string
+          description: Name of the program to be run by the job step. This value is retrieved from the EXEC statement.
+        step-name:
+          type: string
+          description: Name specified for the step on the EXEC statement.
+        path-name:
+          type: string
+          description: Path to the program in the z/OS UNIX System Services (z/OS UNIX) file system that will be run by the job step. Not returned if the step is active.
+        substep-number:
+          type: string
+          description: Step number in the sequence of steps that run z/OS UNIX programs. Not returned if the step is active.
+        end-time:
+          type: string
+          description: Date and time the step completed. Not returned if the step is active.
+        proc-step-name:
+          type: string
+          description: Name of the procedure to be run by the job step. This value is retrieved from the EXEC statement.
+        completion:
+          type: string
+          description: |
+            Step completion code. One of the following values:
+
+            - ABENDUnnnn: Step ended with the user abend code nnnn.
+            - ABEND Sxxx: Step ended with the system abend code xxx.
+            - CANCELED: Step was canceled.
+            - CC nnnn: Step ended with the completion code nnnn.
+            - FLUSHED: Step was not processed.
+
+            Not returned if the step is active.
+        abend-reason-code:
+          type: integer
+          description: Abend reason code. Returned if the step is completed and an abend occurs. Not returned if the step is active.
+    JobsErrorReport:
+      type: object
+      properties:
+        category:
+          type: integer
+          description: Error category. This field is integer data type.
+        rc:
+          type: integer
+          description: Return code. This field is integer data type.
+        reason:
+          type: integer
+          description: Reason code. This field is integer data type.
+        message:
+          type: string
+          description: Message that describes the error.
+        details:
+          type: string
+          description: (optional) Array of strings containing additional message details.
+        stack:
+          type: string
+          description: Stack trace of the exception.
