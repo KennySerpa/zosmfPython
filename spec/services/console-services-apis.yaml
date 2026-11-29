@@ -266,15 +266,14 @@ paths:
                   status:
                     type: string
                     description: "Status of the detection request. \nwaiting: the detection request is still valid, the keyword has not yet been detected in the unsolicited messages. \nexpired: the detection request expired, and the keyword was not found in the unsolicited messages. The detection request expires when the value for detect-time on the issue command request is exceeded. \ndetected: the keyword was found in the unsolicited messages."
-                  msg:
-                    type: string
-                    description: Returned when the value of status is detected. This is the message that contains the keyword that was detected.
                     enum:
                     - waiting
                     - expired
                     - detected
+                  msg:
+                    type: string
+                    description: Returned when the value of status is detected. This is the message that contains the keyword that was detected.
                 required:
-                - msg
                 - status
               example:
                 status: detected

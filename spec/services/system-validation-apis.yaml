@@ -178,11 +178,21 @@ components:
     Response_content_for_system_validation:
       type: object
       properties:
+        LocalSystemDefinition:
+          allOf:
+          - $ref: '#/components/schemas/Template_single_validation_result_object'
+          description: |
+            Result for the local system definition. The captured 200 example includes this property.
+            The captured schema did not. The query description says that omitting system validates LocalSystemDefinition.
         systems:
-          type: array
-          description: The validation result of one system.
-          items:
-            $ref: '#/components/schemas/Template_system_validation_results_object'
+          type: object
+          description: |
+            Validation results keyed by system nickname. The captured schema declared an array of objects with nickname and validationResults.
+            The captured 200 example is a map from nickname to an array of single results.
+          additionalProperties:
+            type: array
+            items:
+              $ref: '#/components/schemas/Template_single_validation_result_object'
       x-ibm-original-name: Response content for system validation
     Template_single_validation_result_object:
       type: object

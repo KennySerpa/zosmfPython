@@ -19,7 +19,7 @@ Paths, methods, and summaries below are copied from the captured operations.
 | [system-validation-apis.yaml](services/system-validation-apis.yaml) | System Validation APIs | 2 |
 | [resource-management.yaml](services/resource-management.yaml) | Resource Management | 58 |
 | [jobs-apis.yaml](services/jobs-apis.yaml) | Jobs APIs | 14 |
-| [file-apis.yaml](services/file-apis.yaml) | File APIs | 6 |
+| [file-apis.yaml](services/file-apis.yaml) | File APIs | 5 |
 | [authentication-apis.yaml](services/authentication-apis.yaml) | Authentication APIs | 3 |
 | [tso-e-apis.yaml](services/tso-e-apis.yaml) | TSO/E APIs | 10 |
 | [compliance-apis.yaml](services/compliance-apis.yaml) | Compliance APIs | 1 |
@@ -31,7 +31,7 @@ Paths, methods, and summaries below are copied from the captured operations.
 | [console-services-apis.yaml](services/console-services-apis.yaml) | Console Services APIs | 4 |
 | [ams-apis-idcams.yaml](services/ams-apis-idcams.yaml) | AMS APIs (IDCAMS) | 1 |
 
-Total operations: 254.
+Total OpenAPI operations: 253. The captured document has 254 operations. `PUT /zosmf/restfiles/fs/{file-path-name}` and `PUT /zosmf/restfiles/fs/{filepath-name}` are the same path template, so they are one operation in `file-apis.yaml`. See `spec/CHANGES.md`.
 
 ## Software Management APIs
 
@@ -266,13 +266,12 @@ Total operations: 254.
 ## File APIs
 
 - File: [file-apis.yaml](services/file-apis.yaml)
-- Operations: 6
+- Operations: 5
 
 - `GET` `/zosmf/restfiles/fs` — List the files and directories of a UNIX file path
-- `PUT` `/zosmf/restfiles/fs/{file-path-name}` — z/OS UNIX file utilities
 - `GET` `/zosmf/restfiles/fs/{filepath-name}` — Retrieve the contents of a z/OS UNIX file
 - `POST` `/zosmf/restfiles/fs/{filepath-name}` — Create a UNIX file or directory
-- `PUT` `/zosmf/restfiles/fs/{filepath-name}` — Write data to a z/OS UNIX file
+- `PUT` `/zosmf/restfiles/fs/{filepath-name}` — Write data to a z/OS UNIX file. Also the captured utilities operation `PutUnixFileUtilities`, whose path placeholder was `{file-path-name}`.
 - `DELETE` `/zosmf/restfiles/fs/{filepath-name}` — Delete a UNIX file or directory
 
 ## Authentication APIs

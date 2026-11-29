@@ -43,7 +43,7 @@ Pick one of these and keep it in `TLS_OPT` for the later commands.
 Trust store already has the site CA, or the certificate is publicly trusted:
 
 ```bash
-TLS_OPT=
+TLS_OPT=()
 ```
 
 Site CA bundle file:
@@ -171,15 +171,18 @@ No `basePath` variable is in the service files. The captured swagger has no `bas
 The captured change operation is `PUT /zosmf/services/authenticate` with JSON fields `userID`, `oldPwd`, and `newPwd`, header `Content-Type: application/json`, and `X-CSRF-ZOSMF-HEADER`. IBM's authentication page lists that PUT as "Change the user password or passphrase": <https://www.ibm.com/docs/en/zos/3.1.0?topic=services-zosmf-authentication>. The z/OS 3.2.0 page for the same operation describes `oldPwd` as the current password and `newPwd` as the replacement, and says `Content-Type` is `application/json`: <https://www.ibm.com/docs/en/zos/3.2.0?topic=services-change-user-password-passphrase>. The login page says to reset an expired password. It was not verified here that an expired password is accepted as `oldPwd`.
 
 ```bash
-curl --silent --show-error --request PUT \
-  --write-out "\nHTTP_STATUS:%{http_code}\n" \
-  --header "X-CSRF-ZOSMF-HEADER: dummy" \
-  --header "Content-Type: application/json" \
-  --user "$ZOSMF_USER" \
-  "${TLS_OPT[@]}" \
-  --data "{\"userID\":\"${ZOSMF_USER}\",\"oldPwd\":\"${ZOSMF_OLD_PASSWORD}\",\"newPwd\":\"${ZOSMF_NEW_PASSWORD}\"}" \
-  "https://${ZOSMF_HOST}:${ZOSMF_PORT}/zosmf/services/authenticate"
+python3 -c 'import json, os, sys; json.dump({"userID": os.environ["ZOSMF_USER"], "oldPwd": os.environ["ZOSMF_OLD_PASSWORD"], "newPwd": os.environ["ZOSMF_NEW_PASSWORD"]}, sys.stdout)' \
+  | curl --silent --show-error --request PUT \
+    --write-out "\nHTTP_STATUS:%{http_code}\n" \
+    --header "X-CSRF-ZOSMF-HEADER: dummy" \
+    --header "Content-Type: application/json" \
+    --user "$ZOSMF_USER" \
+    "${TLS_OPT[@]}" \
+    --data-binary @- \
+    "https://${ZOSMF_HOST}:${ZOSMF_PORT}/zosmf/services/authenticate"
 ```
+
+`python3` is used here only to JSON-encode the three environment values. A quote or backslash in a password stays inside the JSON string. The values are not written into a repository file.
 
 **Check for a password change:** `HTTP_STATUS:200` and a JSON body. The captured schema requires `returnCode`, `reasonCode`, and `message`. Do not store the old or new password in the repository.
 

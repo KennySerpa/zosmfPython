@@ -162,9 +162,10 @@ components:
 
             After a plug-in is started, its status remains as ACTIVE, even if the plug-in is later stopped.
           enum:
-          - 04.24.00
-          - 04.25.00
-          - 04.26.00
+          - ACTIVE
+          - INSTALLED
+          - UNINSTALLED
+          - ""
         pluginDefaultName:
           type: string
           description: Indicates the plug-in name.

@@ -109,7 +109,7 @@ paths:
           If this parameter is specified, only regular files, see the type parameter, are checked.
         required: false
         schema:
-          type: integer
+          type: string
       - name: perm
         in: query
         description: |
@@ -157,9 +157,7 @@ paths:
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/FileList'
+                $ref: '#/components/schemas/FileList'
               example:
                 items:
                 - name: .
@@ -213,113 +211,6 @@ paths:
                 returnedRows: 6
                 totalRows: 6
                 JSONversion: 1
-          headers:
-            X-IBM-Txid:
-              description: This header returns the transaction id that was assigned by z/OSMF to the request. It can be useful for diagnostic purposes to identify z/OSMF log records relating to a failed transaction. This txid will also be logged in the TSO address space. It should not be used for other purposes; its format can change; and it may or may not be present in future releases.
-              schema:
-                type: string
-  /zosmf/restfiles/fs/{file-path-name}:
-    parameters:
-    - $ref: '#/components/parameters/X-CSRF-ZOSMF-HEADER'
-    put:
-      tags:
-      - File APIs
-      summary: z/OS UNIX file utilities
-      description: 'You can use the z/OS UNIX file utilities to operate on a Unix System Services file or directory. Operations include: chmod, chown, chtag, copy, extattr, getfacl, move, setfacl, link and unlink.'
-      operationId: PutUnixFileUtilities
-      parameters:
-      - name: file-path-name
-        in: path
-        description: identifies the UNIX file/directory to be the target of the operation. This is required and must consist of a fully qualified path and file/directory name.
-        required: true
-        schema:
-          type: string
-      - name: X-IBM-BPXK-AUTOCVT
-        in: header
-        description: |
-          This header is optional; use it to indicate how file auto conversion is handled when using the copy operation to copy text mode data sets to POSIX files, if you omit this header, the system default is taken.
-
-          - 'on' or 'all': The target file is a candidate for automatic conversion if its TXTFLAG is tagged TEXT and the source data set is type TEXT.
-          - 'off': The target file is not a candidate for automatic conversion
-        required: false
-        schema:
-          type: string
-          enum:
-          - 'on'
-          - all
-          - 'off'
-      - $ref: '#/components/parameters/IBMAsyncThreshold'
-      - $ref: '#/components/parameters/IBMResponseTimeout'
-      - $ref: '#/components/parameters/IBMTargetSystem'
-      - $ref: '#/components/parameters/IBMSessionLimitWait'
-      - $ref: '#/components/parameters/IBMRequestAccountNumber'
-      - $ref: '#/components/parameters/IBMRequestProcedure'
-      - $ref: '#/components/parameters/IBMRequestRegionSize'
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                recursive:
-                  type: boolean
-                  description: |
-                    The default is false. When 'true', the file mode bits of the directory and all files in the file hierarchy below it are changed. (chmod -R or ln -R).
-
-                    This property is only applicable to "chmod", "chown" and "link" function.
-                from-dataset:
-                  type: object
-                  description: |
-                    You can use either from:file-or-directory or from-dataset.
-
-                    This property is only applicable to "copy" function.
-                  title: from-dataset
-                  properties: {}
-                overwrite:
-                  type: boolean
-                  description: |
-                    The default is true.
-
-                    This property is only applicable to "copy", "move" function.
-                use-commas:
-                  type: boolean
-                  description: |
-                    The default is 'false'. When true, displays each ACL entry,using commas to separate the ACL entries instead of newlines.
-
-                    This property is only applicable to "getfacl" function.
-                suppress-header:
-                  type: boolean
-                  description: |
-                    The default is 'false'. When true, the comment header (the first three lines of each file's output) is not to be displayed (getfacl -m).
-
-                    This property is only applicable to "getfacl" function.
-                suppress-baseacl:
-                  type: boolean
-                  description: |
-                    The default is 'false'. When true, displays only the extended ACL entries. Does not display the base ACL entries (getfacl -o).
-
-                    This property is only applicable to "getfacl" function.
-                abort:
-                  type: boolean
-                  description: |
-                    The default is false. When true, aborts processing if an error or warning occurs. See the setfacl command documentation for complete documentation on the errors and warnings (setfacl -a).
-
-                    This property is only applicable to "getfacl" function.
-                force:
-                  type: boolean
-                  description: |
-                    The default is false. When it is true, force links files and deletes any conflicting path names that do not have confirmation.
-
-                    This property is only applicable to the "link" function.
-              title: '           '
-              example:
-                request: move
-                from: /etc/inetd.conf
-        description: 'A JSON request document (content-type=application/json, character-encoding=UTF-8) must be supplied in one of the following forms:'
-        required: true
-      responses:
-        '200':
-          description: On completion, the service returns an HTTP response, which includes a status code indicating whether your request completed. Status code 200 OK indicates success.
           headers:
             X-IBM-Txid:
               description: This header returns the transaction id that was assigned by z/OSMF to the request. It can be useful for diagnostic purposes to identify z/OSMF log records relating to a failed transaction. This txid will also be logged in the TSO address space. It should not be used for other purposes; its format can change; and it may or may not be present in future releases.
@@ -440,6 +331,13 @@ paths:
             - ETag that you can use on subsequent requests to test for changes to the resource
             - Content-Length response header that specifies the amount of data that was returned (in bytes)
             - A response body that contains the resource in plain text.
+          content:
+            text/plain:
+              schema:
+                type: string
+                description: |
+                  File contents. The captured operation declares produces text/plain, and this response description says the body is plain text.
+                  X-IBM-Data-Type binary says the bytes are returned without conversion. The captured operation does not declare a second response media type for that case, so none was added.
           headers:
             X-IBM-Txid:
               description: This header returns the transaction id that was assigned by z/OSMF to the request. It can be useful for diagnostic purposes to identify z/OSMF log records relating to a failed transaction. This txid will also be logged in the TSO address space. It should not be used for other purposes; its format can change; and it may or may not be present in future releases.
@@ -447,6 +345,11 @@ paths:
                 type: string
         '206':
           description: Status code 206 indicates that a part of the file has been returned as a result of a Range header on the request. Accompanying this status code will be a Content-Range header in the form sss-eee/nnnnnn where sss-eee is the byte range that was actually returned and nnnnnn is the length of the file. This status is returned only for the standard range header, not the custom X-IBM-Record-Range header.
+          content:
+            text/plain:
+              schema:
+                type: string
+                description: The partial file contents. Same media type as the 200 response. The captured operation declares produces text/plain and gives this status no separate schema.
           headers:
             X-IBM-Txid:
               description: This header returns the transaction id that was assigned by z/OSMF to the request. It can be useful for diagnostic purposes to identify z/OSMF log records relating to a failed transaction. This txid will also be logged in the TSO address space. It should not be used for other purposes; its format can change; and it may or may not be present in future releases.
@@ -462,7 +365,7 @@ paths:
         '404':
           description: For errors, the HTTP response includes error information as a JSON error report document.
           content:
-            text/plain:
+            application/json:
               schema:
                 $ref: '#/components/schemas/FileErrorReport'
           headers:
@@ -538,8 +441,13 @@ paths:
       tags:
       - File APIs
       summary: Write data to a z/OS UNIX file
-      description: You can use this operation to write data to an existing z/OS� UNIX System Services file.
+      description: |
+        You can use this operation to write data to an existing z/OS UNIX System Services file.
+        The captured document also published PUT /zosmf/restfiles/fs/{file-path-name} (PutUnixFileUtilities, z/OS UNIX file utilities). OpenAPI treats {file-path-name} and {filepath-name} as the same path template. Both bodies are on this operation.
       operationId: PutWriteUnixFile
+      x-ibm-captured-operation-ids:
+      - PutWriteUnixFile
+      - PutUnixFileUtilities
       parameters:
       - name: filepath-name
         in: path
@@ -562,9 +470,22 @@ paths:
         required: false
         schema:
           type: string
+      - name: X-IBM-BPXK-AUTOCVT
+        in: header
+        description: |
+          This header is optional; use it to indicate how file auto conversion is handled when using the copy operation to copy text mode data sets to POSIX files, if you omit this header, the system default is taken.
+
+          - 'on' or 'all': The target file is a candidate for automatic conversion if its TXTFLAG is tagged TEXT and the source data set is type TEXT.
+          - 'off': The target file is not a candidate for automatic conversion
+
+          Captured on PutUnixFileUtilities. That operation used the path placeholder file-path-name. It is the same template as this path.
+        required: false
+        schema:
+          type: string
           enum:
-          - text
-          - binary
+          - 'on'
+          - all
+          - 'off'
       - $ref: '#/components/parameters/IBMAsyncThreshold'
       - $ref: '#/components/parameters/IBMResponseTimeout'
       - $ref: '#/components/parameters/IBMTargetSystem'
@@ -577,12 +498,91 @@ paths:
           text/plain:
             schema:
               type: string
+          application/json:
+            schema:
+              type: object
+              properties:
+                request:
+                  type: string
+                  description: |
+                    Which utility to run. The captured operation summary lists chmod, chown, chtag, copy, extattr, getfacl, move, setfacl, link, and unlink.
+                    It says the operations include those names, so the list is not a closed enum.
+                    The captured example uses move. The captured schema omitted this property.
+                from:
+                  type: string
+                  description: |
+                    Source file or directory. The captured example is /etc/inetd.conf.
+                    The captured from-dataset description says you can use either from:file-or-directory or from-dataset.
+                    The captured schema omitted this property.
+                recursive:
+                  type: boolean
+                  description: |
+                    The default is false. When 'true', the file mode bits of the directory and all files in the file hierarchy below it are changed. (chmod -R or ln -R).
+
+                    This property is only applicable to "chmod", "chown" and "link" function.
+                from-dataset:
+                  type: object
+                  description: |
+                    You can use either from:file-or-directory or from-dataset.
+
+                    This property is only applicable to "copy" function.
+                  title: from-dataset
+                  properties: {}
+                overwrite:
+                  type: boolean
+                  description: |
+                    The default is true.
+
+                    This property is only applicable to "copy", "move" function.
+                use-commas:
+                  type: boolean
+                  description: |
+                    The default is 'false'. When true, displays each ACL entry,using commas to separate the ACL entries instead of newlines.
+
+                    This property is only applicable to "getfacl" function.
+                suppress-header:
+                  type: boolean
+                  description: |
+                    The default is 'false'. When true, the comment header (the first three lines of each file's output) is not to be displayed (getfacl -m).
+
+                    This property is only applicable to "getfacl" function.
+                suppress-baseacl:
+                  type: boolean
+                  description: |
+                    The default is 'false'. When true, displays only the extended ACL entries. Does not display the base ACL entries (getfacl -o).
+
+                    This property is only applicable to "getfacl" function.
+                abort:
+                  type: boolean
+                  description: |
+                    The default is false. When true, aborts processing if an error or warning occurs. See the setfacl command documentation for complete documentation on the errors and warnings (setfacl -a).
+
+                    This property is only applicable to "getfacl" function.
+                force:
+                  type: boolean
+                  description: |
+                    The default is false. When it is true, force links files and deletes any conflicting path names that do not have confirmation.
+
+                    This property is only applicable to the "link" function.
+              example:
+                request: move
+                from: /etc/inetd.conf
         description: |
-          The data to write to the target data set. The data is interpreted according to the content-type as one of binary, text, record or 'diff -e' format according a combination of the "Content-Type" and the value of the X-IBM-Data-Type custom header, if present.
+          PutWriteUnixFile sends the file bytes as text/plain. The captured description says the data is interpreted as binary, text, record, or diff -e according to Content-Type and X-IBM-Data-Type.
+          PutUnixFileUtilities sends application/json. The captured request description says a JSON document must be supplied.
         required: true
       responses:
+        '200':
+          description: |
+            PutUnixFileUtilities returns 200 when the utility completes.
+            The captured response has no schema.
+          headers:
+            X-IBM-Txid:
+              description: This header returns the transaction id that was assigned by z/OSMF to the request. It can be useful for diagnostic purposes to identify z/OSMF log records relating to a failed transaction. This txid will also be logged in the TSO address space. It should not be used for other purposes; its format can change; and it may or may not be present in future releases.
+              schema:
+                type: string
         '204':
-          description: On completion, the service returns an HTTP response, which includes a status code indicating whether your request completed. Status code 204 indicates success.
+          description: On completion, the write operation returns status code 204.
           headers:
             X-IBM-Txid:
               description: This header returns the transaction id that was assigned by z/OSMF to the request. It can be useful for diagnostic purposes to identify z/OSMF log records relating to a failed transaction. This txid will also be logged in the TSO address space. It should not be used for other purposes; its format can change; and it may or may not be present in future releases.

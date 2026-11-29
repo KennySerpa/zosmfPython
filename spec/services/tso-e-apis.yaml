@@ -781,8 +781,10 @@ components:
           type: boolean
     tsoData:
       type: object
-      required:
-      - TSO MESSAGE
+      description: |
+        One TSO/E data entry. The captured schema required TSO MESSAGE on every entry.
+        Captured start and send examples include an entry that has only TSO PROMPT.
+        Neither property is required here, so an entry may contain a message, a prompt, or both.
       properties:
         TSO MESSAGE:
           $ref: '#/components/schemas/tsoMessage'

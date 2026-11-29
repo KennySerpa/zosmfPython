@@ -6,7 +6,7 @@ The captured document is [`spec/ibm/zosmf-api.swagger.json`](spec/ibm/zosmf-api.
 
 One top-level `host` field named a single system. It was removed before commit. See [`spec/CHANGES.md`](spec/CHANGES.md). Nothing else in the captured JSON was changed.
 
-[`spec/services/`](spec/services/) is an OpenAPI 3.0.3 view: one file per IBM tag, 21 files, 254 operations. Each file is self-contained. The server URL is `https://{host}:{port}`. `host` defaults to the placeholder `zosmf.example.com`. `port` defaults to `443` because IBM's z/OS 3.1.0 IZUPRMxx documentation says `HTTP_SSL_PORT` defaults to 443 and a site can override it. That is a statement about the product documentation, not about the system that served the captured document. Paths already start with `/zosmf`. The captured swagger has no `basePath`.
+[`spec/services/`](spec/services/) is an OpenAPI 3.0.3 view: one file per IBM tag, 21 files. The captured document has 254 operations. The service files have 253 OpenAPI operations because two UNIX file PUTs use the same path template. See [`spec/CHANGES.md`](spec/CHANGES.md). Each file is self-contained. The server URL is `https://{host}:{port}`. `host` defaults to the placeholder `zosmf.example.com`. `port` defaults to `443` because IBM's z/OS 3.1.0 IZUPRMxx documentation says `HTTP_SSL_PORT` defaults to 443 and a site can override it. That is a statement about the product documentation, not about the system that served the captured document. Paths already start with `/zosmf`. The captured swagger has no `basePath`.
 
 Which of these operations a system actually serves depends on the z/OSMF version, the PTF level, and which optional services the site has enabled.
 

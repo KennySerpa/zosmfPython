@@ -109,10 +109,12 @@ paths:
                   type: string
                   description: Notification body. The allowable length is 0-5000.
                 assignees:
-                  type: array
-                  description: The user IDs, group names, or email addresses of all the recipients.
-                  items:
-                    type: string
+                  type: string
+                  description: |
+                    The user IDs, group names, or email addresses of all the recipients.
+                    The captured schema said this was an array of strings. The captured example is a string.
+                    IBM's z/OS 3.1.0 page for this operation types assignees as String. Its example uses a comma-separated list: user1@abc.com,zosmfad,user2@abc.com.
+                    https://www.ibm.com/docs/en/zos/3.1.0?topic=ns-send-notification-mail-from-zosmf-task-zosmf-user
                 sendTo:
                   type: string
                   description: The assignees will receive the notification in the form of email to their configured email address. Mail is the only supported value of this parameter.
