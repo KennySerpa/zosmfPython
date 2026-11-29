@@ -22,7 +22,7 @@ Do not put the password in a file in this repository, and do not write it into t
 
 ## Step 2. Keep secrets out of the repository
 
-Set the connection values in the environment of the shell you use for `curl`. `.gitignore` ignores `.env`, `.netrc`, and `.curlrc`.
+Set the connection values in the environment of the shell you use for `curl`. Do not commit `.env`, `.netrc`, or `.curlrc`.
 
 ```bash
 export ZOSMF_HOST="the-host-they-gave-you"
@@ -34,7 +34,7 @@ export ZOSMF_USER="their-user-id"
 # Do not write it into the repository.
 ```
 
-**Check:** `git status --short` is empty of `.env`, `.netrc`, and any file that contains the password. `git check-ignore -v .env .netrc` reports the ignore rule when those names exist.
+**Check:** `git status --short` does not list `.env`, `.netrc`, or any file that contains the password.
 
 ## Step 3. Choose TLS on purpose
 
@@ -151,12 +151,11 @@ No `basePath` variable is in the service files. The captured swagger has no `bas
 
 ## Step 7. Use a service file when you add a call
 
-1. Find the operation in [`spec/INDEX.md`](spec/INDEX.md).
-2. Open the service file named there.
-3. Use that operation's method, path, parameter names, `requestBody` media types, and response codes.
-4. Substitute `host` and `port` from Step 1. Leave the committed server template as `https://{host}:{port}`.
-5. Send `X-CSRF-ZOSMF-HEADER` and Basic authentication unless the person is using a token flow they can point at in the captured operation text.
-6. If you change a service file, validate every file with the command in [`README.md`](README.md) and add the edit to [`spec/CHANGES.md`](spec/CHANGES.md). Cite the captured document or an IBM or Zowe URL for the change.
+1. Open the matching file under `spec/services/`.
+2. Use that operation's method, path, parameter names, `requestBody` media types, and response codes.
+3. Substitute `host` and `port` from Step 1. Leave the committed server template as `https://{host}:{port}`.
+4. Send `X-CSRF-ZOSMF-HEADER` and Basic authentication unless the person is using a token flow they can point at in the captured operation text.
+5. If you change a service file, validate it with `openapi-spec-validator`. Cite the captured operation or an IBM or Zowe URL for the change.
 
 **Check:** The new request's method, path, and field names appear in the service file you named. `openapi-spec-validator` accepts the file you edited.
 
@@ -171,21 +170,20 @@ No `basePath` variable is in the service files. The captured swagger has no `bas
 The captured change operation is `PUT /zosmf/services/authenticate` with JSON fields `userID`, `oldPwd`, and `newPwd`, header `Content-Type: application/json`, and `X-CSRF-ZOSMF-HEADER`. IBM's authentication page lists that PUT as "Change the user password or passphrase": <https://www.ibm.com/docs/en/zos/3.1.0?topic=services-zosmf-authentication>. The z/OS 3.2.0 page for the same operation describes `oldPwd` as the current password and `newPwd` as the replacement, and says `Content-Type` is `application/json`: <https://www.ibm.com/docs/en/zos/3.2.0?topic=services-change-user-password-passphrase>. The login page says to reset an expired password. It was not verified here that an expired password is accepted as `oldPwd`.
 
 ```bash
-python3 -c 'import json, os, sys; json.dump({"userID": os.environ["ZOSMF_USER"], "oldPwd": os.environ["ZOSMF_OLD_PASSWORD"], "newPwd": os.environ["ZOSMF_NEW_PASSWORD"]}, sys.stdout)' \
-  | curl --silent --show-error --request PUT \
-    --write-out "\nHTTP_STATUS:%{http_code}\n" \
-    --header "X-CSRF-ZOSMF-HEADER: dummy" \
-    --header "Content-Type: application/json" \
-    --user "$ZOSMF_USER" \
-    "${TLS_OPT[@]}" \
-    --data-binary @- \
-    "https://${ZOSMF_HOST}:${ZOSMF_PORT}/zosmf/services/authenticate"
+curl --silent --show-error --request PUT \
+  --write-out "\nHTTP_STATUS:%{http_code}\n" \
+  --header "X-CSRF-ZOSMF-HEADER: dummy" \
+  --header "Content-Type: application/json" \
+  --user "$ZOSMF_USER" \
+  "${TLS_OPT[@]}" \
+  --data '{"userID":"USERID","oldPwd":"OLD","newPwd":"NEW"}' \
+  "https://${ZOSMF_HOST}:${ZOSMF_PORT}/zosmf/services/authenticate"
 ```
 
-`python3` is used here only to JSON-encode the three environment values. A quote or backslash in a password stays inside the JSON string. The values are not written into a repository file.
+Replace `USERID`, `OLD`, and `NEW` with the caller's values. Do not store those values in the repository.
 
 **Check for a password change:** `HTTP_STATUS:200` and a JSON body. The captured schema requires `returnCode`, `reasonCode`, and `message`. Do not store the old or new password in the repository.
 
 **403.** The user is known and is not allowed to call that resource. IBM's Swagger interface page gives the browser address for the Swagger UI and the EJBROLE profiles that need READ access: <https://www.ibm.com/docs/en/zos/3.1.0?topic=guide-using-zosmf-rest-services>. The captured document itself was served from `GET /zosmf/api/docs`. A 403 on another path means that path is forbidden for this user, not that the host is wrong.
 
-**404.** The path is not served by this system, or the resource name is wrong. Compare the path with `spec/INDEX.md`. Remember that optional services may be absent even though the captured document lists them.
+**404.** The path is not served by this system, or the resource name is wrong. Compare the path with the files under `spec/services/`. Remember that optional services may be absent even though a service file lists them.
